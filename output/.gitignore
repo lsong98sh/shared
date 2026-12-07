@@ -1,0 +1,15 @@
+# 推送 output/ 到共享仓库时永远不要入库的文件
+# 该文件同时被本地仓库和共享仓库使用，push-output-to-shared.ps1 会原样带过去。
+
+# SIT 库明文账号密码（BME / PAMS），禁止外泄
+db.txt
+
+# 工具 / 运行产物
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# 二进制交付物：体积大且不便于 diff，需要时从本地取
+*.xlsx
+*.zip
+*.png
