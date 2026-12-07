@@ -1,0 +1,17 @@
+CREATE TABLE [silver].[silver_report_output__ewallet_account_balance_summary_ta] (
+    [transaction_date]  VARCHAR (8000)  NULL,
+    [transaction_month] VARCHAR (8000)  NULL,
+    [opening_balance]   DECIMAL (23, 2) NULL,
+    [payment]           DECIMAL (33, 2) NULL,
+    [utilized_amount]   DECIMAL (35, 2) NULL,
+    [closing_balance]   VARCHAR (8000)  NULL,
+    [threshold]         VARCHAR (8000)  NULL,
+    [main_ta_id]        BIGINT          NULL,
+    [create_time]       DATETIME2 (6)   NULL,
+    [update_time]       DATETIME2 (6)   NULL,
+    [customer_name]     VARCHAR (8000)  NULL,
+    [pams_customer_id]  BIGINT          NULL
+);
+
+
+GO

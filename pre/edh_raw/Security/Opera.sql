@@ -1,0 +1,5 @@
+CREATE SCHEMA [Opera]
+    AUTHORIZATION [dbo];
+
+
+GO

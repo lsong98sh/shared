@@ -1,0 +1,36 @@
+CREATE TABLE [bme].[bronze_raw_bmereport__report_query_column_config] (
+    [ID]                  BIGINT         NULL,
+    [sql_id]              BIGINT         NULL,
+    [column_name]         VARCHAR (8000) NULL,
+    [column_data_type]    VARCHAR (8000) NULL,
+    [column_db_name]      VARCHAR (8000) NULL,
+    [is_display]          VARCHAR (8000) NULL,
+    [display_name]        VARCHAR (8000) NULL,
+    [is_where]            VARCHAR (8000) NULL,
+    [is_required_where]   VARCHAR (8000) NULL,
+    [privilege_name]      VARCHAR (8000) NULL,
+    [filter_type]         VARCHAR (8000) NULL,
+    [filter_name]         VARCHAR (8000) NULL,
+    [is_filter_return]    VARCHAR (8000) NULL,
+    [dict_type]           VARCHAR (8000) NULL,
+    [dict_sub_type]       VARCHAR (8000) NULL,
+    [dict_db_name]        VARCHAR (8000) NULL,
+    [is_decrypt]          VARCHAR (8000) NULL,
+    [column_data_format]  VARCHAR (8000) NULL,
+    [is_like]             VARCHAR (8000) NULL,
+    [has_or]              VARCHAR (8000) NULL,
+    [or_column]           VARCHAR (8000) NULL,
+    [filter_equals_value] VARCHAR (8000) NULL,
+    [replace_db_column]   VARCHAR (8000) NULL,
+    [created_time]        DATETIME2 (6)  NULL,
+    [modified_time]       DATETIME2 (6)  NULL,
+    [modified_by]         VARCHAR (8000) NULL,
+    [status]              VARCHAR (8000) NULL,
+    [sort]                INT            NULL,
+    [is_statistics]       VARCHAR (8000) NULL,
+    [CELL_FORMAT]         VARCHAR (8000) NULL,
+    [ALIGN_STYLE]         VARCHAR (8000) NULL
+);
+
+
+GO

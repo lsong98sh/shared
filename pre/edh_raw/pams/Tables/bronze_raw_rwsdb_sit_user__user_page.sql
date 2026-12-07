@@ -1,0 +1,15 @@
+CREATE TABLE [pams].[bronze_raw_rwsdb_sit_user__user_page] (
+    [ID]               BIGINT         NULL,
+    [PAGE_CODE]        VARCHAR (8000) NULL,
+    [PAGE_NAME]        VARCHAR (8000) NULL,
+    [PAGE_URL]         VARCHAR (8000) NULL,
+    [APP_CODE]         VARCHAR (8000) NULL,
+    [PARENT_PAGE_CODE] VARCHAR (8000) NULL,
+    [STATUS]           VARCHAR (8000) NULL,
+    [REMARKS]          VARCHAR (8000) NULL,
+    [CREATE_DATE]      DATETIME2 (6)  NULL,
+    [UPDATE_DATE]      DATETIME2 (6)  NULL
+);
+
+
+GO

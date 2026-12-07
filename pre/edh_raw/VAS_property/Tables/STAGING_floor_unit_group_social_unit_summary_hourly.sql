@@ -1,0 +1,22 @@
+CREATE TABLE [VAS_property].[STAGING_floor_unit_group_social_unit_summary_hourly] (
+    [id]                       BIGINT        NULL,
+    [property_id]              INT           NULL,
+    [datestamp]                DATETIME2 (6) NULL,
+    [floor_id]                 INT           NULL,
+    [unit_group_id]            INT           NULL,
+    [social_unit_id]           INT           NULL,
+    [footfall_zo]              INT           NULL,
+    [num_dwellers_zo]          INT           NULL,
+    [average_dwell_mins_zo]    REAL          NULL,
+    [timestamp]                DATETIME2 (6) NULL,
+    [created_at]               DATETIME2 (6) NULL,
+    [updated_at]               DATETIME2 (6) NULL,
+    [footfall_percentage_zo]   REAL          NULL,
+    [footfall_reid]            INT           NULL,
+    [num_dwellers_reid]        INT           NULL,
+    [average_dwell_mins_reid]  FLOAT (53)    NULL,
+    [footfall_percentage_reid] FLOAT (53)    NULL
+);
+
+
+GO

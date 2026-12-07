@@ -1,0 +1,38 @@
+CREATE TABLE [bme].[bronze_raw_bmereport__report_ticket_expired] (
+    [id]                         INT             NULL,
+    [segment]                    VARCHAR (8000)  NULL,
+    [channel]                    VARCHAR (8000)  NULL,
+    [ticket_expired_date]        DATETIME2 (6)   NULL,
+    [theme_park]                 VARCHAR (8000)  NULL,
+    [theme_park_name]            VARCHAR (8000)  NULL,
+    [channel_name]               VARCHAR (8000)  NULL,
+    [segment_name]               VARCHAR (8000)  NULL,
+    [access_code]                VARCHAR (8000)  NULL,
+    [plu_code]                   VARCHAR (8000)  NULL,
+    [plu_description]            VARCHAR (8000)  NULL,
+    [ticket_type]                VARCHAR (8000)  NULL,
+    [age_group]                  VARCHAR (8000)  NULL,
+    [quantity]                   INT             NULL,
+    [item_price]                 DECIMAL (10, 2) NULL,
+    [ticket_price_inc_gst]       DECIMAL (10, 2) NULL,
+    [ticket_price_exc_gst]       DECIMAL (10, 2) NULL,
+    [gst_amount]                 DECIMAL (10, 2) NULL,
+    [fixed_comm_inc_gst]         DECIMAL (10, 2) NULL,
+    [fixed_comm_exc_gst]         DECIMAL (10, 2) NULL,
+    [total_ticket_price_exc_gst] DECIMAL (10, 2) NULL,
+    [total_fixed_comm_exc_gst]   DECIMAL (10, 2) NULL,
+    [order_no]                   VARCHAR (8000)  NULL,
+    [day_tickets]                DECIMAL (10, 2) NULL,
+    [multi_park_tickets]         DECIMAL (10, 2) NULL,
+    [edu_adm_tickets]            DECIMAL (10, 2) NULL,
+    [vip_tickets]                DECIMAL (10, 2) NULL,
+    [hhn_tickets]                DECIMAL (10, 2) NULL,
+    [others]                     DECIMAL (10, 2) NULL,
+    [create_by]                  VARCHAR (8000)  NULL,
+    [create_time]                DATETIME2 (6)   NULL,
+    [update_by]                  VARCHAR (8000)  NULL,
+    [update_time]                DATETIME2 (6)   NULL
+);
+
+
+GO

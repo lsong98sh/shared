@@ -1,0 +1,35 @@
+CREATE TABLE [pams].[bronze_raw_rwsdb_sit_agent__account_book_flow] (
+    [ACCOUNT_BOOK_FLOW_ID]    BIGINT          NULL,
+    [ACCOUNT_BOOK_ID]         BIGINT          NULL,
+    [ACCOUNT_BOOK_TYPE]       VARCHAR (8000)  NULL,
+    [ACCOUNT_ID]              BIGINT          NULL,
+    [TRANSACTION_ID]          VARCHAR (8000)  NULL,
+    [TRAN_TYPE]               VARCHAR (8000)  NULL,
+    [REFERENCE_NO]            VARCHAR (8000)  NULL,
+    [GALAXY_ORDER_NO]         VARCHAR (8000)  NULL,
+    [TA_REFERENCE_NO]         VARCHAR (8000)  NULL,
+    [PRE_BALANCE]             DECIMAL (23, 2) NULL,
+    [CUR_BALANCE]             DECIMAL (23, 2) NULL,
+    [CHARGE]                  DECIMAL (23, 2) NULL,
+    [FLOW]                    INT             NULL,
+    [GST_AMOUNT]              DECIMAL (23, 2) NULL,
+    [BEF_GST_AMOUNT]          DECIMAL (23, 2) NULL,
+    [TAX_RATIO]               DECIMAL (5, 4)  NULL,
+    [INVOICE_NO]              VARCHAR (8000)  NULL,
+    [SOURCE_TRANSACTION_ID]   VARCHAR (8000)  NULL,
+    [SOURCE_TRANSACTION_TIME] DATETIME2 (6)   NULL,
+    [SOURCE_TRANSACTION_DESC] VARCHAR (8000)  NULL,
+    [SOURCE_SYSTEM]           VARCHAR (8000)  NULL,
+    [REMARK]                  VARCHAR (8000)  NULL,
+    [STATUS]                  VARCHAR (8000)  NULL,
+    [STATUS_TIME]             DATETIME2 (6)   NULL,
+    [CREATE_TIME]             DATETIME2 (6)   NULL,
+    [UPDATE_TIME]             DATETIME2 (6)   NULL,
+    [CREATOR]                 VARCHAR (8000)  NULL,
+    [UPDATER]                 VARCHAR (8000)  NULL,
+    [SOURCE_INVOICE_NO]       VARCHAR (8000)  NULL,
+    [SOURCE_ACCOUNT_BOOK_ID]  VARCHAR (8000)  NULL
+);
+
+
+GO

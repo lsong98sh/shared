@@ -1,0 +1,5 @@
+CREATE SCHEMA [bme]
+    AUTHORIZATION [dbo];
+
+
+GO

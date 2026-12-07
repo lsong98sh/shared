@@ -1,0 +1,37 @@
+CREATE TABLE [silver].[silver_report_output__tax_invoice_listing] (
+    [type]                     VARCHAR (8000) NULL,
+    [customer_name]            VARCHAR (8000) NULL,
+    [customer_group]           VARCHAR (8000) NULL,
+    [customer_group_name]      VARCHAR (8000) NULL,
+    [category_type]            VARCHAR (8000) NULL,
+    [category_name]            VARCHAR (8000) NULL,
+    [people_soft_customer_id]  VARCHAR (8000) NULL,
+    [pams_customer_id]         VARCHAR (8000) NULL,
+    [galaxy_customer_id]       VARCHAR (8000) NULL,
+    [invoice_date]             VARCHAR (8000) NULL,
+    [invoice_number]           VARCHAR (8000) NULL,
+    [item_description]         VARCHAR (8000) NULL,
+    [gst_code]                 VARCHAR (8000) NULL,
+    [invoice_amount_exc_gst]   FLOAT (53)     NULL,
+    [gst_amount]               FLOAT (53)     NULL,
+    [invoice_amount_inc_gst]   FLOAT (53)     NULL,
+    [payment_date]             VARCHAR (8000) NULL,
+    [payment_month]            VARCHAR (8000) NULL,
+    [payment_type]             VARCHAR (8000) NULL,
+    [payment_id]               VARCHAR (8000) NULL,
+    [payment_reference_id]     VARCHAR (8000) NULL,
+    [main_ta_id]               BIGINT         NULL,
+    [create_time]              DATETIME2 (6)  NULL,
+    [update_time]              DATETIME2 (6)  NULL,
+    [incentive_amount_exc_gst] FLOAT (53)     NULL,
+    [incentive_gst_amount]     FLOAT (53)     NULL,
+    [incentive_amount_inc_gst] FLOAT (53)     NULL,
+    [account_book_flow_id]     BIGINT         NULL,
+    [tax_invoice_number]       VARCHAR (8000) NULL,
+    [admin_fee]                FLOAT (53)     NULL,
+    [admin_fee_before_gst]     FLOAT (53)     NULL,
+    [admin_fee_gst_amount]     FLOAT (53)     NULL
+);
+
+
+GO

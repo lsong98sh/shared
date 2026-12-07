@@ -1,0 +1,36 @@
+CREATE TABLE [pams].[bronze_raw_rwsdb_sit_agent__agent_ta_mapping] (
+    [ID]                                BIGINT         NULL,
+    [ta_id]                             BIGINT         NULL,
+    [account_id]                        BIGINT         NULL,
+    [opera_ewallet]                     VARCHAR (8000) NULL,
+    [opera_ar_credit]                   VARCHAR (8000) NULL,
+    [galaxy_ewallet]                    VARCHAR (8000) NULL,
+    [galaxy_ar_credit]                  VARCHAR (8000) NULL,
+    [snapp_ewallet]                     VARCHAR (8000) NULL,
+    [snapp_ar_credit]                   VARCHAR (8000) NULL,
+    [peoplesoft_ewallet_id]             VARCHAR (8000) NULL,
+    [original_peoplesoft_ewallet_id]    VARCHAR (8000) NULL,
+    [peoplesoft_ar_account_id]          VARCHAR (8000) NULL,
+    [original_peoplesoft_ar_account_id] VARCHAR (8000) NULL,
+    [ar_account_commencement_date]      DATETIME2 (6)  NULL,
+    [ar_account_end_date]               DATETIME2 (6)  NULL,
+    [ar_fixed_threshold]                VARCHAR (8000) NULL,
+    [security_deposit_amount]           VARCHAR (8000) NULL,
+    [ewallet_fixed_threshold]           VARCHAR (8000) NULL,
+    [guarantee_amount]                  VARCHAR (8000) NULL,
+    [guarantee_expiry_date]             DATETIME2 (6)  NULL,
+    [currency]                          VARCHAR (8000) NULL,
+    [credit_term]                       VARCHAR (8000) NULL,
+    [credit_limit]                      VARCHAR (8000) NULL,
+    [sales_model]                       VARCHAR (8000) NULL,
+    [product]                           VARCHAR (8000) NULL,
+    [create_time]                       DATETIME2 (6)  NULL,
+    [update_time]                       DATETIME2 (6)  NULL,
+    [status]                            VARCHAR (8000) NULL,
+    [control_flag]                      VARCHAR (8000) NULL,
+    [ewallet_type]                      VARCHAR (8000) NULL,
+    [ar_credit_type]                    VARCHAR (8000) NULL
+);
+
+
+GO
