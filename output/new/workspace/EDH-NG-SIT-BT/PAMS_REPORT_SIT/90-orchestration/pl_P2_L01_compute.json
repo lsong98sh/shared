@@ -1,0 +1,115 @@
+{
+ "name": "pl_P2_L01_compute",
+ "properties": {
+  "description": "【阶段2 计算】L01：4 个作业（{'silver': 4}），层内并行",
+  "parameters": {
+   "env": {
+    "type": "string",
+    "defaultValue": "sit"
+   }
+  },
+  "activities": [
+   {
+    "name": "S017_report_buyer_created_tax_invoice_support",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_S017@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "S018_report_ta_ewallet_account_balance_detail_support",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_S018@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "S019_report_tax_invoice_support",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_S019@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "S020_decode_json",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_S020@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   }
+  ],
+  "annotations": [
+   "legacy",
+   "generated"
+  ],
+  "concurrency": 1,
+  "policy": {
+   "timeout": "1.00:00:00",
+   "cancelAfterDuration": "1.00:00:00"
+  }
+ }
+}

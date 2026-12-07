@@ -1,0 +1,94 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "ID",
+                    "order_commodity_id",
+                    "order_no",
+                    "commodity_type",
+                    "commodity_spec_id",
+                    "commodity_inst_id",
+                    "commodity_start_date",
+                    "commodity_fee_amount",
+                    "commodity_status",
+                    "commodity_status_time",
+                    "attendance_number",
+                    "order_commodity_catalog_id",
+                    "commission_status",
+                    "commission_status_time"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_AGENT",
+                        "table": [
+                            "agent_commission_order_commodity"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "id",
+                    "order_commodity_id",
+                    "order_no",
+                    "commodity_type",
+                    "commodity_spec_id",
+                    "commodity_inst_id",
+                    "commodity_start_date",
+                    "commodity_fee_amount",
+                    "commodity_status",
+                    "commodity_status_time",
+                    "attendance_number",
+                    "order_commodity_catalog_id",
+                    "commission_status",
+                    "commission_status_time"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_agent_agent_commission_order_commodity",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

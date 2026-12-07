@@ -1,0 +1,114 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "id",
+                    "filename",
+                    "invoice_date",
+                    "ta_id",
+                    "ta_name",
+                    "account_id",
+                    "account_book_id",
+                    "creator_id",
+                    "creator_name",
+                    "created_time",
+                    "updater_id",
+                    "updater_name",
+                    "updated_time",
+                    "transaction_date_from",
+                    "transaction_date_to",
+                    "status",
+                    "type",
+                    "relation_no",
+                    "gst_rate",
+                    "agent_code",
+                    "invoice_fee_amount",
+                    "source_system",
+                    "commission_invoice_no",
+                    "fliptopup_invoice_no"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_AGENT",
+                        "table": [
+                            "agent_buyer_created_tax_invoice"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "id",
+                    "filename",
+                    "invoice_date",
+                    "ta_id",
+                    "ta_name",
+                    "account_id",
+                    "account_book_id",
+                    "creator_id",
+                    "creator_name",
+                    "created_time",
+                    "updater_id",
+                    "updater_name",
+                    "updated_time",
+                    "transaction_date_from",
+                    "transaction_date_to",
+                    "status",
+                    "type",
+                    "relation_no",
+                    "gst_rate",
+                    "agent_code",
+                    "invoice_fee_amount",
+                    "source_system",
+                    "commission_invoice_no",
+                    "fliptopup_invoice_no"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_agent_agent_buyer_created_tax_invoice",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

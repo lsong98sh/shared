@@ -1,0 +1,1218 @@
+-- UAT / 2026-11-20：完整替换 1.2。保留 DECIMAL 兼容和 TA104 修复。
+-- 新增上游 dtp_pams_agent_agent_reconcile_f。业务日期参数 bizdate=$bizdate（yyyyMMdd）。
+-- 前提：fct_agent_buyer_created_tax_invoice_di已补齐7列，共28普通列+分区ds。
+-- 节点计算引擎须选择rws_pams_report_uat（含少量未限定项目名的表引用）。
+set odps.sql.decimal.odps2=false;
+
+--*****************************************
+-- pams_generate_acctbookflow_fct_tables_1.2
+--*****************************************
+-- [SAP] 2026-11 PAMS SAP 改造（改动处均以 "-- [SAP]" 标注；原有逻辑不删不重排）：
+-- [SAP]   1) pams_agent_get_account_gst_rate_tmp 的 a1 排除 FLIPTOPUP_* 流水（flip 的 create_time 不得成为同一 reference_no 的 MAX）
+-- [SAP]   2) fct_acct_book_flow_di / _update_transaction_date 末尾（ds 之前）追加 9 列，关联流水桥表 fs 与订单 SAP 单号表 si
+-- [SAP]   3) peoplesoft_ar_account_id / peoplesoft_ewallet_id 的 nvl 回退只对 finance_system 为空的流水生效，并按 fs.has_psft='Y' 门控
+-- [SAP]   4) PSFT 单号查找子查询（n/n5/n6/n2/n3/n4、BCI 两段的 e）加防御过滤 nvl(source_system,'PSFT')='PSFT'
+-- [SAP]   5) fct_agent_buyer_created_tax_invoice_di：PSFT 两段追加 'PSFT' + 6 个 NULL 并排除 SAP 发票；新增第三段 SAP 发票（一张发票一行）
+-- [SAP] 发布前置：同一次发布先执行 MaxCompute ALTER（见 md），且上游 ods / merge / 0.1 已加列上线
+-- [SAP] 新增显式上游：pams_generate_finance_system_set、dtp_pams_agent_agent_order_invoice_mapping_f、dtp_pams_agent_account_book_f、
+-- [SAP]               dtp_pams_agent_agent_buyer_created_tax_invoice_merge（原已经由 1.1.1 间接依赖，SAP 段直接读取，改为显式）
+
+-- 使用本批发票和结算金额快照。多园区明细先按票汇总，贷项沿用源数据的负数。
+-- 校验在现有业务表的第一个 DROP/OVERWRITE 之前运行。失败票号可在快照的 validation_error 列查看。
+drop table if exists rws_pams_report_uat.tmp_bci_sap_settled_${bizdate};
+create table rws_pams_report_uat.tmp_bci_sap_settled_${bizdate} lifecycle 3 as
+select h.id, h.raw_invoice_date, h.ta_id, h.account_book_id, h.commission_invoice_no,
+       h.fliptopup_invoice_no, h.invoice_fee_amount, h.gst_rate, h.order_no, h.sap_customer_id,
+       h.signed_gross, r.settled_net, r.settled_gst,
+       case when h.commission_invoice_no rlike '^(PFC|PFN)' then
+           case
+               when h.id is null or count(*) over (partition by h.id) <> 1
+                    or count(*) over (partition by h.commission_invoice_no, h.sap_customer_id, substr(h.raw_invoice_date, 1, 10)) <> 1
+                   then 'DUPLICATE_OR_MISSING_INVOICE_ID'
+               when h.invalid_customer_fallback = 1 then 'NO_UNIQUE_CUSTOMER'
+               when r.line_count is null then 'MISSING_SETTLEMENT'
+               when r.line_count <> r.distinct_lines then 'DUPLICATE_OR_MISSING_SETTLEMENT_ID'
+               when r.net_count <> r.line_count or r.gst_count <> r.line_count then 'NULL_SETTLEMENT_AMOUNT'
+               when h.signed_gross is null or r.settled_net + r.settled_gst <> h.signed_gross
+                   then 'GROSS_MISMATCH'
+           end
+       end as validation_error
+from (
+    select x.id, x.raw_invoice_date, x.ta_id, x.account_book_id, x.commission_invoice_no,
+           x.fliptopup_invoice_no, x.invoice_fee_amount, x.gst_rate, m.order_no,
+           coalesce(nullif(trim(x.agent_code), ''), f.sap_id) as sap_customer_id,
+           case when nullif(trim(x.agent_code), '') is null
+                     and (nvl(m.order_count, 0) <> 1 or nvl(f.customer_count, 0) <> 1)
+                then 1 else 0 end as invalid_customer_fallback,
+           case when x.commission_invoice_no rlike '^(PFN|PCN)' then -abs(x.invoice_fee_amount)
+                else abs(x.invoice_fee_amount) end as signed_gross
+    from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge x
+    left join (
+        select invoice_no, max(order_no) as order_no, count(distinct order_no) as order_count
+        from rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping
+        where ds = '100031' and invoice_type = 'COMMISSION'
+        group by invoice_no
+    ) m on x.commission_invoice_no = m.invoice_no
+    left join (
+        select reference_no, account_book_id, max(sap_id) as sap_id,
+               count(distinct nullif(trim(sap_id), '')) as customer_count
+        from rws_pams_report_uat.fct_acct_book_flow_fin_system
+        where ds = '100031' and has_sap = 'Y' and tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_RETURN')
+        group by reference_no, account_book_id
+    ) f on m.order_no = f.reference_no and x.account_book_id = f.account_book_id
+    where x.source_system = 'SAP' and x.status = 'complete' and nvl(x.type, 'normal') = 'normal'
+) h
+left join (
+    select invoice_no, trim(customer_id) as customer_id, substr(invoice_date, 1, 10) as invoice_day,
+           sum(commission_amt) as settled_net, sum(commission_gst_amt) as settled_gst,
+           count(*) as line_count, count(distinct id) as distinct_lines,
+           count(commission_amt) as net_count, count(commission_gst_amt) as gst_count
+    from rws_pams_report_uat.dtp_pams_agent_agent_reconcile
+    where ds = '100031' and source_system = 'SAP' and invoice_no rlike '^(PFC|PFN)'
+    group by invoice_no, trim(customer_id), substr(invoice_date, 1, 10)
+) r on h.commission_invoice_no = r.invoice_no
+                      and h.sap_customer_id = r.customer_id
+                      and substr(h.raw_invoice_date, 1, 10) = r.invoice_day;
+
+select failif(count(*) > 0, 'SAP BCI settlement mismatch: inspect tmp_bci_sap_settled_${bizdate}.validation_error')
+from rws_pams_report_uat.tmp_bci_sap_settled_${bizdate}
+where validation_error is not null;
+
+--2021-12-16 dtp_pams_trans_trans_order与dtp_pams_agent_agent_commission_fee 关联为导致重复数据，所以重复写这部分关联逻辑
+drop table if exists rws_pams_report_uat.pams_agent_commission_fee_amount_refund_tmp;
+create table if not exists rws_pams_report_uat.pams_agent_commission_fee_amount_refund_tmp as
+SELECT distinct trans.order_no
+              , trans.trans_type
+              , trans.relation_order_no
+              , agent.commission_fee_amount
+              , agent.commission_tax_amount
+              , case
+                    when trans.order_no in ('BME220613000746', 'BME220613000748', 'BME220614000681')
+                        then '2022-09-22 14:00:00'
+                    else agent.commission_status_time end commission_status_time
+              , agent.commission_status
+              , agent.commission_type
+              , agent.fee_id
+              , agent.ds
+FROM (SELECT tor.order_no
+           , tor.trans_type
+           , tor.relation_order_no
+           , tsops.spec_value
+      FROM rws_pams_report_uat.dtp_pams_trans_trans_order tor
+         , rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product_spec tsops
+      WHERE tor.order_no = tsops.order_no
+        AND tsops.spec_name IN ('VisualId', 'PackageSpec')
+        AND tor.trans_type = 'refund'
+        and tor.ds = 100031
+        and tsops.ds = 100031) trans
+   , (SELECT af.order_no
+           , acfc.commodity_inst_id
+           , af.commission_fee_amount
+           , af.commission_tax_amount
+           , af.commission_status_time
+           , af.commission_status
+           , af.commission_type
+           , af.fee_id
+           , af.ds
+      FROM rws_pams_report_uat.dtp_pams_agent_agent_commission_fee af
+         , rws_pams_report_uat.dtp_pams_agent_agent_commission_fee_commodity acfc
+      WHERE af.fee_id = acfc.fee_id
+        AND af.commission_status = 'Fixed_Refund'
+        AND af.ds = 100031
+        and acfc.ds = 100031) agent
+WHERE trans.relation_order_no = agent.order_no
+  and (
+    agent.commodity_inst_id = trans.spec_value
+        OR trans.spec_value LIKE concat('%', agent.commodity_inst_id, '%')
+    );
+
+
+drop table if exists rws_pams_report_uat.pams_agent_get_account_gst_rate_tmp;
+create table if not exists rws_pams_report_uat.pams_agent_get_account_gst_rate_tmp as
+SELECT aa1.reference_no order_No,
+       aa1.create_time,
+       aa1.item_value   gst_rate,
+       aa1.start_time,
+       aa1.end_time,
+       aa1.ds
+FROM (SELECT b1.reference_no,
+             b1.create_time,
+             b2.item_value,
+             b2.start_time,
+             b2.end_time,
+             b1.ds
+      FROM (SELECT case
+                       when a1.tran_type in
+                            ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL', 'OFFLINE_TOPUP',
+                             'ONLINE_TOPUP')
+                           then a1.invoice_No
+                       else a1.reference_no end reference_no,
+                   MAX(
+                           CASE
+                               WHEN a1.tran_type IN ('REFUND', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+                                   THEN a2.trans_time
+                               ELSE a1.create_time
+                               END
+                   )                            create_time,
+                   a1.ds
+            FROM (select *
+                  from rws_pams_report_uat.dtp_pams_agent_account_book_flow
+                  where ds = 100031
+                    -- [SAP] 排除 flip 流水（FLIPTOPUP_KICK_BACK / FLIPTOPUP_RETURN）。flip 流水与佣金流水同一 reference_no、
+                    -- [SAP] create_time 更晚，不排除会成为 MAX(create_time)，改变 PSFT 退款行 / COMMISSION_RETURN 行的 gst_rate。
+                    -- [SAP] flip 行照样按同一 reference_no 取到佣金 / 退款的税率。nvl 保证 tran_type 为 NULL 的行仍保留（与原口径一致）
+                    and nvl(tran_type, '#') not like 'FLIPTOPUP%') a1
+                     LEFT JOIN (SELECT a.order_no,
+                                       a.relation_order_no,
+                                       MAX(b.trans_time) trans_time
+                                FROM (select relation_order_no,
+                                             order_no
+                                      from rws_pams_report_uat.dtp_pams_trans_trans_order
+                                      where ds = 100031) a
+                                         INNER JOIN (select order_no,
+                                                            trans_time
+                                                     from rws_pams_report_uat.dtp_pams_trans_trans_order
+                                                     where ds = 100031) b ON a.relation_order_no = b.order_no
+                                GROUP BY a.order_no,
+                                         a.relation_order_no) a2 ON a1.reference_no = a2.order_no
+                AND a1.ds = 100031
+            GROUP BY case
+                         when a1.tran_type in
+                              ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL', 'OFFLINE_TOPUP',
+                               'ONLINE_TOPUP')
+                             then a1.invoice_No
+                         else a1.reference_no end,
+                     a1.ds) b1
+               INNER JOIN (SELECT item_value,
+                                  start_time,
+                                  end_time,
+                                  ds
+                           FROM rws_pams_report_uat.dtp_pams_prod_prod_common_config
+                           WHERE SUB_FUNC = 'GST_RATE_CONFIG'
+                             AND SUB_FUN_NAME = 'GST Rate Config'
+                             AND ds = '100031') b2 ON b1.ds = b2.ds) aa1
+WHERE aa1.create_time >= aa1.start_time
+  AND aa1.create_time < aa1.end_time;
+
+--3720
+insert
+overwrite table rws_pams_report_uat.fct_acct_book_flow_di partition (ds)
+select distinct a.account_book_flow_id
+              , a.ACCOUNT_BOOK_TYPE
+              , a.TRANSACTION_ID
+              , a.TRAN_TYPE
+              , a.GALAXY_ORDER_NO
+              , a.TA_REFERENCE_NO
+              , a.PRE_BALANCE
+              , a.CUR_BALANCE
+              , a.CHARGE
+              , a.BEF_GST_AMOUNT
+              , a.GST_AMOUNT
+              , case
+                    when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                         'COMMISSION_KICK_BACK_REVERSAL')
+                        then nvl(n3.filename, n4.filename)
+                    else a.INVOICE_NO
+    end                                                                              as invoice_no
+              , a.SOURCE_TRANSACTION_TIME
+              , a.SOURCE_TRANSACTION_DESC
+              , a.status
+              , a.STATUS_TIME
+              , a.CREATE_TIME
+              , a.SOURCE_INVOICE_NO
+              , b.ta_id
+              -- ,b.peoplesoft_ar_account_id
+              -- [SAP] 收紧 PSFT id 回退：只有 has_psft='Y' 的流水才有 PSFT id；nvl(流水 id, 当前 mapping) 只对
+              -- [SAP] finance_system 为空（路由上线前的历史 / 旧路径）的流水生效，其余取桥表 fs.psft_id（不再用当前 mapping 补）。
+              -- [SAP] 路由上线前的流水 finance_system 全为空，PSFT 值不变；PSFT 下线后新流水 has_psft='N'，不会再被补上 PSFT id。
+              , case
+                    when a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT' and fs.has_psft = 'Y' -- [SAP] 追加 has_psft 门控
+                        then case
+                                 when nullif(trim(a.FINANCE_SYSTEM), '') is null -- [SAP] 只有 finance_system 为空的流水走原 nvl 回退（与 0.1 桥表同口径 NULLIF(TRIM)，空串视同 NULL = LEGACY）
+                                     then nvl(a.SOURCE_ACCOUNT_BOOK_ID, b.peoplesoft_ar_account_id) --2021-04-23, 业务侧新增加的字段SOURCE_ACCOUNT_BOOK_ID。业务侧把ta mapping的 account id 记录到流水表。为了防止出现历史数据没有刷新的情况，如果出现字段是空，则依然用老的逻辑从配置表取数据。
+                                 else fs.psft_id -- [SAP] 新路径流水：取桥表的 NULLIF(TRIM(source_account_book_id),'')（含 PENDING_PSFT_ 占位，原样）
+                            end
+                    else null
+    end                                                                              as peoplesoft_ar_account_id
+              , b.ar_fixed_threshold
+              , b.ewallet_fixed_threshold
+              , b.credit_limit
+              , b.currency
+              -- ,b.peoplesoft_ewallet_id
+              -- [SAP] 收紧 PSFT id 回退（同上 peoplesoft_ar_account_id）
+              , case
+                    when a.ACCOUNT_BOOK_TYPE = 'E_WALLET' and fs.has_psft = 'Y' -- [SAP] 追加 has_psft 门控
+                        then case
+                                 when nullif(trim(a.FINANCE_SYSTEM), '') is null -- [SAP] 只有 finance_system 为空的流水走原 nvl 回退（与 0.1 桥表同口径 NULLIF(TRIM)，空串视同 NULL = LEGACY）
+                                     then case
+                                              -- TA104：2022-12-12 已逐笔核对的旧报表客户编号。
+                                              when a.ACCOUNT_BOOK_ID = 17
+                                                  and a.ACCOUNT_ID = 6
+                                                  and b.ta_id = 104
+                                                  and (
+                                                      (a.ACCOUNT_BOOK_FLOW_ID in (16839, 16840, 16841, 16842,
+                                                                                 16850, 16851, 16852, 16853)
+                                                          and a.SOURCE_ACCOUNT_BOOK_ID = 'WIN1300012')
+                                                      or (a.ACCOUNT_BOOK_FLOW_ID = 16846
+                                                          and a.SOURCE_ACCOUNT_BOOK_ID is null)
+                                                  )
+                                                  then 'WIN1300073'
+                                              else nvl(a.SOURCE_ACCOUNT_BOOK_ID, b.peoplesoft_ewallet_id)
+                                          end
+                                 else fs.psft_id -- [SAP] 新路径流水：取桥表 psft_id（含 PENDING_PSFT_ 占位，原样）
+                            end
+                    else null
+    end                                                                              as peoplesoft_ewallet_id
+              , b.galaxy_ar_credit
+              , b.galaxy_ewallet
+              , c.company_name
+              , c.customer_group
+              , c.category
+              , case
+                    when h.payment_mode in ('eWallet', 'CreditCard') and p3.product_chanel = 'Galaxy'
+                        then b.galaxy_ewallet
+                    when h.payment_mode in ('eWallet', 'CreditCard') and p3.product_chanel = 'Vgs'
+                        then b.snapp_ewallet
+                    when h.payment_mode in ('AR', 'AR_CREADIT') and p3.product_chanel = 'Galaxy'
+                        then b.galaxy_ar_credit
+                    when h.payment_mode in ('AR', 'AR_CREADIT') and p3.product_chanel = 'Vgs'
+                        then b.snapp_ar_credit
+                    else ''
+    end                                                                              as galaxy_customer_id
+              , h.trans_channel
+              , h.payment_mode
+              , h.external_order_no
+              , h.trans_status
+              , d.DICT_NAME                                                          as DICT_NAME_Category      --agent_dictionary: Category DICT_SUB_TYPE=1004
+              , g.DICT_NAME                                                          as DICT_NAME_CustomerGroup --agent_dictionary: CustomerGroup  DICT_TYPE=1004
+              , e.create_time                                                        as trans_order_fee_create_time
+              , e.order_no
+              , j.fee_amount
+              , k.tax_amount
+              , k.fee_net_amount
+              , case
+                    when f2.commission_status = 'Fixed_Refund'
+                        then f2.commission_fee_amount
+                    else f.commission_fee_amount end                                    commission_fee_amount
+              , case
+                    when f2.commission_status = 'Fixed_Refund'
+                        then f2.commission_tax_amount
+                    else f.commission_tax_amount end                                    commission_tax_amount
+              , i.MPGS_ORDER_ID
+              , l.agent_commission_order_count
+              , nvl(m.card_type, s.card_type)                                        as card_type
+              , case
+                    when a.tran_type = 'COMMISSION_KICK_BACK'
+                        then n.filename
+                    when a.tran_type = 'COMMISSION_RETURN'
+                        then n2.filename
+                    when a.tran_type = 'COMMISSION_KICK_BACK_REDRESSED'
+                        then n5.filename
+                    when a.tran_type = 'COMMISSION_KICK_BACK_REVERSAL'
+                        then n6.filename
+                    else ''
+    end                                                                              as filename
+              , o.MPGS_ORDER_ID                                                      as TOPUP_MPGS_ORDER_ID
+              , p1.spec_value                                                        as RwsReferenceNo
+              , p2.spec_value                                                        as REFUND_RwsReferenceNo
+              , q.spec_value                                                         as ORDER_SOURCE_CHANNEL
+              , r.reference_no
+              , t.Fixed_com_flag
+              , t.commission_flag
+              , case
+                    when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED')
+                        then n3.filename
+                    when a.tran_type in ('COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+                        then n4.filename
+                    else nvl(n3.filename, n4.filename)
+    end                                                                              as tax_invoice_or_credit_note_no
+              , nvl(n3.invoice_date, n4.invoice_date)                                as tax_invoice_or_credit_note_date
+              , to_char(to_date(lp.spec_value, 'yyyy-mm-dd hh:mi:ss'), 'yyyy-mm-dd') as redressBCInPCC
+              , q3.spec_value                                                        as partnersInvoiceNo
+              --2021-09-16 Admin fee新需求
+              , u.invoice_no                                                         AS admin_fee_invoice_no
+              , u.amount                                                             AS Admin_Fee
+              , u.bef_gst_amount                                                     AS Admin_Fee_before_GST
+              , u.gst_amount                                                         AS Admin_Fee_GST_Amount
+              -- [SAP] 末尾追加 9 列（Admin_Fee_GST_Amount 之后、a.ds 之前；MaxCompute 按位置 INSERT，需先 ALTER ADD COLUMNS）。
+              -- [SAP] 归属只看流水桥表 fs 的 has_psft / has_sap，严格关联，不 nvl、不 coalesce；SAP 列一律按 fs.has_sap='Y' 门控。
+              -- [SAP] fs 按 account_book_flow_id 唯一、si 按 order_no 唯一，两者都不扇出，DISTINCT 结果行数不变。
+              , a.ACCOUNT_BOOK_ID                                                    as account_book_id          -- [SAP] 1 汇总 SAP 分支分组键
+              , a.FINANCE_SYSTEM                                                     as finance_system           -- [SAP] 2 只作排查，报表禁止据此判断归属
+              , fs.has_psft                                                          as has_psft                 -- [SAP] 3
+              , fs.has_sap                                                           as has_sap                  -- [SAP] 4
+              , fs.fin_system_rule                                                   as fin_system_rule          -- [SAP] 5
+              , case
+                    when a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT' and fs.has_sap = 'Y'
+                        then fs.sap_id
+    end                                                                              as sap_ar_account_id        -- [SAP] 6 BP+Z200 或 PENDING_SAP_AR_ 原样
+              , case
+                    when a.ACCOUNT_BOOK_TYPE = 'E_WALLET' and fs.has_sap = 'Y'
+                        then fs.sap_id
+    end                                                                              as sap_ewallet_id           -- [SAP] 7 BP+Z100 或 PENDING_SAP_EW_ 原样；CREDIT_CARD 两列都为 NULL
+              , case
+                    when fs.has_sap = 'Y'
+                        then case
+                                 when a.TRAN_TYPE = 'COMMISSION_KICK_BACK' then si.sap_commission_invoice_no_sale
+                                 when a.TRAN_TYPE = 'COMMISSION_RETURN' then si.sap_commission_invoice_no_cn
+                            end
+    end                                                                              as sap_commission_invoice_no -- [SAP] 8 单值（PFC/PCC 或 PFN/PCN），不拼接
+              , case
+                    when fs.has_sap = 'Y' and a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+                        then case
+                                 when a.TRAN_TYPE in ('COMMISSION_KICK_BACK', 'FLIPTOPUP_KICK_BACK')
+                                     then si.sap_fliptopup_invoice_no_sale
+                                 when a.TRAN_TYPE in ('COMMISSION_RETURN', 'FLIPTOPUP_RETURN')
+                                     then si.sap_fliptopup_invoice_no_cn
+                            end
+    end                                                                              as sap_fliptopup_invoice_no -- [SAP] 9 单值（PTU 或 PTN），AR 上恒为 NULL
+              , a.ds
+--,${bizdate}
+from rws_pams_report_uat.dtp_pams_agent_account_book_flow a
+         left outer join
+     rws_pams_report_uat.dtp_pams_agent_agent_ta_mapping b
+     on a.account_id = b.account_id
+--and     b.ds = a.ds
+         and b.ds = '100031'
+         and b.status in (0, 1)
+         left outer join
+     rws_pams_report_uat.dtp_pams_agent_agent_ta_company_info c
+     on b.ta_id = c.ta_id
+--and     b.ds = a.ds
+         and c.ds = '100031'
+         left outer join
+     (select DICT_TYPE
+           , DICT_SUB_TYPE
+           , DICT_ID
+           , DICT_NAME
+      from rws_pams_report_uat.dtp_pams_agent_agent_dictionary
+      where ds = '100031'
+        and DICT_SUB_TYPE = 1004) d
+--on      c.customer_group = d.DICT_ID --9 July 2020修改
+     on c.category = d.DICT_ID
+         left outer join
+     (select distinct order_no
+                    , substr(create_time, 1, 10) create_time
+      from rws_pams_report_uat.dtp_pams_trans_trans_order_fee
+      where ds = '100031') e --8 July 2020修改
+     on a.REFERENCE_NO = e.order_no
+         --and     a.ds = e.ds
+--and     e.ds = '100031'
+         left outer join
+     rws_pams_report_uat.dtp_pams_trans_trans_order h
+     on a.REFERENCE_NO = h.order_no
+         and h.ds = '100031'
+         left outer join
+     --目前有以下几种状态
+--Attendance_Complete
+--Fixed_Complete
+--Fixed_Refund
+--Tiered_Complete
+--Tran type = COMMISSION_KICK_BACK, 对应'Tiered_Complete','Fixed_Complete','Attendance_Complete'
+--Tran type = COMMISSION_RETURN, 'Fixed_Refund'
+--f 表只用于Fixed_Complete 的数据 Fixed_Refund 走另外的表
+         rws_pams_report_uat.dtp_pams_agent_agent_commission_fee f
+--on      a.REFERENCE_NO = f.order_no
+     on case
+            when h.trans_type = 'booking'
+                then a.REFERENCE_NO
+            else a.REFERENCE_NO
+            end = f.order_no
+         and case
+                 when a.TRAN_TYPE in
+                      ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_KICK_BACK_REVERSAL')
+                     then 'COMMISSION_KICK_BACK' end = case
+                                                           when f.commission_status in
+                                                                ('Tiered_Complete', 'Fixed_Complete',
+                                                                 'Attendance_Complete')
+                                                               then 'COMMISSION_KICK_BACK'
+                 end
+         and f.ds = '100031'
+         left outer join
+     rws_pams_report_uat.pams_agent_commission_fee_amount_refund_tmp f2
+     on a.REFERENCE_NO = f2.order_no
+         and a.TRAN_TYPE = case
+                               when f2.commission_status = 'Fixed_Refund'
+                                   then 'COMMISSION_RETURN'
+             end
+         left outer join
+     (select DICT_TYPE
+           , DICT_SUB_TYPE
+           , DICT_ID
+           , DICT_NAME
+      from rws_pams_report_uat.dtp_pams_agent_agent_dictionary
+      where ds = '100031'
+        and DICT_TYPE = 1004) g
+     on c.customer_group = g.DICT_ID
+         and c.category = g.DICT_SUB_TYPE
+         left outer join
+     rws_pams_report_uat.dtp_pams_paymt_payment_mpgs_trans_record i
+     on to_char(i.payment_order_id) = h.payment_no
+         and i.ds = '100031'
+         left outer join
+     (select zq.order_no
+           , zq.fee_amount
+      from (select order_no
+                 , fee_amount
+                 , ROW_NUMBER() OVER (PARTITION BY order_no ORDER BY create_time DESC) rn
+            from rws_pams_report_uat.dtp_pams_trans_trans_order_fee
+            where ds = '100031'
+              and fee_type <> '') zq
+      where zq.rn = 1) j --9 July 2020新增，取最后一条
+     on a.REFERENCE_NO = j.order_no
+         left outer join
+     (select order_no
+           , sum(nvl(tax_amount, 0))     as tax_amount
+           , sum(nvl(fee_net_amount, 0)) as fee_net_amount
+      from rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product_fee
+      where ds = '100031'
+      group by order_no) k --9 July 2020新增，通过order_no找出订单中所有产品的税，求和
+     on a.REFERENCE_NO = k.order_no
+         left outer join
+     (select order_no
+           , count(*) as agent_commission_order_count
+      from rws_pams_report_uat.dtp_pams_agent_agent_commission_order
+      where ds = '100031'
+      group by order_no) l
+     on a.REFERENCE_NO = l.order_no
+         left outer join
+     (select distinct a.external_order_no
+                    , c.card_type
+      from rws_pams_report_uat.dtp_pams_paymt_payment_order a
+               inner join
+           rws_pams_report_uat.dtp_pams_paymt_payment_mpgs_trans_record b
+           on a.id = b.payment_order_id
+               and b.ds = '100031'
+               inner join
+           rws_pams_report_uat.dtp_pams_paymt_payment_gateway_config c
+           on b.payment_gateway_id = c.id
+               and c.ds = '100031'
+
+      where a.ds = '100031') m
+     on a.REFERENCE_NO = m.external_order_no
+ 
+         left outer join
+     (select pams_booking_id
+           , transaction_date as spec_value
+      from (select pams_booking_id
+                 , transaction_date
+                 , ROW_NUMBER() OVER(PARTITION BY pams_booking_id
+                        ORDER BY transaction_date desc
+                        ) RM
+            from rws_pams_report_uat.report_fixed_commission_support a
+            where (bci_no like '%R' or pcc_no like '%R')
+              and ds = '100031') t
+      where t.rm = 1) lp
+     on h.order_no = lp.pams_booking_id
+         left outer join
+     (select invoice_date
+           , ta_id
+           , filename
+           , account_book_id
+      from (select invoice_date
+                 , ta_id
+                 , filename
+                 , account_book_id
+                 , ROW_NUMBER() OVER(PARTITION BY invoice_date, ta_id, account_book_id
+                        ORDER BY a.created_time desc
+                            ,a.id desc
+                        ) RM
+            from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+            where substr(a.filename, 1, 3) in ('PCC', 'PFC')
+              and substr(a.filename, 1, 4) not in ('PCCN', 'PFCN')
+              and (a.type is null or a.type = 'normal') -- 2021-03-16 修改，业务侧需求变更，新增了type字段，做相应业务变更。
+              and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 防御过滤：只在 PSFT 发票中查找单号（SAP 发票 filename 恒为 NULL，前缀条件本已排除，结果不变）
+           ) t
+      where t.rm = 1) n
+     on a.account_book_id = n.account_book_id
+         and c.ta_id = n.ta_id
+         and case
+                 when lp.spec_value is not null
+                     then to_char(dateadd(to_date(f.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'),
+                                  'yyyy-mm-dd')
+                 else to_char(dateadd(to_date(f.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'), 'yyyy-mm-dd')
+                 end = substr(n.invoice_date, 1, 10)
+
+         left outer join -- adding join for BME-2420, BME-2547 PCC Redress changes
+    (select invoice_date
+          , ta_id
+          , filename
+          , account_book_id
+     from (select invoice_date
+                , ta_id
+                , filename
+                , account_book_id
+                , ROW_NUMBER() OVER(PARTITION BY invoice_date, ta_id, account_book_id
+                        ORDER BY a.created_time desc
+                            ,a.id desc
+                        ) RM
+           from dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+           where substr(a.filename, 1, 3) in ('PCC', 'PFC')
+             and substr(a.filename, 1, 4) not in ('PCCN', 'PFCN')
+             and (a.type is null or a.type = 'redress') -- 2023-11-23 修改，pcc redress需要 redress invoice_number
+             and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 防御过滤：只在 PSFT 发票中查找单号（SAP 发票 filename 恒为 NULL，前缀条件本已排除，结果不变）
+          ) t
+     where t.rm = 1) n5
+                         on a.account_book_id = n5.account_book_id
+                             and c.ta_id = n5.ta_id
+                             and case
+                                     when lp.spec_value is not null
+                                         then to_char(
+                                             dateadd(to_date(f.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'),
+                                             'yyyy-mm-dd')
+                                     else to_char(
+                                             dateadd(to_date(f.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'),
+                                             'yyyy-mm-dd')
+                                     end = substr(n5.invoice_date, 1, 10)
+
+         left outer join
+     (select invoice_date
+           , ta_id
+           , filename
+           , account_book_id
+      from (select invoice_date
+                 , ta_id
+                 , filename
+                 , account_book_id
+                 , ROW_NUMBER() OVER(PARTITION BY invoice_date, ta_id, account_book_id
+                        ORDER BY a.created_time desc
+                            ,a.id desc
+                        ) RM
+            from dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+            where substr(a.filename, 1, 3) in ('PCC', 'PFC')
+              and substr(a.filename, 1, 4) not in ('PCCN', 'PFCN')
+              and (a.type is null or a.type = 'rollback') -- 2023-11-23 修改，pcc redress需要 reverse invoice_number
+              and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 防御过滤：只在 PSFT 发票中查找单号（SAP 发票 filename 恒为 NULL，前缀条件本已排除，结果不变）
+           ) t
+      where t.rm = 1) n6
+     on a.account_book_id = n6.account_book_id
+         and c.ta_id = n6.ta_id
+         and case
+                 when lp.spec_value is not null
+                     then to_char(dateadd(to_date(f.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'),
+                                  'yyyy-mm-dd')
+                 else to_char(dateadd(to_date(f.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'), 'yyyy-mm-dd')
+                 end = substr(n6.invoice_date, 1, 10)
+
+         left outer join
+     (select order_No, max(gst_rate) gst_rate, ds
+      from rws_pams_report_uat.pams_agent_get_account_gst_rate_tmp
+      group by order_No, ds) a1
+     on a.REFERENCE_NO = a1.order_NO
+         left outer join -- 导致多条记录，变成203504
+    (select invoice_date
+          , ta_id
+          , filename
+          , account_book_id
+          , gst_rate
+     from (select invoice_date
+                , ta_id
+                , filename
+                , account_book_id
+                , gst_rate
+                , ROW_NUMBER() OVER(PARTITION BY invoice_date, ta_id, account_book_id,gst_rate
+                    ORDER BY a.created_time desc
+                        ,a.id desc
+                    ) RM
+           from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+           where substr(a.filename, 1, 4) in ('PCCN', 'PFCN')
+             and (a.type is null or a.type = 'normal') -- 2021-03-16 修改，业务侧需求变更，新增了type字段，做相应业务变更。
+             and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 防御过滤：只在 PSFT 发票中查找单号（SAP 发票 filename 恒为 NULL，前缀条件本已排除，结果不变）
+          ) t
+     where t.rm = 1) n2
+                         on a.account_book_id = n2.account_book_id
+                             and c.ta_id = n2.ta_id
+--and     a1.gst_rate = n2.gst_rate
+                             and cast(a1.gst_rate as int) = cast(n2.gst_rate as int)
+                             and case
+                                     when lp.spec_value is not null
+                                         then to_char(
+                                             dateadd(to_date(f2.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1,
+                                                     'dd'), 'yyyy-mm-dd')
+                                     else to_char(dateadd(to_date(f2.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1,
+                                                          'dd'), 'yyyy-mm-dd')
+                                     end = substr(n2.invoice_date, 1, 10)
+         left outer join
+     (select invoice_date
+           , ta_id
+           , filename
+           , account_book_id
+      from (select invoice_date
+                 , ta_id
+                 , filename
+                 , account_book_id
+                 , ROW_NUMBER() OVER(PARTITION BY invoice_date, ta_id, account_book_id
+                        ORDER BY a.created_time desc
+                            ,a.id desc
+                        ) RM
+            from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+            where substr(a.filename, 1, 3) = 'PTU'
+              and substr(a.filename, 1, 4) not in ('PTUN')
+              and (a.type is null or a.type = 'normal') -- 2021-03-16 修改，业务侧需求变更，新增了type字段，做相应业务变更。
+              and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 防御过滤：只在 PSFT 发票中查找单号（SAP 发票 filename 恒为 NULL，前缀条件本已排除，结果不变）
+           ) t
+      where t.rm = 1) n3
+     on a.account_book_id = n3.account_book_id
+         and c.ta_id = n3.ta_id
+         and case
+                 when lp.spec_value is not null
+                     then to_char(dateadd(to_date(f.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'),
+                                  'yyyy-mm-dd')
+                 else to_char(dateadd(to_date(f.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'), 'yyyy-mm-dd')
+                 end = substr(n3.invoice_date, 1, 10)
+         left outer join
+     (select invoice_date
+           , ta_id
+           , filename
+           , account_book_id
+      from (select invoice_date
+                 , ta_id
+                 , filename
+                 , account_book_id
+                 , ROW_NUMBER() OVER(PARTITION BY invoice_date, ta_id, account_book_id
+                        ORDER BY a.created_time desc
+                            ,a.id desc
+                        ) RM
+            from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+            where substr(a.filename, 1, 4) in ('PTCN')
+              and (a.type is null or a.type = 'normal') -- 2021-03-16 修改，业务侧需求变更，新增了type字段，做相应业务变更。
+              and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 防御过滤：只在 PSFT 发票中查找单号（SAP 发票 filename 恒为 NULL，前缀条件本已排除，结果不变）
+           ) t
+      where t.rm = 1) n4
+     on a.account_book_id = n4.account_book_id
+         and c.ta_id = n4.ta_id
+         and case
+                 when lp.spec_value is not null
+                     then to_char(dateadd(to_date(f2.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'),
+                                  'yyyy-mm-dd')
+                 else to_char(dateadd(to_date(f2.commission_status_time, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'), 'yyyy-mm-dd')
+                 end = substr(n4.invoice_date, 1, 10)
+         left outer join
+     (select distinct a.ALIAS_ORDER_ID
+                    , b.MPGS_ORDER_ID
+      from rws_pams_report_uat.dtp_pams_paymt_payment_order a
+               inner join
+           rws_pams_report_uat.dtp_pams_paymt_payment_mpgs_trans_record b
+           on a.ID = b.PAYMENT_ORDER_ID
+               and b.ds = '100031'
+
+      where a.ds = '100031') o
+     on GET_JSON_OBJECT(a.Remark, '$.PAYMENT_ORDER_ID') = o.ALIAS_ORDER_ID
+         left outer join
+     (select distinct order_no
+                    , spec_value
+      from rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product_spec
+      where spec_name = 'RwsReferenceNo'
+        and ds = '100031') p1
+     on a.REFERENCE_NO = p1.order_no
+         left outer join
+     (select distinct order_no
+                    , spec_value
+      from rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product_spec
+      where spec_name = 'RwsReferenceNo'
+        and ds = '100031') p2
+     on h.relation_order_no = p2.order_no
+         left outer join
+     (select distinct order_no
+                    , product_chanel
+      from rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product
+      where product_chanel in ('Galaxy', 'Vgs')
+        and ds = '100031') p3
+     on a.REFERENCE_NO = p3.order_no
+         left outer join
+     (select distinct order_no
+                    , spec_value
+      from rws_pams_report_uat.dtp_pams_trans_trans_order_spec
+      where spec_name = 'ORDER_SOURCE_CHANNEL'
+        and ds = '100031') q
+     on a.REFERENCE_NO = q.order_no
+         left outer join
+     (select order_no
+           , min(spec_value) spec_value
+      from rws_pams_report_uat.dtp_pams_trans_trans_order_spec
+      where spec_name = 'partnersInvoiceNo'
+        and ds = '100031'
+      group by order_no) q3
+     on case
+            when h.trans_type = 'booking'
+                then h.order_no
+            when h.trans_type in ('refund', 'revalidation')
+                then h.relation_order_no
+            end = q3.order_no
+         left outer join
+     (select order_no
+           , concat_ws(',', sort_array(split(wm_concat(';', reference_no), ';'))) as reference_no
+      from (select distinct order_no
+                          , decode(reference_no, '', null, reference_no) as reference_no
+            from rws_pams_report_uat.dtp_pams_trans_trans_order_delivery
+            where ds = '100031') t
+      group by order_no) r
+     on a.REFERENCE_NO = r.order_no
+         left outer join
+     (select distinct a.ALIAS_ORDER_ID
+                    , c.CARD_TYPE
+      from rws_pams_report_uat.dtp_pams_paymt_payment_order a
+               inner join
+           rws_pams_report_uat.dtp_pams_paymt_payment_sub_order b
+           on a.ID = b.PAYMENT_ORDER_ID
+               and b.ds = '100031'
+               inner join
+           rws_pams_report_uat.dtp_pams_paymt_payment_gateway_config c
+           on b.payment_gateway_id = c.id
+               and c.ds = '100031'
+
+      where a.ds = '100031') s
+     on GET_JSON_OBJECT(a.Remark, '$.PAYMENT_ORDER_ID') = s.ALIAS_ORDER_ID
+         left outer join
+     (select a.order_no
+           , case
+                 when count(e.commission_type) > 0
+                     then 'Y'
+                 else 'N'
+             end as Fixed_com_flag
+           , case
+                 when count(d.commission_type) > 0
+                     then 'Y'
+                 else 'N'
+             end as commission_flag
+      from rws_pams_report_uat.dtp_pams_agent_agent_commission_order_commodity_catalog a
+               inner join
+           rws_pams_report_uat.dtp_pams_agent_agent_commission_commodity_catalog b
+           on a.commodity_path = b.commodity_path
+               and b.ds = '100031'
+               inner join
+           rws_pams_report_uat.dtp_pams_agent_agent_commission_commodity_binding c
+           on b.commodity_catalog_id = c.commodity_catalog_id
+               and c.ds = '100031'
+               inner join
+           rws_pams_report_uat.dtp_pams_agent_agent_commission_template d
+           on c.tpl_id = d.tpl_id
+               and d.status = 'Active'
+               and d.ds = '100031'
+               left outer join
+           rws_pams_report_uat.dtp_pams_agent_agent_commission_template e
+           on c.tpl_id = e.tpl_id
+               and e.status = 'Active'
+               and e.commission_type = 'Fixed'
+               and e.ds = '100031'
+
+      where a.commodity_type = 'Plu'
+        and a.ds = '100031'
+      group by a.order_no) t
+     on case
+            when h.trans_type = 'booking'
+                then h.order_no
+            when h.trans_type in ('refund', 'revalidation')
+                then h.relation_order_no
+            end = t.order_no
+         --date_format(d.trans_time,'%Y-%m-%d %h:%m:%s' between(c.transaction_date_from,c.transaction_date_to);
+--2021-09-16 Admin fee新需求
+         LEFT OUTER JOIN
+     rws_pams_report_uat.DTP_PAMS_AGENT_ACCOUNT_WITHDRAWAL_ADMIN_FEE U
+     ON A.ACCOUNT_BOOK_FLOW_ID = U.ACCOUNT_BOOK_FLOW_ID
+         AND U.DS = '100031'
+         -- [SAP] 流水桥表（0.1 pams_generate_finance_system_set 产出，一条流水一行）：归属与 SAP id 的唯一来源
+         left outer join
+     rws_pams_report_uat.fct_acct_book_flow_fin_system fs
+     on a.account_book_flow_id = fs.account_book_flow_id
+         and fs.ds = '100031'
+         -- [SAP] 订单 SAP 单号表（0.1 产出，一个 order_no 一行，每个类型每个方向一个单号，不拼接）
+         left outer join
+     rws_pams_report_uat.fct_order_sap_invoice_no si
+     on a.REFERENCE_NO = si.order_no
+         and si.ds = '100031'
+where --a.status_time >= '2020-01-01'
+--and     a.status_time < '2020-06-01'
+--        a.ds >= '2020-01-01'
+--and     a.ds < '2020-06-01';
+      a.ds = '100031';
+
+
+insert
+overwrite table rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date partition (ds)
+select a.account_book_flow_id
+     , a.account_book_type
+     , a.transaction_id
+     , a.tran_type
+     , a.galaxy_order_no
+     , a.ta_reference_no
+     , a.pre_balance
+     , case
+           when a.account_book_flow_id = '500251' then '69407.90'
+           when a.account_book_flow_id = '831629' then '598515.44'
+           when a.account_book_flow_id = '1177152' then '2245035.42'
+           else a.cur_balance end  cur_balance
+     , a.charge
+     , a.bef_gst_amount
+     , a.gst_amount
+     , a.invoice_no
+     , a.source_transaction_time
+     , a.source_transaction_desc
+     , a.status
+     , case
+           when length(b.pams_booking_Id) > 0
+               then b.ori_transaction_date
+           else a.status_time end
+     , a.create_time
+     , a.source_invoice_no
+     , a.ta_id
+     , a.peoplesoft_ar_account_id
+     , a.ar_fixed_threshold
+     , a.ewallet_fixed_threshold
+     , a.credit_limit
+     , a.currency
+     , a.peoplesoft_ewallet_id
+     , a.galaxy_ar_credit
+     , a.galaxy_ewallet
+     , a.company_name
+     , a.customer_group
+     , a.category
+     , a.galaxy_customer_id
+     , a.trans_channel
+     , a.payment_mode
+     , a.external_order_no
+     , case
+           when a.order_No in ('BME211231019838', 'BME220114000066')
+               then 'ArchiveFailed'
+           else a.trans_status end trans_status
+     , a.dict_name_category
+     , a.dict_name_customergroup
+     , a.trans_order_fee_create_time
+     , a.order_no
+     , a.fee_amount
+     , a.tax_amount
+     , a.fee_net_amount
+     , a.commission_fee_amount
+     , a.commission_tax_amount
+     , a.mpgs_order_id
+     , a.agent_commission_order_count
+     , a.card_type
+     , a.filename
+     , a.topup_mpgs_order_id
+     , a.rwsreferenceno
+     , a.refund_rwsreferenceno
+     , a.order_source_channel
+     , a.reference_no
+     , a.fixed_com_flag
+     , a.commission_flag
+     , a.tax_invoice_or_credit_note_no
+     , a.tax_invoice_or_credit_note_date
+     , a.redressbcinpcc
+     , a.partnersinvoiceno
+     , a.admin_fee_invoice_no
+     , a.admin_fee
+     , a.admin_fee_before_gst
+     , a.admin_fee_gst_amount
+     -- [SAP] 末尾追加与 fct_acct_book_flow_di 相同的 9 列、相同顺序（admin_fee_gst_amount 之后、a.ds 之前），原样带过。
+     -- [SAP] 3.3.1:258-365、3.7:173-241 的汇总读这张表；静态改日期（status_time 覆盖）不影响这 9 列。
+     , a.account_book_id           -- [SAP] 1
+     , a.finance_system            -- [SAP] 2
+     , a.has_psft                  -- [SAP] 3
+     , a.has_sap                   -- [SAP] 4
+     , a.fin_system_rule           -- [SAP] 5
+     , a.sap_ar_account_id         -- [SAP] 6
+     , a.sap_ewallet_id            -- [SAP] 7
+     , a.sap_commission_invoice_no -- [SAP] 8
+     , a.sap_fliptopup_invoice_no  -- [SAP] 9
+     , a.ds
+from rws_pams_report_uat.fct_acct_book_flow_di a
+         left join (select distinct pams_booking_Id, ori_transaction_date
+                    from rws_pams_report_uat.dws_pams_transaction_date_for_balance_summary_report) b
+                   on a.order_no = b.pams_booking_Id
+where a.ds <> -1;
+ 
+--need to discuss with samantha again ,which invoice_date is correct
+insert
+overwrite table rws_pams_report_uat.fct_agent_buyer_created_tax_invoice_di partition (ds)
+select a.filename
+     , a.raw_invoice_date    invoice_date
+     , a.ta_id
+     , b.ACCOUNT_BOOK_ID
+     , b.ACCOUNT_BOOK_TYPE
+     , b.TRAN_TYPE
+     , b.GST_AMOUNT
+     , b.BEF_GST_AMOUNT
+     , b.charge
+     , b.CREATE_TIME
+     , c.peoplesoft_ewallet_id
+     , c.peoplesoft_ar_account_id
+     , c.galaxy_ewallet
+     , c.galaxy_ar_credit
+     , d.company_name
+     , d.gst_reg_no
+     , e.filename         as tax_invoice_or_credit_note_no
+     , e.raw_invoice_date as tax_invice_or_credit_note_date
+     , c.snapp_ewallet
+     , c.snapp_ar_credit
+     , b.product_chanel
+     -- [SAP] 末尾追加 7 列（product_chanel 之后、ds 之前）。PSFT 段：'PSFT' + 6 个 NULL，原有列一字不改
+     , 'PSFT'                        as source_system         -- [SAP] 1
+     , cast(null as string)          as sap_customer_id       -- [SAP] 2
+     , cast(null as string)          as commission_invoice_no -- [SAP] 3
+     , cast(null as string)          as fliptopup_invoice_no  -- [SAP] 4
+     , cast(null as bigint)          as invoice_id            -- [SAP] 5
+     , cast(null as decimal)  as invoice_fee_amount    -- [SAP] 6
+     , cast(null as string)          as invoice_gst_rate      -- [SAP] 7
+     , 100031                ds
+from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+         left outer join
+     rws_pams_report_uat.dtp_pams_agent_agent_ta_mapping c
+     on a.ta_id = c.ta_id
+         and c.ds = '100031'
+         left outer join
+     rws_pams_report_uat.dtp_pams_agent_agent_ta_company_info d
+     on a.ta_id = d.ta_id
+         and d.ds = '100031'
+         left outer join
+     (select a.account_book_id
+           , nvl(a1.CREATE_TIME, a.CREATE_TIME) as "CREATE_TIME"
+           , a.ACCOUNT_BOOK_TYPE
+           , a.TRAN_TYPE
+           , a.GST_AMOUNT
+           , a.BEF_GST_AMOUNT
+           , a.charge
+           , p3.product_chanel
+      from rws_pams_report_uat.dtp_pams_agent_account_book_flow a
+               left outer join
+           (select pams_booking_id
+                 , transaction_date as spec_value
+            from (select pams_booking_id
+                       , transaction_date
+                       , ROW_NUMBER() OVER(PARTITION BY pams_booking_id
+                                    ORDER BY transaction_date desc
+                                    ) RM
+                  from rws_pams_report_uat.report_fixed_commission_support
+                  where (bci_no like '%R' or pcc_no like '%R')
+                    and ds = '100031') t
+            where t.rm = 1) lp
+           on a.REFERENCE_NO = lp.pams_booking_id
+               left OUTER JOIN rws_pams_report_uat.dtp_pams_agent_account_book_flow a1
+                               ON a.reference_no = a1.reference_no
+                                   AND a1.tran_type = 'COMMISSION_KICK_BACK_REDRESSED'
+                                   AND a1.ds = '100031'
+               left outer join
+           (select distinct order_no
+                          , product_chanel
+            from rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product
+            where product_chanel in ('Galaxy', 'Vgs')
+              and ds = '100031') p3
+           on a.REFERENCE_NO = p3.order_no
+
+      where a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_KICK_BACK_REVERSAL')
+        and a.ds = '100031') b
+     on a.account_book_id = b.account_book_id
+         and d.ta_id = a.ta_id
+         and to_char(dateadd(to_date(b.CREATE_TIME, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'), 'yyyy-mm-dd') =
+             substr(a.invoice_date, 1, 10)
+         and substr(a.filename, 1, 3) in ('PCC', 'PFC')
+         and substr(a.filename, 1, 4) not in ('PCCN', 'PFCN')
+         left outer join
+     (select invoice_date
+           , ta_id
+           , filename
+           , account_book_id
+           , raw_invoice_date
+      from (select invoice_date
+                 , ta_id
+                 , filename
+                 , account_book_id
+                 , raw_invoice_date
+                 , ROW_NUMBER() OVER(PARTITION BY invoice_date, ta_id, account_book_id
+                        ORDER BY a.created_time desc
+                            ,a.id desc
+                        ) RM
+            from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+            where substr(a.filename, 1, 3) in ('PTU')
+              and substr(a.filename, 1, 4) not in ('PTUN')
+              and (a.type is null or a.type = 'normal') -- 2021-03-16 修改，业务侧需求变更，新增了type字段，做相应业务变更。
+              and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 防御过滤：只在 PSFT 发票中查找单号（SAP 发票 filename 恒为 NULL，前缀条件本已排除，结果不变）
+           ) t
+      where t.rm = 1) e
+     on substr(a.invoice_date, 1, 10) = substr(e.invoice_date, 1, 10)
+         and a.account_book_id = e.account_book_id
+         and a.ta_id = e.ta_id
+
+where (a.type is null or a.type = 'normal') -- 2021-03-16 修改，业务侧需求变更，新增了type字段，做相应业务变更。
+  and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 排除 SAP 发票（规则 12：BCI 按发票自带 source_system 归属）。SAP 发票原本只在这里产生 b 为空的空行，3.3.2:879-881 的 TRAN_TYPE 白名单本就丢弃，PSFT 报表输出不变
+union all
+select a.filename
+     , a.raw_invoice_date    invoice_date
+     , a.ta_id
+     , b.ACCOUNT_BOOK_ID
+     , b.ACCOUNT_BOOK_TYPE
+     , b.TRAN_TYPE
+     , b.GST_AMOUNT
+     , b.BEF_GST_AMOUNT
+     , b.charge
+     , b.CREATE_TIME
+     , c.peoplesoft_ewallet_id
+     , c.peoplesoft_ar_account_id
+     , c.galaxy_ewallet
+     , c.galaxy_ar_credit
+     , d.company_name
+     , d.gst_reg_no
+     , e.filename         as tax_invoice_or_credit_note_no
+     , e.raw_invoice_date as tax_invice_or_credit_note_date
+     , c.snapp_ewallet
+     , c.snapp_ar_credit
+     , b.product_chanel
+     -- [SAP] 末尾追加 7 列（product_chanel 之后、ds 之前）。PSFT 段：'PSFT' + 6 个 NULL，原有列一字不改
+     , 'PSFT'                        as source_system         -- [SAP] 1
+     , cast(null as string)          as sap_customer_id       -- [SAP] 2
+     , cast(null as string)          as commission_invoice_no -- [SAP] 3
+     , cast(null as string)          as fliptopup_invoice_no  -- [SAP] 4
+     , cast(null as bigint)          as invoice_id            -- [SAP] 5
+     , cast(null as decimal)  as invoice_fee_amount    -- [SAP] 6
+     , cast(null as string)          as invoice_gst_rate      -- [SAP] 7
+     , 100031                ds
+from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+         left outer join
+     rws_pams_report_uat.dtp_pams_agent_agent_ta_mapping c
+     on a.ta_id = c.ta_id
+         and c.ds = '100031'
+         left outer join
+     rws_pams_report_uat.dtp_pams_agent_agent_ta_company_info d
+     on a.ta_id = d.ta_id
+         and d.ds = '100031'
+         left outer join
+     (select a.account_book_id
+           , a.CREATE_TIME
+           , a.ACCOUNT_BOOK_TYPE
+           , a.TRAN_TYPE
+           , a.GST_AMOUNT
+           , a.BEF_GST_AMOUNT
+           , a.charge
+           , a1.gst_rate
+           , p3.product_chanel
+      from rws_pams_report_uat.dtp_pams_agent_account_book_flow a
+               left outer join
+           (select pams_booking_id
+                 , transaction_date as spec_value
+            from (select pams_booking_id
+                       , transaction_date
+                       , ROW_NUMBER() OVER(PARTITION BY pams_booking_id
+                                    ORDER BY transaction_date desc
+                                    ) RM
+                  from rws_pams_report_uat.report_fixed_commission_support
+                  where (bci_no like '%R' or pcc_no like '%R')
+                    and ds = '100031') t
+            where t.rm = 1) lp
+           on a.REFERENCE_NO = lp.pams_booking_id
+
+               left outer join
+           (select order_No, max(gst_rate) gst_rate, ds
+            from rws_pams_report_uat.pams_agent_get_account_gst_rate_tmp
+            group by order_No, ds) a1
+           on a.reference_No = a1.order_no
+               left outer join
+           (select distinct order_no
+                          , product_chanel
+            from rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product
+            where product_chanel in ('Galaxy', 'Vgs')
+              and ds = '100031') p3
+           on a.REFERENCE_NO = p3.order_no
+
+      where a.tran_type in ('COMMISSION_RETURN')
+        and a.ds = '100031') b
+     on a.account_book_id = b.account_book_id
+         and d.ta_id = a.ta_id
+         and to_char(dateadd(to_date(b.CREATE_TIME, 'yyyy-mm-dd hh:mi:ss'), 1, 'dd'), 'yyyy-mm-dd') =
+             substr(a.invoice_date, 1, 10)
+         and substr(a.filename, 1, 4) in ('PCCN', 'PFCN')
+--and     a.gst_rate = b.gst_rate
+         and cast(a.gst_rate as int) = cast(b.gst_rate as int)
+         left outer join
+     (select invoice_date
+           , ta_id
+           , filename
+           , account_book_id
+           , raw_invoice_date
+      from (select invoice_date
+                 , ta_id
+                 , filename
+                 , account_book_id
+                 , raw_invoice_date
+                 , ROW_NUMBER() OVER(PARTITION BY invoice_date, ta_id, account_book_id
+                        ORDER BY a.created_time desc
+                            ,a.id desc
+                        ) RM
+            from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge a
+            where substr(a.filename, 1, 4) in ('PTCN')
+              and (a.type is null or a.type = 'normal') -- 2021-03-16 修改，业务侧需求变更，新增了type字段，做相应业务变更。
+              and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 防御过滤：只在 PSFT 发票中查找单号（SAP 发票 filename 恒为 NULL，前缀条件本已排除，结果不变）
+           ) t
+      where t.rm = 1) e
+     on substr(a.invoice_date, 1, 10) = substr(e.invoice_date, 1, 10)
+         and a.account_book_id = e.account_book_id
+         and a.ta_id = e.ta_id
+
+where (a.type is null or a.type = 'normal')
+  and nvl(a.source_system, 'PSFT') = 'PSFT' -- [SAP] 排除 SAP 发票（同第一段）
+-- [SAP] 新增第三段：SAP 发票，一张发票一行（source_system='SAP'、status='complete'、nvl(type,'normal')='normal'）。
+-- [SAP] PFC/PFN 读取已通过校验的结算未税额、GST；PCC/PCN 沿用零税。含税取带方向的票头金额。
+-- [SAP] order_no 用 mapping 按 commission_invoice_no 反查；account_book_type 取 account_book；ta_mapping 按 ta_id 去重；渠道按订单取 min（有 Galaxy 即 Galaxy）。
+-- [SAP] PSFT 专属列（filename、peoplesoft_*、tax_invoice_or_credit_note_*）与 tran_type、create_time 为 NULL。
+-- [SAP] sap_customer_id = coalesce(发票 agent_code, 流水桥表中同订单同账户 has_sap='Y' 佣金流水的 sap_id)：两者都是 SAP 客户号本身（BP+段），
+-- [SAP] 这里是“取值回退”，不是归属判断；归属只由发票自带的 source_system 决定（规则 12，BCI 唯一例外）。
+union all
+select cast(null as string)                                        as filename
+     , s.raw_invoice_date                                          as invoice_date
+     , s.ta_id
+     , s.account_book_id
+     , ab.account_book_type
+     , cast(null as string)                                        as tran_type
+     -- [SAP] 三个金额显式 cast 成与 PSFT 两段 b.GST_AMOUNT / BEF_GST_AMOUNT / charge（ods 流水 DECIMAL）同一类型，
+     -- [SAP] 避免 UNION ALL 因 DECIMAL 与 DECIMAL(p,s) 混用而编译失败或改变 PSFT 段结果类型；值不变（两位小数）
+     , cast(case when s.commission_invoice_no rlike '^(PFC|PFN)' then s.settled_gst
+                 when s.signed_gross is not null then cast(0 as decimal) end as decimal) as gst_amount
+     , cast(case when s.commission_invoice_no rlike '^(PFC|PFN)' then s.settled_net
+                 else s.signed_gross end as decimal) as bef_gst_amount
+     , cast(s.signed_gross as decimal) as charge
+     , cast(null as datetime)                                      as create_time           -- [SAP] 与 PSFT 两段 b.CREATE_TIME（ods 流水 DATETIME）同类型，避免 UNION ALL 改变 PSFT 段的类型推导
+     , cast(null as string)                                        as peoplesoft_ewallet_id
+     , cast(null as string)                                        as peoplesoft_ar_account_id
+     , tm.galaxy_ewallet
+     , tm.galaxy_ar_credit
+     , d.company_name
+     , d.gst_reg_no
+     , cast(null as string)                                        as tax_invoice_or_credit_note_no
+     , cast(null as string)                                        as tax_invice_or_credit_note_date
+     , tm.snapp_ewallet
+     , tm.snapp_ar_credit
+     , pc.product_chanel
+     , 'SAP'                                                       as source_system         -- [SAP] 1
+     , s.sap_customer_id                                           as sap_customer_id       -- [SAP] 2 BP+Z100/Z200，PENDING_ 原样
+     , s.commission_invoice_no                                     as commission_invoice_no -- [SAP] 3 PFC/PFN/PCC/PCN 单值
+     , s.fliptopup_invoice_no                                      as fliptopup_invoice_no  -- [SAP] 4 PTU/PTN 单值，AR 订单为 NULL
+     , cast(s.id as bigint)                                        as invoice_id            -- [SAP] 5
+     , s.invoice_fee_amount                                        as invoice_fee_amount    -- [SAP] 6
+     , s.gst_rate                                                  as invoice_gst_rate      -- [SAP] 7
+     , 100031                ds
+from rws_pams_report_uat.tmp_bci_sap_settled_${bizdate} s
+         left outer join
+     rws_pams_report_uat.dtp_pams_agent_account_book ab
+     on ab.account_book_id = s.account_book_id
+         and ab.ds = '100031'
+         left outer join
+     rws_pams_report_uat.dtp_pams_agent_agent_ta_company_info d
+     on d.ta_id = s.ta_id
+         and d.ds = '100031'
+         left outer join
+     (select ta_id
+           , max(galaxy_ewallet)   as galaxy_ewallet
+           , max(galaxy_ar_credit) as galaxy_ar_credit
+           , max(snapp_ewallet)    as snapp_ewallet
+           , max(snapp_ar_credit)  as snapp_ar_credit
+      from rws_pams_report_uat.dtp_pams_agent_agent_ta_mapping
+      where ds = '100031'
+      group by ta_id) tm
+     on tm.ta_id = s.ta_id
+         left outer join
+     (select order_no
+           , min(product_chanel) as product_chanel
+      from rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product
+      where ds = '100031'
+        and product_chanel in ('Galaxy', 'Vgs')
+      group by order_no) pc
+     on pc.order_no = s.order_no;
+ 

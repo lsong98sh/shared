@@ -1,0 +1,11 @@
+-- ---------------------------------------------------------------------------
+-- key      : S003
+-- job      : dtp_pams_paymt_payment_mpgs_trans_record_merge
+-- layer    : silver
+-- variant  : new
+-- target(s): (probe only)
+-- baseline : dataworks-new/_parse/code/dtp_pams_paymt_payment_mpgs_trans_record_merge.txt
+-- ds       : removed  (原 ds='100031' 分区过滤已全部剥离)
+-- rewrites : {'pipes': 0, 'decode': 0, 'decode_left': 0, 'wm_concat': 0, 'decimal': 0, 'hints': 0, 'nvl': 0, 'datefunc': 0, 'trunc': 0, 'star': 1}
+-- ---------------------------------------------------------------------------
+

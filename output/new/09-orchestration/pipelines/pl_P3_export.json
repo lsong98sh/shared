@@ -1,0 +1,391 @@
+{
+ "name": "pl_P3_export",
+ "properties": {
+  "description": "【阶段3 出报表】16 张 _mf 并行写 MySQL（阶段屏障：等全部计算完成）",
+  "parameters": {
+   "env": {
+    "type": "string",
+    "defaultValue": "sit"
+   }
+  },
+  "activities": [
+   {
+    "name": "G001_pams_report_AttractionsSalesReport_rws",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G001@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G002_pams_report_AttractionsSalesReport_ta",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G002@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G003_pams_report_BalanceDetailReportAR",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G003@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G004_pams_report_BalanceDetailReportAR_TA",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G004@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G005_pams_report_BalanceDetailReportEW",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G005@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G006_pams_report_BalanceDetailReportEW_TA",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G006@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G007_pams_report_BalanceSummaryReportAR",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G007@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G008_pams_report_BalanceSummaryReportAR_TA",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G008@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G009_pams_report_BalanceSummaryReportEW",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G009@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G010_pams_report_BalanceSummaryReportEW_TA",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G010@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G011_pams_report_BuyerCreatedTaxInvoiceReport",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G011@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G012_pams_report_DetailedTransactionReport",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G012@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G013_pams_report_FixedCommissionReport_rws",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G013@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G014_pams_report_FixedCommissionReport_ta",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G014@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G015_pams_report_TaxInvoiceListingReport",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G015@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "G016_pams_report_TaxInvoiceListingReport_TA",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_G016@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   }
+  ],
+  "annotations": [
+   "legacy",
+   "generated"
+  ],
+  "concurrency": 1,
+  "policy": {
+   "timeout": "1.00:00:00",
+   "cancelAfterDuration": "1.00:00:00"
+  }
+ }
+}

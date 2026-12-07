@@ -1,0 +1,126 @@
+{
+  "source": "任务实例整理_2026-10-27.xlsx",
+  "records": 103,
+  "by_type": {
+    "离线同步": {
+      "count": 72,
+      "total_s": 112629.0,
+      "max_s": 13812.0,
+      "total_min": 1877.2,
+      "max_min": 230.2
+    },
+    "ODPS SQL": {
+      "count": 26,
+      "total_s": 2548.0,
+      "max_s": 545.0,
+      "total_min": 42.5,
+      "max_min": 9.1
+    },
+    "PyODPS 3": {
+      "count": 4,
+      "total_s": 10032.0,
+      "max_s": 10032.0,
+      "total_min": 167.2,
+      "max_min": 167.2
+    },
+    "虚拟节点": {
+      "count": 1,
+      "total_s": 0,
+      "max_s": 0,
+      "total_min": 0.0,
+      "max_min": 0.0
+    }
+  },
+  "slowest": [
+    {
+      "job": "dtp_pams_trans_trans_sub_order_product_spec_f",
+      "type": "离线同步",
+      "duration_s": 13812.0,
+      "scheduled_at": "2026-10-27 00:20:00"
+    },
+    {
+      "job": "decode_json",
+      "type": "PyODPS 3",
+      "duration_s": 10032.0,
+      "scheduled_at": "2026-10-27 02:27:00"
+    },
+    {
+      "job": "dtp_pams_trans_trans_template_instance_f",
+      "type": "离线同步",
+      "duration_s": 8061.0,
+      "scheduled_at": "2026-10-27 00:10:00"
+    },
+    {
+      "job": "dtp_pams_prod_prod_offer_profile_f",
+      "type": "离线同步",
+      "duration_s": 7646.0,
+      "scheduled_at": "2026-10-27 00:20:00"
+    },
+    {
+      "job": "dtp_pams_paymt_payment_mpgs_trans_record_f",
+      "type": "离线同步",
+      "duration_s": 7627.0,
+      "scheduled_at": "2026-10-27 00:20:00"
+    },
+    {
+      "job": "dtp_pams_paymt_payment_order_f",
+      "type": "离线同步",
+      "duration_s": 7503.0,
+      "scheduled_at": "2026-10-27 00:20:00"
+    },
+    {
+      "job": "dtp_pams_prod_ticket_product_detail_f",
+      "type": "离线同步",
+      "duration_s": 7244.0,
+      "scheduled_at": "2026-10-27 00:27:00"
+    },
+    {
+      "job": "dtp_pams_agent_agent_commission_fee_f",
+      "type": "离线同步",
+      "duration_s": 7079.0,
+      "scheduled_at": "2026-10-27 00:35:00"
+    },
+    {
+      "job": "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+      "type": "离线同步",
+      "duration_s": 6056.0,
+      "scheduled_at": "2026-10-27 00:20:00"
+    },
+    {
+      "job": "pams_report_AttractionsSalesReport_rws",
+      "type": "离线同步",
+      "duration_s": 5816.0,
+      "scheduled_at": "2026-10-27 00:00:00"
+    },
+    {
+      "job": "dtp_pams_trans_trans_order_offer_spec_f",
+      "type": "离线同步",
+      "duration_s": 3386.0,
+      "scheduled_at": "2026-10-27 00:20:00"
+    },
+    {
+      "job": "pams_report_AttractionsSalesReport_ta",
+      "type": "离线同步",
+      "duration_s": 2951.0,
+      "scheduled_at": "2026-10-27 00:00:00"
+    },
+    {
+      "job": "pams_report_AttractionTransactionReport",
+      "type": "离线同步",
+      "duration_s": 2411.0,
+      "scheduled_at": "2026-10-27 00:00:00"
+    },
+    {
+      "job": "dtp_pams_trans_trans_order_customer_f",
+      "type": "离线同步",
+      "duration_s": 2142.0,
+      "scheduled_at": "2026-10-27 00:20:00"
+    },
+    {
+      "job": "dtp_pams_prod_prod_content_f",
+      "type": "离线同步",
+      "duration_s": 1991.0,
+      "scheduled_at": "2026-10-27 00:20:00"
+    }
+  ]
+}

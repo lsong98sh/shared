@@ -1,0 +1,84 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "ID",
+                    "BOOKING_CATEGORY_CODE",
+                    "BOOKING_CATEGORY_NAME",
+                    "BOOKING_CATEGORY_DESC",
+                    "STATUS",
+                    "DIS_ORDER",
+                    "CREATE_TIME",
+                    "UPDATE_TIME",
+                    "BOOKING_CATEGORY_TYPE"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_PRODUCT",
+                        "table": [
+                            "prod_config_booking_category"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "id",
+                    "booking_category_code",
+                    "booking_category_name",
+                    "booking_category_desc",
+                    "status",
+                    "dis_order",
+                    "create_time",
+                    "update_time",
+                    "booking_category_type"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_prod_prod_config_booking_category",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

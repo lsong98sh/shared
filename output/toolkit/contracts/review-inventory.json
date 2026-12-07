@@ -1,0 +1,2392 @@
+[
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B002",
+  "job": "dtp_pams_agent_account_book_flow_f",
+  "lakehouse_table": "bronze_raw_agent_account_book_flow",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ACCOUNT_BOOK_FLOW_ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B002__dtp_pams_agent_account_book_flow_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B002__dtp_pams_agent_account_book_flow_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B003",
+  "job": "dtp_pams_agent_account_withdrawal_admin_fee",
+  "lakehouse_table": "bronze_raw_agent_account_withdrawal_admin_fee",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B003__dtp_pams_agent_account_withdrawal_admin_fee.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B003__dtp_pams_agent_account_withdrawal_admin_fee.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B004",
+  "job": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+  "lakehouse_table": "bronze_raw_agent_agent_buyer_created_tax_invoice",
+  "strategy": "WATERMARK_MERGE",
+  "watermark": "updated_time",
+  "primary_keys": "id",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B004__dtp_pams_agent_agent_buyer_created_tax_invoice_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B004__dtp_pams_agent_agent_buyer_created_tax_invoice_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B006",
+  "job": "dtp_pams_agent_agent_commission_commodity_binding_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_commodity_binding",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "status_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B006__dtp_pams_agent_agent_commission_commodity_binding_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B006__dtp_pams_agent_agent_commission_commodity_binding_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B007",
+  "job": "dtp_pams_agent_agent_commission_commodity_catalog_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_commodity_catalog",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B007__dtp_pams_agent_agent_commission_commodity_catalog_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B007__dtp_pams_agent_agent_commission_commodity_catalog_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B008",
+  "job": "dtp_pams_agent_agent_commission_fee_commodity_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_fee_commodity",
+  "strategy": "FULL_ONLY_NO_TS",
+  "watermark": "",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B008__dtp_pams_agent_agent_commission_fee_commodity_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B008__dtp_pams_agent_agent_commission_fee_commodity_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B009",
+  "job": "dtp_pams_agent_agent_commission_fee_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_fee",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "commission_status_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B009__dtp_pams_agent_agent_commission_fee_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B009__dtp_pams_agent_agent_commission_fee_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B010",
+  "job": "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_order_commodity_attribute",
+  "strategy": "FULL_ONLY_NO_TS",
+  "watermark": "",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B010__dtp_pams_agent_agent_commission_order_commodity_attribute_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B010__dtp_pams_agent_agent_commission_order_commodity_attribute_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B011",
+  "job": "dtp_pams_agent_agent_commission_order_commodity_catalog_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_order_commodity_catalog",
+  "strategy": "FULL_ONLY_NO_TS",
+  "watermark": "",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B011__dtp_pams_agent_agent_commission_order_commodity_catalog_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B011__dtp_pams_agent_agent_commission_order_commodity_catalog_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B012",
+  "job": "dtp_pams_agent_agent_commission_order_commodity_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_order_commodity",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "commodity_start_date",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B012__dtp_pams_agent_agent_commission_order_commodity_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B012__dtp_pams_agent_agent_commission_order_commodity_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B013",
+  "job": "dtp_pams_agent_agent_commission_order_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_order",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "order_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B013__dtp_pams_agent_agent_commission_order_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B013__dtp_pams_agent_agent_commission_order_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B014",
+  "job": "dtp_pams_agent_agent_commission_template_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_template",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "status_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B014__dtp_pams_agent_agent_commission_template_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B014__dtp_pams_agent_agent_commission_template_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B015",
+  "job": "dtp_pams_agent_agent_dictionary_f",
+  "lakehouse_table": "bronze_raw_agent_agent_dictionary",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "CREATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B015__dtp_pams_agent_agent_dictionary_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B015__dtp_pams_agent_agent_dictionary_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B018",
+  "job": "dtp_pams_agent_agent_ta_company_info_f",
+  "lakehouse_table": "bronze_raw_agent_agent_ta_company_info",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "update_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B018__dtp_pams_agent_agent_ta_company_info_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B018__dtp_pams_agent_agent_ta_company_info_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B019",
+  "job": "dtp_pams_agent_agent_ta_mapping_f",
+  "lakehouse_table": "bronze_raw_agent_agent_ta_mapping",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "update_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B019__dtp_pams_agent_agent_ta_mapping_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B019__dtp_pams_agent_agent_ta_mapping_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B021",
+  "job": "dtp_pams_paymt_payment_gateway_config_f",
+  "lakehouse_table": "bronze_raw_payment_payment_gateway_config",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B021__dtp_pams_paymt_payment_gateway_config_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B021__dtp_pams_paymt_payment_gateway_config_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B022",
+  "job": "dtp_pams_paymt_payment_mpgs_trans_record_f",
+  "lakehouse_table": "bronze_raw_payment_payment_mpgs_trans_record",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "CREATE_TIME",
+  "primary_keys": "ID|MONTH",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B022__dtp_pams_paymt_payment_mpgs_trans_record_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B022__dtp_pams_paymt_payment_mpgs_trans_record_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B023",
+  "job": "dtp_pams_paymt_payment_order_f",
+  "lakehouse_table": "bronze_raw_payment_payment_order",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID|MONTH",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B023__dtp_pams_paymt_payment_order_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B023__dtp_pams_paymt_payment_order_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B024",
+  "job": "dtp_pams_paymt_payment_sub_order_f",
+  "lakehouse_table": "bronze_raw_payment_payment_sub_order",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID|MONTH",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B024__dtp_pams_paymt_payment_sub_order_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B024__dtp_pams_paymt_payment_sub_order_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B025",
+  "job": "dtp_pams_prod_prod_common_config_f",
+  "lakehouse_table": "bronze_raw_product_prod_common_config",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "MODIFY_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B025__dtp_pams_prod_prod_common_config_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B025__dtp_pams_prod_prod_common_config_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B026",
+  "job": "dtp_pams_prod_prod_config_booking_category_f",
+  "lakehouse_table": "bronze_raw_product_prod_config_booking_category",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B026__dtp_pams_prod_prod_config_booking_category_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B026__dtp_pams_prod_prod_config_booking_category_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B027",
+  "job": "dtp_pams_prod_prod_content_f",
+  "lakehouse_table": "bronze_raw_product_prod_content",
+  "strategy": "WATERMARK_MERGE",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B027__dtp_pams_prod_prod_content_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B027__dtp_pams_prod_prod_content_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B028",
+  "job": "dtp_pams_prod_prod_galaxy_plu_basic_f",
+  "lakehouse_table": "bronze_raw_product_prod_galaxy_plu_basic",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "MODIFY_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B028__dtp_pams_prod_prod_galaxy_plu_basic_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B028__dtp_pams_prod_prod_galaxy_plu_basic_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B033",
+  "job": "dtp_pams_prod_prod_offer_profile_f",
+  "lakehouse_table": "bronze_raw_product_prod_offer_profile",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B033__dtp_pams_prod_prod_offer_profile_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B033__dtp_pams_prod_prod_offer_profile_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B035",
+  "job": "dtp_pams_trans_trans_order_customer_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_customer",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "order_cust_id|trans_month",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B035__dtp_pams_trans_trans_order_customer_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B035__dtp_pams_trans_trans_order_customer_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B036",
+  "job": "dtp_pams_trans_trans_order_delivery_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_delivery",
+  "strategy": "WATERMARK_MERGE",
+  "watermark": "update_time",
+  "primary_keys": "id|trans_month",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B036__dtp_pams_trans_trans_order_delivery_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B036__dtp_pams_trans_trans_order_delivery_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B037",
+  "job": "dtp_pams_trans_trans_order_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "update_time",
+  "primary_keys": "order_no|trans_month",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B037__dtp_pams_trans_trans_order_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B037__dtp_pams_trans_trans_order_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B038",
+  "job": "dtp_pams_trans_trans_order_fee_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_fee",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "order_fee_id|trans_month",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B038__dtp_pams_trans_trans_order_fee_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B038__dtp_pams_trans_trans_order_fee_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B039",
+  "job": "dtp_pams_trans_trans_order_offer_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_offer",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "offer_id|trans_month",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B039__dtp_pams_trans_trans_order_offer_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B039__dtp_pams_trans_trans_order_offer_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B040",
+  "job": "dtp_pams_trans_trans_order_offer_spec_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_offer_spec",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "order_offer_spec_id",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B040__dtp_pams_trans_trans_order_offer_spec_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B040__dtp_pams_trans_trans_order_offer_spec_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B041",
+  "job": "dtp_pams_trans_trans_order_spec_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_spec",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "update_time",
+  "primary_keys": "id|trans_month",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B041__dtp_pams_trans_trans_order_spec_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B041__dtp_pams_trans_trans_order_spec_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B042",
+  "job": "dtp_pams_trans_trans_sub_order_product_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_sub_order_product",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "inure_time",
+  "primary_keys": "sub_order_prod_id|trans_month",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B042__dtp_pams_trans_trans_sub_order_product_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B042__dtp_pams_trans_trans_sub_order_product_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B043",
+  "job": "dtp_pams_trans_trans_sub_order_product_fee_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_sub_order_product_fee",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "subs_order_prod_fee_id|trans_month",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B043__dtp_pams_trans_trans_sub_order_product_fee_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B043__dtp_pams_trans_trans_sub_order_product_fee_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B044",
+  "job": "dtp_pams_trans_trans_sub_order_product_spec_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_sub_order_product_spec",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "sub_order_prod_spec_id|trans_month",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B044__dtp_pams_trans_trans_sub_order_product_spec_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B044__dtp_pams_trans_trans_sub_order_product_spec_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B046",
+  "job": "dtp_pams_user_user_role_f",
+  "lakehouse_table": "bronze_raw_user_user_role",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_DATE",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B046__dtp_pams_user_user_role_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/incremental/B046__dtp_pams_user_user_role_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B047",
+  "job": "dtp_pams_user_user_user_role_f",
+  "lakehouse_table": "bronze_raw_user_user_user_role",
+  "strategy": "FULL_ONLY_NO_PK",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B047__dtp_pams_user_user_user_role_f.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B047__dtp_pams_user_user_user_role_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "gold",
+  "key": "S023",
+  "job": "pams_reports_attractions_sales_3.2",
+  "lakehouse_table": "gold_report_bmereportuat_report_attractions_sales",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/06-gold-jobs/S023__pams_reports_attractions_sales_3.2.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "gold",
+  "key": "S024",
+  "job": "pams_reports_balance_report_3.3.1",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_detail",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/06-gold-jobs/S024__pams_reports_balance_report_3.3.1.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "gold",
+  "key": "S025",
+  "job": "pams_reports_balance_report_3.3.2",
+  "lakehouse_table": "gold_report_bmereportuat_report_buyer_created_tax_invoice",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/06-gold-jobs/S025__pams_reports_balance_report_3.3.2.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "gold",
+  "key": "S026",
+  "job": "pams_reports_balance_ta_report_3.7",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_detail_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/06-gold-jobs/S026__pams_reports_balance_ta_report_3.7.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "gold",
+  "key": "S027",
+  "job": "pams_reports_fixed_commission_3.1",
+  "lakehouse_table": "gold_report_bmereportuat_report_fixed_commission",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/06-gold-jobs/S027__pams_reports_fixed_commission_3.1.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S001",
+  "job": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+  "lakehouse_table": "silver_job_PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S001__PAMS_ACCOUNT_BOOK_FLOW_UPDATE.sql"
+  ],
+  "baseline": "prd_dataworks/PAMS_ACCOUNT_BOOK_FLOW_UPDATE.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S006",
+  "job": "decode_json",
+  "lakehouse_table": "silver_job_decode_json",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S006__decode_json.py",
+   "task-ms-fabric-legacy/04-silver-jobs/S006__decode_json.source.py"
+  ],
+  "baseline": "prd_dataworks/decode_json.py"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S007",
+  "job": "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+  "lakehouse_table": "silver_job_dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S007__dtp_pams_agent_agent_buyer_created_tax_invoice_merge.sql"
+  ],
+  "baseline": "prd_dataworks/dtp_pams_agent_agent_buyer_created_tax_invoice_merge.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S008",
+  "job": "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+  "lakehouse_table": "silver_job_dtp_pams_paymt_payment_mpgs_trans_record_merge",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S008__dtp_pams_paymt_payment_mpgs_trans_record_merge.sql"
+  ],
+  "baseline": "prd_dataworks/dtp_pams_paymt_payment_mpgs_trans_record_merge.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S009",
+  "job": "dtp_pams_trans_trans_sub_order_product_spec_merge",
+  "lakehouse_table": "silver_job_dtp_pams_trans_trans_sub_order_product_spec_merge",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S009__dtp_pams_trans_trans_sub_order_product_spec_merge.sql"
+  ],
+  "baseline": "prd_dataworks/dtp_pams_trans_trans_sub_order_product_spec_merge.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S012",
+  "job": "pams_generate_acctbookflow_fct_tables_1.2",
+  "lakehouse_table": "silver_job_pams_generate_acctbookflow_fct_tables_1.2",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S012__pams_generate_acctbookflow_fct_tables_1.2.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_acctbookflow_fct_tables_1.2.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S013",
+  "job": "pams_generate_attractions_pre_tables_2.2.1",
+  "lakehouse_table": "silver_job_pams_generate_attractions_pre_tables_2.2.1",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S013__pams_generate_attractions_pre_tables_2.2.1.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_attractions_pre_tables_2.2.1.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S014",
+  "job": "pams_generate_attractions_pre_tables_2.2.2",
+  "lakehouse_table": "silver_job_pams_generate_attractions_pre_tables_2.2.2",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S014__pams_generate_attractions_pre_tables_2.2.2.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_attractions_pre_tables_2.2.2.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S015",
+  "job": "pams_generate_ticket_fct_tables_1.1.1",
+  "lakehouse_table": "silver_job_pams_generate_ticket_fct_tables_1.1.1",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S015__pams_generate_ticket_fct_tables_1.1.1.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_ticket_fct_tables_1.1.1.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S016",
+  "job": "pams_generate_ticket_fct_tables_1.1.2",
+  "lakehouse_table": "silver_job_pams_generate_ticket_fct_tables_1.1.2",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S016__pams_generate_ticket_fct_tables_1.1.2.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_ticket_fct_tables_1.1.2.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S017",
+  "job": "pams_generate_ticket_pre_tables_2.1.1",
+  "lakehouse_table": "silver_job_pams_generate_ticket_pre_tables_2.1.1",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S017__pams_generate_ticket_pre_tables_2.1.1.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_ticket_pre_tables_2.1.1.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S018",
+  "job": "pams_generate_ticket_pre_tables_2.1.2",
+  "lakehouse_table": "silver_job_pams_generate_ticket_pre_tables_2.1.2",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S018__pams_generate_ticket_pre_tables_2.1.2.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_ticket_pre_tables_2.1.2.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S028",
+  "job": "report_buyer_created_tax_invoice_support",
+  "lakehouse_table": "silver_job_report_buyer_created_tax_invoice_support",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S028__report_buyer_created_tax_invoice_support.sql"
+  ],
+  "baseline": "prd_dataworks/report_buyer_created_tax_invoice_support.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S029",
+  "job": "report_ta_ewallet_account_balance_detail_support",
+  "lakehouse_table": "silver_job_report_ta_ewallet_account_balance_detail_support",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S029__report_ta_ewallet_account_balance_detail_support.sql"
+  ],
+  "baseline": "prd_dataworks/report_ta_ewallet_account_balance_detail_support.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "silver",
+  "key": "S030",
+  "job": "report_tax_invoice_support",
+  "lakehouse_table": "silver_job_report_tax_invoice_support",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/04-silver-jobs/S030__report_tax_invoice_support.sql"
+  ],
+  "baseline": "prd_dataworks/report_tax_invoice_support.sql"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "bronze",
+  "key": "B053",
+  "job": "dtp_pams_report_report_fixed_commission_support_f_prd",
+  "lakehouse_table": "bronze_raw_report_report_fixed_commission_support",
+  "strategy": "FULL_ONLY_NO_PK",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B053__dtp_pams_report_report_fixed_commission_support_f_prd.py",
+   "task-ms-fabric-legacy/02-bronze-jobs/full/B053__dtp_pams_report_report_fixed_commission_support_f_prd.sql"
+  ],
+  "baseline": "resources/PAMS DataX Tasks/ods/dtp_pams_report_report_fixed_commission_support_f_prd.json"
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G005",
+  "job": "pams_report_AttractionsSalesReport_rws",
+  "lakehouse_table": "gold_report_bmereportuat_report_attractions_sales",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G005__pams_report_AttractionsSalesReport_rws.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G005__pams_report_AttractionsSalesReport_rws.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G006",
+  "job": "pams_report_AttractionsSalesReport_ta",
+  "lakehouse_table": "gold_report_bmereportuat_report_attractions_sales_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G006__pams_report_AttractionsSalesReport_ta.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G006__pams_report_AttractionsSalesReport_ta.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G007",
+  "job": "pams_report_BalanceDetailReportAR",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_detail",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G007__pams_report_BalanceDetailReportAR.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G007__pams_report_BalanceDetailReportAR.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G008",
+  "job": "pams_report_BalanceDetailReportAR_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_detail_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G008__pams_report_BalanceDetailReportAR_TA.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G008__pams_report_BalanceDetailReportAR_TA.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G009",
+  "job": "pams_report_BalanceDetailReportEW",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ewallet_account_balance_detail",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G009__pams_report_BalanceDetailReportEW.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G009__pams_report_BalanceDetailReportEW.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G010",
+  "job": "pams_report_BalanceDetailReportEW_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ewallet_account_balance_detail_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G010__pams_report_BalanceDetailReportEW_TA.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G010__pams_report_BalanceDetailReportEW_TA.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G011",
+  "job": "pams_report_BalanceSummaryReportAR",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_summary",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G011__pams_report_BalanceSummaryReportAR.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G011__pams_report_BalanceSummaryReportAR.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G012",
+  "job": "pams_report_BalanceSummaryReportAR_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_summary_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G012__pams_report_BalanceSummaryReportAR_TA.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G012__pams_report_BalanceSummaryReportAR_TA.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G013",
+  "job": "pams_report_BalanceSummaryReportEW",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ewallet_account_balance_summary",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G013__pams_report_BalanceSummaryReportEW.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G013__pams_report_BalanceSummaryReportEW.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G014",
+  "job": "pams_report_BalanceSummaryReportEW_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ewallet_account_balance_summary_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G014__pams_report_BalanceSummaryReportEW_TA.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G014__pams_report_BalanceSummaryReportEW_TA.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G015",
+  "job": "pams_report_BuyerCreatedTaxInvoiceReport",
+  "lakehouse_table": "gold_report_bmereportuat_report_buyer_created_tax_invoice",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G015__pams_report_BuyerCreatedTaxInvoiceReport.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G015__pams_report_BuyerCreatedTaxInvoiceReport.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G016",
+  "job": "pams_report_DetailedTransactionReport",
+  "lakehouse_table": "gold_report_bmereportuat_report_detail_transaction",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G016__pams_report_DetailedTransactionReport.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G016__pams_report_DetailedTransactionReport.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G017",
+  "job": "pams_report_FixedCommissionReport_rws",
+  "lakehouse_table": "gold_report_bmereportuat_report_fixed_commission",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G017__pams_report_FixedCommissionReport_rws.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G017__pams_report_FixedCommissionReport_rws.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G018",
+  "job": "pams_report_FixedCommissionReport_ta",
+  "lakehouse_table": "gold_report_bmereportuat_report_fixed_commission_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G018__pams_report_FixedCommissionReport_ta.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G018__pams_report_FixedCommissionReport_ta.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G021",
+  "job": "pams_report_TaxInvoiceListingReport",
+  "lakehouse_table": "gold_report_bmereportuat_report_tax_invoice",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G021__pams_report_TaxInvoiceListingReport.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G021__pams_report_TaxInvoiceListingReport.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "legacy",
+  "project": "task-ms-fabric-legacy",
+  "layer": "export",
+  "key": "G022",
+  "job": "pams_report_TaxInvoiceListingReport_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_tax_invoice_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-legacy/08-export-jobs/G022__pams_report_TaxInvoiceListingReport_TA.ipynb",
+   "task-ms-fabric-legacy/08-export-jobs/G022__pams_report_TaxInvoiceListingReport_TA.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B002",
+  "job": "dtp_pams_agent_account_book_flow_f",
+  "lakehouse_table": "bronze_raw_agent_account_book_flow",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ACCOUNT_BOOK_FLOW_ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B002__dtp_pams_agent_account_book_flow_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B002__dtp_pams_agent_account_book_flow_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B003",
+  "job": "dtp_pams_agent_account_withdrawal_admin_fee",
+  "lakehouse_table": "bronze_raw_agent_account_withdrawal_admin_fee",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B003__dtp_pams_agent_account_withdrawal_admin_fee.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B003__dtp_pams_agent_account_withdrawal_admin_fee.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B004",
+  "job": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+  "lakehouse_table": "bronze_raw_agent_agent_buyer_created_tax_invoice",
+  "strategy": "WATERMARK_MERGE",
+  "watermark": "updated_time",
+  "primary_keys": "id",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B004__dtp_pams_agent_agent_buyer_created_tax_invoice_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B004__dtp_pams_agent_agent_buyer_created_tax_invoice_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B006",
+  "job": "dtp_pams_agent_agent_commission_commodity_binding_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_commodity_binding",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "status_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B006__dtp_pams_agent_agent_commission_commodity_binding_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B006__dtp_pams_agent_agent_commission_commodity_binding_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B007",
+  "job": "dtp_pams_agent_agent_commission_commodity_catalog_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_commodity_catalog",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B007__dtp_pams_agent_agent_commission_commodity_catalog_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B007__dtp_pams_agent_agent_commission_commodity_catalog_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B008",
+  "job": "dtp_pams_agent_agent_commission_fee_commodity_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_fee_commodity",
+  "strategy": "FULL_ONLY_NO_TS",
+  "watermark": "",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B008__dtp_pams_agent_agent_commission_fee_commodity_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B008__dtp_pams_agent_agent_commission_fee_commodity_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B009",
+  "job": "dtp_pams_agent_agent_commission_fee_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_fee",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "commission_status_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B009__dtp_pams_agent_agent_commission_fee_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B009__dtp_pams_agent_agent_commission_fee_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B010",
+  "job": "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_order_commodity_attribute",
+  "strategy": "FULL_ONLY_NO_TS",
+  "watermark": "",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B010__dtp_pams_agent_agent_commission_order_commodity_attribute_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B010__dtp_pams_agent_agent_commission_order_commodity_attribute_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B011",
+  "job": "dtp_pams_agent_agent_commission_order_commodity_catalog_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_order_commodity_catalog",
+  "strategy": "FULL_ONLY_NO_TS",
+  "watermark": "",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B011__dtp_pams_agent_agent_commission_order_commodity_catalog_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B011__dtp_pams_agent_agent_commission_order_commodity_catalog_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B012",
+  "job": "dtp_pams_agent_agent_commission_order_commodity_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_order_commodity",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "commodity_start_date",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B012__dtp_pams_agent_agent_commission_order_commodity_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B012__dtp_pams_agent_agent_commission_order_commodity_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B013",
+  "job": "dtp_pams_agent_agent_commission_order_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_order",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "order_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B013__dtp_pams_agent_agent_commission_order_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B013__dtp_pams_agent_agent_commission_order_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B014",
+  "job": "dtp_pams_agent_agent_commission_template_f",
+  "lakehouse_table": "bronze_raw_agent_agent_commission_template",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "status_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B014__dtp_pams_agent_agent_commission_template_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B014__dtp_pams_agent_agent_commission_template_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B015",
+  "job": "dtp_pams_agent_agent_dictionary_f",
+  "lakehouse_table": "bronze_raw_agent_agent_dictionary",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "CREATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B015__dtp_pams_agent_agent_dictionary_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B015__dtp_pams_agent_agent_dictionary_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B018",
+  "job": "dtp_pams_agent_agent_ta_company_info_f",
+  "lakehouse_table": "bronze_raw_agent_agent_ta_company_info",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "update_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B018__dtp_pams_agent_agent_ta_company_info_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B018__dtp_pams_agent_agent_ta_company_info_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B019",
+  "job": "dtp_pams_agent_agent_ta_mapping_f",
+  "lakehouse_table": "bronze_raw_agent_agent_ta_mapping",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "update_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B019__dtp_pams_agent_agent_ta_mapping_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B019__dtp_pams_agent_agent_ta_mapping_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B021",
+  "job": "dtp_pams_paymt_payment_gateway_config_f",
+  "lakehouse_table": "bronze_raw_payment_payment_gateway_config",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B021__dtp_pams_paymt_payment_gateway_config_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B021__dtp_pams_paymt_payment_gateway_config_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B022",
+  "job": "dtp_pams_paymt_payment_mpgs_trans_record_f",
+  "lakehouse_table": "bronze_raw_payment_payment_mpgs_trans_record",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "CREATE_TIME",
+  "primary_keys": "ID|MONTH",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B022__dtp_pams_paymt_payment_mpgs_trans_record_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B022__dtp_pams_paymt_payment_mpgs_trans_record_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B023",
+  "job": "dtp_pams_paymt_payment_order_f",
+  "lakehouse_table": "bronze_raw_payment_payment_order",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID|MONTH",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B023__dtp_pams_paymt_payment_order_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B023__dtp_pams_paymt_payment_order_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B024",
+  "job": "dtp_pams_paymt_payment_sub_order_f",
+  "lakehouse_table": "bronze_raw_payment_payment_sub_order",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID|MONTH",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B024__dtp_pams_paymt_payment_sub_order_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B024__dtp_pams_paymt_payment_sub_order_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B025",
+  "job": "dtp_pams_prod_prod_common_config_f",
+  "lakehouse_table": "bronze_raw_product_prod_common_config",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "MODIFY_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B025__dtp_pams_prod_prod_common_config_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B025__dtp_pams_prod_prod_common_config_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B026",
+  "job": "dtp_pams_prod_prod_config_booking_category_f",
+  "lakehouse_table": "bronze_raw_product_prod_config_booking_category",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B026__dtp_pams_prod_prod_config_booking_category_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B026__dtp_pams_prod_prod_config_booking_category_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B027",
+  "job": "dtp_pams_prod_prod_content_f",
+  "lakehouse_table": "bronze_raw_product_prod_content",
+  "strategy": "WATERMARK_MERGE",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B027__dtp_pams_prod_prod_content_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B027__dtp_pams_prod_prod_content_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B028",
+  "job": "dtp_pams_prod_prod_galaxy_plu_basic_f",
+  "lakehouse_table": "bronze_raw_product_prod_galaxy_plu_basic",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "MODIFY_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B028__dtp_pams_prod_prod_galaxy_plu_basic_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B028__dtp_pams_prod_prod_galaxy_plu_basic_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B033",
+  "job": "dtp_pams_prod_prod_offer_profile_f",
+  "lakehouse_table": "bronze_raw_product_prod_offer_profile",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_TIME",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B033__dtp_pams_prod_prod_offer_profile_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B033__dtp_pams_prod_prod_offer_profile_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B035",
+  "job": "dtp_pams_trans_trans_order_customer_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_customer",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "order_cust_id|trans_month",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B035__dtp_pams_trans_trans_order_customer_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B035__dtp_pams_trans_trans_order_customer_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B036",
+  "job": "dtp_pams_trans_trans_order_delivery_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_delivery",
+  "strategy": "WATERMARK_MERGE",
+  "watermark": "update_time",
+  "primary_keys": "id|trans_month",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B036__dtp_pams_trans_trans_order_delivery_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B036__dtp_pams_trans_trans_order_delivery_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B037",
+  "job": "dtp_pams_trans_trans_order_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "update_time",
+  "primary_keys": "order_no|trans_month",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B037__dtp_pams_trans_trans_order_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B037__dtp_pams_trans_trans_order_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B038",
+  "job": "dtp_pams_trans_trans_order_fee_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_fee",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "order_fee_id|trans_month",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B038__dtp_pams_trans_trans_order_fee_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B038__dtp_pams_trans_trans_order_fee_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B039",
+  "job": "dtp_pams_trans_trans_order_offer_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_offer",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "offer_id|trans_month",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B039__dtp_pams_trans_trans_order_offer_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B039__dtp_pams_trans_trans_order_offer_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B040",
+  "job": "dtp_pams_trans_trans_order_offer_spec_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_offer_spec",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "order_offer_spec_id",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B040__dtp_pams_trans_trans_order_offer_spec_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B040__dtp_pams_trans_trans_order_offer_spec_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B041",
+  "job": "dtp_pams_trans_trans_order_spec_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_order_spec",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "update_time",
+  "primary_keys": "id|trans_month",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B041__dtp_pams_trans_trans_order_spec_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B041__dtp_pams_trans_trans_order_spec_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B042",
+  "job": "dtp_pams_trans_trans_sub_order_product_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_sub_order_product",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "inure_time",
+  "primary_keys": "sub_order_prod_id|trans_month",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B042__dtp_pams_trans_trans_sub_order_product_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B042__dtp_pams_trans_trans_sub_order_product_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B043",
+  "job": "dtp_pams_trans_trans_sub_order_product_fee_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_sub_order_product_fee",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "subs_order_prod_fee_id|trans_month",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B043__dtp_pams_trans_trans_sub_order_product_fee_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B043__dtp_pams_trans_trans_sub_order_product_fee_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B044",
+  "job": "dtp_pams_trans_trans_sub_order_product_spec_f",
+  "lakehouse_table": "bronze_raw_transaction_trans_sub_order_product_spec",
+  "strategy": "WATERMARK_INSERT_ONLY",
+  "watermark": "create_time",
+  "primary_keys": "sub_order_prod_spec_id|trans_month",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B044__dtp_pams_trans_trans_sub_order_product_spec_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B044__dtp_pams_trans_trans_sub_order_product_spec_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B046",
+  "job": "dtp_pams_user_user_role_f",
+  "lakehouse_table": "bronze_raw_user_user_role",
+  "strategy": "WATERMARK_MERGE_VERIFY",
+  "watermark": "UPDATE_DATE",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B046__dtp_pams_user_user_role_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B046__dtp_pams_user_user_role_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B047",
+  "job": "dtp_pams_user_user_user_role_f",
+  "lakehouse_table": "bronze_raw_user_user_user_role",
+  "strategy": "FULL_ONLY_NO_PK",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B047__dtp_pams_user_user_user_role_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B047__dtp_pams_user_user_user_role_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B049",
+  "job": "dtp_pams_agent_agent_fliptopup_fee_commodity_f",
+  "lakehouse_table": "bronze_raw_agent_agent_fliptopup_fee_commodity",
+  "strategy": "FULL_ONLY_NO_TS",
+  "watermark": "",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B049__dtp_pams_agent_agent_fliptopup_fee_commodity_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B049__dtp_pams_agent_agent_fliptopup_fee_commodity_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B050",
+  "job": "dtp_pams_agent_agent_fliptopup_fee_f",
+  "lakehouse_table": "bronze_raw_agent_agent_fliptopup_fee",
+  "strategy": "WATERMARK_CANDIDATE",
+  "watermark": "fliptopup_status_time",
+  "primary_keys": "ID",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/full/B050__dtp_pams_agent_agent_fliptopup_fee_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/full/B050__dtp_pams_agent_agent_fliptopup_fee_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "bronze",
+  "key": "B051",
+  "job": "dtp_pams_agent_agent_order_invoice_mapping_f",
+  "lakehouse_table": "bronze_raw_agent_agent_order_invoice_mapping",
+  "strategy": "WATERMARK_MERGE",
+  "watermark": "update_time",
+  "primary_keys": "id",
+  "files": [
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B051__dtp_pams_agent_agent_order_invoice_mapping_f.py",
+   "task-ms-fabric-sap/02-bronze-jobs/incremental/B051__dtp_pams_agent_agent_order_invoice_mapping_f.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "gold",
+  "key": "S023",
+  "job": "pams_reports_attractions_sales_3.2",
+  "lakehouse_table": "gold_report_bmereportuat_report_attractions_sales",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/06-gold-jobs/S023__pams_reports_attractions_sales_3.2.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "gold",
+  "key": "S024",
+  "job": "pams_reports_balance_report_3.3.1",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_detail",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/06-gold-jobs/S024__pams_reports_balance_report_3.3.1.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "gold",
+  "key": "S025",
+  "job": "pams_reports_balance_report_3.3.2",
+  "lakehouse_table": "gold_report_bmereportuat_report_buyer_created_tax_invoice",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/06-gold-jobs/S025__pams_reports_balance_report_3.3.2.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "gold",
+  "key": "S026",
+  "job": "pams_reports_balance_ta_report_3.7",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_detail_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/06-gold-jobs/S026__pams_reports_balance_ta_report_3.7.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "gold",
+  "key": "S027",
+  "job": "pams_reports_fixed_commission_3.1",
+  "lakehouse_table": "gold_report_bmereportuat_report_fixed_commission",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/06-gold-jobs/S027__pams_reports_fixed_commission_3.1.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S001",
+  "job": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+  "lakehouse_table": "silver_job_PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S001__PAMS_ACCOUNT_BOOK_FLOW_UPDATE.sql"
+  ],
+  "baseline": "prd_dataworks/PAMS_ACCOUNT_BOOK_FLOW_UPDATE.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S006",
+  "job": "decode_json",
+  "lakehouse_table": "silver_job_decode_json",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S006__decode_json.py",
+   "task-ms-fabric-sap/04-silver-jobs/S006__decode_json.source.py"
+  ],
+  "baseline": "prd_dataworks/decode_json.py"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S007",
+  "job": "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+  "lakehouse_table": "silver_job_dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S007__dtp_pams_agent_agent_buyer_created_tax_invoice_merge.sql"
+  ],
+  "baseline": "prd_dataworks/dtp_pams_agent_agent_buyer_created_tax_invoice_merge.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S008",
+  "job": "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+  "lakehouse_table": "silver_job_dtp_pams_paymt_payment_mpgs_trans_record_merge",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S008__dtp_pams_paymt_payment_mpgs_trans_record_merge.sql"
+  ],
+  "baseline": "prd_dataworks/dtp_pams_paymt_payment_mpgs_trans_record_merge.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S009",
+  "job": "dtp_pams_trans_trans_sub_order_product_spec_merge",
+  "lakehouse_table": "silver_job_dtp_pams_trans_trans_sub_order_product_spec_merge",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S009__dtp_pams_trans_trans_sub_order_product_spec_merge.sql"
+  ],
+  "baseline": "prd_dataworks/dtp_pams_trans_trans_sub_order_product_spec_merge.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S012",
+  "job": "pams_generate_acctbookflow_fct_tables_1.2",
+  "lakehouse_table": "silver_job_pams_generate_acctbookflow_fct_tables_1.2",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S012__pams_generate_acctbookflow_fct_tables_1.2.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_acctbookflow_fct_tables_1.2.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S013",
+  "job": "pams_generate_attractions_pre_tables_2.2.1",
+  "lakehouse_table": "silver_job_pams_generate_attractions_pre_tables_2.2.1",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S013__pams_generate_attractions_pre_tables_2.2.1.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_attractions_pre_tables_2.2.1.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S014",
+  "job": "pams_generate_attractions_pre_tables_2.2.2",
+  "lakehouse_table": "silver_job_pams_generate_attractions_pre_tables_2.2.2",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S014__pams_generate_attractions_pre_tables_2.2.2.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_attractions_pre_tables_2.2.2.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S015",
+  "job": "pams_generate_ticket_fct_tables_1.1.1",
+  "lakehouse_table": "silver_job_pams_generate_ticket_fct_tables_1.1.1",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S015__pams_generate_ticket_fct_tables_1.1.1.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_ticket_fct_tables_1.1.1.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S016",
+  "job": "pams_generate_ticket_fct_tables_1.1.2",
+  "lakehouse_table": "silver_job_pams_generate_ticket_fct_tables_1.1.2",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S016__pams_generate_ticket_fct_tables_1.1.2.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_ticket_fct_tables_1.1.2.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S017",
+  "job": "pams_generate_ticket_pre_tables_2.1.1",
+  "lakehouse_table": "silver_job_pams_generate_ticket_pre_tables_2.1.1",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S017__pams_generate_ticket_pre_tables_2.1.1.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_ticket_pre_tables_2.1.1.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S018",
+  "job": "pams_generate_ticket_pre_tables_2.1.2",
+  "lakehouse_table": "silver_job_pams_generate_ticket_pre_tables_2.1.2",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S018__pams_generate_ticket_pre_tables_2.1.2.sql"
+  ],
+  "baseline": "prd_dataworks/pams_generate_ticket_pre_tables_2.1.2.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S028",
+  "job": "report_buyer_created_tax_invoice_support",
+  "lakehouse_table": "silver_job_report_buyer_created_tax_invoice_support",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S028__report_buyer_created_tax_invoice_support.sql"
+  ],
+  "baseline": "prd_dataworks/report_buyer_created_tax_invoice_support.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S029",
+  "job": "report_ta_ewallet_account_balance_detail_support",
+  "lakehouse_table": "silver_job_report_ta_ewallet_account_balance_detail_support",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S029__report_ta_ewallet_account_balance_detail_support.sql"
+  ],
+  "baseline": "prd_dataworks/report_ta_ewallet_account_balance_detail_support.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S030",
+  "job": "report_tax_invoice_support",
+  "lakehouse_table": "silver_job_report_tax_invoice_support",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S030__report_tax_invoice_support.sql"
+  ],
+  "baseline": "prd_dataworks/report_tax_invoice_support.sql"
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S031",
+  "job": "dim_report_finance_system_override",
+  "lakehouse_table": "silver_job_dim_report_finance_system_override",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S031__dim_report_finance_system_override.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S032",
+  "job": "pams_check_finance_system_set",
+  "lakehouse_table": "silver_job_pams_check_finance_system_set",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S032__pams_check_finance_system_set.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S033",
+  "job": "pams_check_psft_sap_reconcile",
+  "lakehouse_table": "silver_job_pams_check_psft_sap_reconcile",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S033__pams_check_psft_sap_reconcile.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "silver",
+  "key": "S034",
+  "job": "pams_generate_finance_system_set",
+  "lakehouse_table": "silver_job_pams_generate_finance_system_set",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/04-silver-jobs/S034__pams_generate_finance_system_set.sql"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G005",
+  "job": "pams_report_AttractionsSalesReport_rws",
+  "lakehouse_table": "gold_report_bmereportuat_report_attractions_sales",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G005__pams_report_AttractionsSalesReport_rws.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G005__pams_report_AttractionsSalesReport_rws.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G006",
+  "job": "pams_report_AttractionsSalesReport_ta",
+  "lakehouse_table": "gold_report_bmereportuat_report_attractions_sales_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G006__pams_report_AttractionsSalesReport_ta.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G006__pams_report_AttractionsSalesReport_ta.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G007",
+  "job": "pams_report_BalanceDetailReportAR",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_detail",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G007__pams_report_BalanceDetailReportAR.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G007__pams_report_BalanceDetailReportAR.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G008",
+  "job": "pams_report_BalanceDetailReportAR_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_detail_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G008__pams_report_BalanceDetailReportAR_TA.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G008__pams_report_BalanceDetailReportAR_TA.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G009",
+  "job": "pams_report_BalanceDetailReportEW",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ewallet_account_balance_detail",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G009__pams_report_BalanceDetailReportEW.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G009__pams_report_BalanceDetailReportEW.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G010",
+  "job": "pams_report_BalanceDetailReportEW_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ewallet_account_balance_detail_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G010__pams_report_BalanceDetailReportEW_TA.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G010__pams_report_BalanceDetailReportEW_TA.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G011",
+  "job": "pams_report_BalanceSummaryReportAR",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_summary",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G011__pams_report_BalanceSummaryReportAR.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G011__pams_report_BalanceSummaryReportAR.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G012",
+  "job": "pams_report_BalanceSummaryReportAR_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ar_account_balance_summary_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G012__pams_report_BalanceSummaryReportAR_TA.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G012__pams_report_BalanceSummaryReportAR_TA.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G013",
+  "job": "pams_report_BalanceSummaryReportEW",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ewallet_account_balance_summary",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G013__pams_report_BalanceSummaryReportEW.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G013__pams_report_BalanceSummaryReportEW.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G014",
+  "job": "pams_report_BalanceSummaryReportEW_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_ta_ewallet_account_balance_summary_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G014__pams_report_BalanceSummaryReportEW_TA.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G014__pams_report_BalanceSummaryReportEW_TA.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G015",
+  "job": "pams_report_BuyerCreatedTaxInvoiceReport",
+  "lakehouse_table": "gold_report_bmereportuat_report_buyer_created_tax_invoice",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G015__pams_report_BuyerCreatedTaxInvoiceReport.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G015__pams_report_BuyerCreatedTaxInvoiceReport.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G016",
+  "job": "pams_report_DetailedTransactionReport",
+  "lakehouse_table": "gold_report_bmereportuat_report_detail_transaction",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G016__pams_report_DetailedTransactionReport.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G016__pams_report_DetailedTransactionReport.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G017",
+  "job": "pams_report_FixedCommissionReport_rws",
+  "lakehouse_table": "gold_report_bmereportuat_report_fixed_commission",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G017__pams_report_FixedCommissionReport_rws.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G017__pams_report_FixedCommissionReport_rws.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G018",
+  "job": "pams_report_FixedCommissionReport_ta",
+  "lakehouse_table": "gold_report_bmereportuat_report_fixed_commission_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G018__pams_report_FixedCommissionReport_ta.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G018__pams_report_FixedCommissionReport_ta.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G021",
+  "job": "pams_report_TaxInvoiceListingReport",
+  "lakehouse_table": "gold_report_bmereportuat_report_tax_invoice",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G021__pams_report_TaxInvoiceListingReport.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G021__pams_report_TaxInvoiceListingReport.py"
+  ],
+  "baseline": ""
+ },
+ {
+  "variant": "sap",
+  "project": "task-ms-fabric-sap",
+  "layer": "export",
+  "key": "G022",
+  "job": "pams_report_TaxInvoiceListingReport_TA",
+  "lakehouse_table": "gold_report_bmereportuat_report_tax_invoice_ta",
+  "strategy": "",
+  "watermark": "",
+  "primary_keys": "",
+  "files": [
+   "task-ms-fabric-sap/08-export-jobs/G022__pams_report_TaxInvoiceListingReport_TA.ipynb",
+   "task-ms-fabric-sap/08-export-jobs/G022__pams_report_TaxInvoiceListingReport_TA.py"
+  ],
+  "baseline": ""
+ }
+]

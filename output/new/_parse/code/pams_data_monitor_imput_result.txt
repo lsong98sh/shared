@@ -1,0 +1,285 @@
+insert
+overwrite table dws_pams_data_monitor_imput_result partition(ds)
+select getdate(),
+       ${bizdate}                                                           data_time,
+       1,
+       case
+           when sum(trunc(run_result)) / max(trunc(run_result)) - count(1) = 0
+               then 'the pams data & report data & pfc data is correct'
+           else 'the pams data & report data & pfc data is not balance' end issue_description,
+       case
+           when sum(trunc(run_result)) / max(trunc(run_result)) - count(1) = 0
+               then 'OK'
+           else 'ERROR' end                                                 status,
+       ${bizdate}
+from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+where replace(data_time, '-', '') = ${bizdate}
+  and table_name in ('dws_Fixed_Commission_Report_rws', 'dws_ta_account_balance_detail_report_for_ewallet',
+                     'report_fixed_commission_pams_bkp', 'dws_buyer_created_tax_invoice_listing_report',
+                     'dws_detailed_transaction_report', 'dtp_pams_agent_account_book_flow')
+  and ds <> -1;
+
+--for the dws_buyer_created_tax_invoice_listing_report data is one day later than others
+insert into table dws_pams_data_monitor_imput_result partition(ds)
+select getdate(),
+       ${bizdate}                                                                                                            data_time,
+       1,
+       case
+           when sum(trunc(run_result)) / max(trunc(run_result)) - count(1) = 0
+               then 'the dws_buyer_created_tax_invoice_listing_report is the same as the pams data & report data & pfc data'
+           else 'the dws_buyer_created_tax_invoice_listing_report is not balance the pams data & report data & pfc data' end issue_description,
+       case
+           when sum(trunc(run_result)) / max(trunc(run_result)) - count(1) = 0
+               then 'OK'
+           else 'ERROR' end                                                                                                  status,
+       ${bizdate}
+from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+where replace(data_time, '-', '') = to_char(dateadd(to_date(${bizdate}, 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+  and table_name in ('dws_Fixed_Commission_Report_rws', 'dws_ta_account_balance_detail_report_for_ewallet',
+                     'report_fixed_commission_pams_bkp', 'dws_buyer_created_tax_invoice_listing_report',
+                     'dws_detailed_transaction_report', 'dtp_pams_agent_account_book_flow')
+  and ds <> -1;
+
+
+insert into rws_pams_report_uat.dws_pams_data_monitor_imput_result partition(ds)
+select getdate(),
+       concat_ws('-', to_char(dateadd(to_date(${bizdate}, 'yyyymmdd'), -1, 'dd'), 'yyyymmdd'), ${bizdate}) data_time,
+       2,
+       case
+           when run_result > 3 then 'Missing API DATA at PSFT'
+           else 'API DATA PSFT IS OK'
+           end                                                                                             issue_description,
+       case
+           when run_result > 3 then 'ERROR'
+           else 'OK'
+           end                                                                                             status,
+       ${bizdate}                                                                                          ds
+from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+where ds = ${bizdate}
+  and table_name = 'missing_api_psft';
+
+-- [SAP] ===== issue 10：SAP 侧报表 / 流水 / bkp 平衡（新增）=====
+-- [SAP] issue 1 的两段 insert 一字不改（IN 列表仍是 PSFT 原表名，collect_data 的 PSFT 段已加 PSFT 过滤）；
+-- [SAP] 这里对 collect_data 新增的 '#SAP' 段做同样的“所有段金额相等”判断。
+-- [SAP] 不相等只写 WARN（FC 的 SAP 行按 SAP 可见列 DISTINCT，S<=P 的差额来自 PSFT 专属列扇出，不算错）；
+-- [SAP] 当天没有任何 SAP 段数据（SAP 分支开启前 / 当天无 SAP 佣金）写 OK，避免空集上 NULL 比较落入 WARN。
+insert into table rws_pams_report_uat.dws_pams_data_monitor_imput_result partition(ds)
+select getdate(),
+       ${bizdate}                                                           data_time,
+       10,
+       case
+           when count(1) = 0
+               then 'SAP: no SAP monitor data on this day'
+           when sum(trunc(run_result)) / max(trunc(run_result)) - count(1) = 0
+               then 'SAP: the pams data & report data & pfc data is correct'
+           else concat('SAP: the pams data & report data & pfc data is not balance, segments=', cast(count(1) as string)) end issue_description,
+       case
+           when count(1) = 0
+               then 'OK'
+           when sum(trunc(run_result)) / max(trunc(run_result)) - count(1) = 0
+               then 'OK'
+           else 'WARN' end                                                  status,
+       ${bizdate}
+from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+where replace(data_time, '-', '') = ${bizdate}
+  and table_name in ('dws_Fixed_Commission_Report_rws#SAP', 'dws_ta_account_balance_detail_report_for_ewallet#SAP',
+                     'report_fixed_commission_pams_bkp#SAP', 'dws_buyer_created_tax_invoice_listing_report#SAP',
+                     'dws_detailed_transaction_report#SAP', 'dtp_pams_agent_account_book_flow#SAP')
+  and ds <> -1;
+
+-- [SAP] for the dws_buyer_created_tax_invoice_listing_report#SAP data is one day later than others（与 issue 1 第二段对称）
+insert into table rws_pams_report_uat.dws_pams_data_monitor_imput_result partition(ds)
+select getdate(),
+       ${bizdate}                                                           data_time,
+       10,
+       case
+           when count(1) = 0
+               then 'SAP: no SAP monitor data on previous day'
+           when sum(trunc(run_result)) / max(trunc(run_result)) - count(1) = 0
+               then 'SAP: the dws_buyer_created_tax_invoice_listing_report#SAP is the same as the pams data & report data & pfc data'
+           else concat('SAP: the dws_buyer_created_tax_invoice_listing_report#SAP is not balance the pams data & report data & pfc data, segments=', cast(count(1) as string)) end issue_description,
+       case
+           when count(1) = 0
+               then 'OK'
+           when sum(trunc(run_result)) / max(trunc(run_result)) - count(1) = 0
+               then 'OK'
+           else 'WARN' end                                                  status,
+       ${bizdate}
+from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+where replace(data_time, '-', '') = to_char(dateadd(to_date(${bizdate}, 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+  and table_name in ('dws_Fixed_Commission_Report_rws#SAP', 'dws_ta_account_balance_detail_report_for_ewallet#SAP',
+                     'report_fixed_commission_pams_bkp#SAP', 'dws_buyer_created_tax_invoice_listing_report#SAP',
+                     'dws_detailed_transaction_report#SAP', 'dtp_pams_agent_account_book_flow#SAP')
+  and ds <> -1;
+
+-- [FIX-11] ===== issue 12：六张表齐全性（新增，只写 WARN）=====
+-- [FIX-11] 缘由（审查问题 11）：issue 1 / issue 10 的判据是 sum/max - count(1) = 0，
+-- [FIX-11]   它只要求「参与比较的行金额相等」，**不检查应有几张表到齐**——六张只来五张、
+-- [FIX-11]   只要五张都是 100 元，旧公式照样通过，缺表被静默放过。
+-- [FIX-11]
+-- [FIX-11] 【PENG 审查修正 1：加门槛】collect_data 的每一段都是 group by 聚合，某张表当天
+-- [FIX-11]   没有数据时该段**不产出行**（不是产出 0，而是没有这一行）。所以「缺表」与
+-- [FIX-11]   「当天本来就没数据」在数据上不可区分。若不加门槛：
+-- [FIX-11]     · SAP 上线前：6 个 #SAP 段都不存在 → 每天 6 行 SAP ERROR；
+-- [FIX-11]     · PSFT 下线后：6 个 PSFT 段都不存在 → 每天 6 行 PSFT ERROR，
+-- [FIX-11]       且违反方案「系统下线后不需要改脚本」。
+-- [FIX-11]   因此增加门槛：**同一系统当天（含前一天，BCTI 晚一天）至少到了一段，才检查缺表**；
+-- [FIX-11]   一段都没到 → 该系统当天没有数据（未上线 / 已下线 / 当天无业务）→ 不报。
+-- [FIX-11]   残留（已知、可接受）：某表当天确实无业务而其他 5 段有数据时会报 1 行，
+-- [FIX-11]   例如当天有佣金流水但还没有任何开票 → bkp 段为空。属有意义的提示。
+-- [FIX-11]
+-- [FIX-11] 【PENG 审查修正 2：状态改 WARN】与 issue 10 一致，也符合契约「所有检查只告警、不阻断导出」。
+-- [FIX-11] 【PENG 审查修正 3：dt 统一字符串】原来 5 个分支写 `${bizdate}`（数字）、BCTI 分支写
+-- [FIX-11]   to_char(...)（字符串），同一列在 union all 里类型不一致，MaxCompute 可能编译报错；
+-- [FIX-11]   且后面 join 要拿它和 replace(data_time,'-','')（字符串）比。统一用 cast(... as string)。
+-- [FIX-11] 期望日期：dws_buyer_created_tax_invoice_listing_report 的数据比其余五张晚一天
+-- [FIX-11]   （与 issue 1 第二段、issue 10 第二段的既有口径一致），它的期望日期取 ${bizdate}-1。
+-- [FIX-11] 只在不齐全时产出行；齐全时不写任何行（不影响既有告警条数）。
+
+-- issue 12（PSFT 段）
+insert into table rws_pams_report_uat.dws_pams_data_monitor_imput_result partition(ds)
+select getdate(),
+       ${bizdate}                                       data_time,
+       12,
+       concat('PSFT monitor segment missing: ', t.tbl)  issue_description,
+       'WARN'                                           status,
+       ${bizdate}                                       ds
+from (
+         -- 应该到的 6 张表及各自应有日期；k 是与门槛子查询做 join 的常量键
+         select 1 as k, 'dws_Fixed_Commission_Report_rws' as tbl,
+                cast(${bizdate} as string) as dt
+         union all
+         select 1, 'dws_ta_account_balance_detail_report_for_ewallet', cast(${bizdate} as string)
+         union all
+         select 1, 'report_fixed_commission_pams_bkp', cast(${bizdate} as string)
+         union all
+         select 1, 'dws_buyer_created_tax_invoice_listing_report',
+                to_char(dateadd(to_date(${bizdate}, 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+         union all
+         select 1, 'dws_detailed_transaction_report', cast(${bizdate} as string)
+         union all
+         select 1, 'dtp_pams_agent_account_book_flow', cast(${bizdate} as string)
+     ) t
+         join (
+    -- 门槛：当天 PSFT 段至少到一段，本子查询才返回一行；否则返回 0 行，整条 insert 不产出
+    select 1 as k
+    from (
+             select count(1) as cnt
+             from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+             where ds <> -1
+               and replace(data_time, '-', '') in
+                   (cast(${bizdate} as string),
+                    to_char(dateadd(to_date(${bizdate}, 'yyyymmdd'), -1, 'dd'), 'yyyymmdd'))
+               and table_name in ('dws_Fixed_Commission_Report_rws',
+                                  'dws_ta_account_balance_detail_report_for_ewallet',
+                                  'report_fixed_commission_pams_bkp',
+                                  'dws_buyer_created_tax_invoice_listing_report',
+                                  'dws_detailed_transaction_report',
+                                  'dtp_pams_agent_account_book_flow')
+         ) x
+    where x.cnt > 0
+) g on t.k = g.k
+         left join (
+    -- 实际到了哪些段
+    select distinct table_name, replace(data_time, '-', '') as dt
+    from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+    where ds <> -1
+      and replace(data_time, '-', '') in
+          (cast(${bizdate} as string),
+           to_char(dateadd(to_date(${bizdate}, 'yyyymmdd'), -1, 'dd'), 'yyyymmdd'))
+      and table_name in ('dws_Fixed_Commission_Report_rws',
+                         'dws_ta_account_balance_detail_report_for_ewallet',
+                         'report_fixed_commission_pams_bkp',
+                         'dws_buyer_created_tax_invoice_listing_report',
+                         'dws_detailed_transaction_report',
+                         'dtp_pams_agent_account_book_flow')
+) c on t.tbl = c.table_name and t.dt = c.dt
+where c.table_name is null;
+
+-- issue 12（SAP 段）：与上面同构，三处替换（表名加 #SAP、描述前缀、门槛的 IN 列表）
+insert into table rws_pams_report_uat.dws_pams_data_monitor_imput_result partition(ds)
+select getdate(),
+       ${bizdate}                                       data_time,
+       12,
+       concat('SAP monitor segment missing: ', t.tbl)   issue_description,
+       'WARN'                                           status,
+       ${bizdate}                                       ds
+from (
+         select 1 as k, 'dws_Fixed_Commission_Report_rws#SAP' as tbl,
+                cast(${bizdate} as string) as dt
+         union all
+         select 1, 'dws_ta_account_balance_detail_report_for_ewallet#SAP', cast(${bizdate} as string)
+         union all
+         select 1, 'report_fixed_commission_pams_bkp#SAP', cast(${bizdate} as string)
+         union all
+         select 1, 'dws_buyer_created_tax_invoice_listing_report#SAP',
+                to_char(dateadd(to_date(${bizdate}, 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+         union all
+         select 1, 'dws_detailed_transaction_report#SAP', cast(${bizdate} as string)
+         union all
+         select 1, 'dtp_pams_agent_account_book_flow#SAP', cast(${bizdate} as string)
+     ) t
+         join (
+    select 1 as k
+    from (
+             select count(1) as cnt
+             from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+             where ds <> -1
+               and replace(data_time, '-', '') in
+                   (cast(${bizdate} as string),
+                    to_char(dateadd(to_date(${bizdate}, 'yyyymmdd'), -1, 'dd'), 'yyyymmdd'))
+               and table_name in ('dws_Fixed_Commission_Report_rws#SAP',
+                                  'dws_ta_account_balance_detail_report_for_ewallet#SAP',
+                                  'report_fixed_commission_pams_bkp#SAP',
+                                  'dws_buyer_created_tax_invoice_listing_report#SAP',
+                                  'dws_detailed_transaction_report#SAP',
+                                  'dtp_pams_agent_account_book_flow#SAP')
+         ) x
+    where x.cnt > 0
+) g on t.k = g.k
+         left join (
+    select distinct table_name, replace(data_time, '-', '') as dt
+    from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+    where ds <> -1
+      and replace(data_time, '-', '') in
+          (cast(${bizdate} as string),
+           to_char(dateadd(to_date(${bizdate}, 'yyyymmdd'), -1, 'dd'), 'yyyymmdd'))
+      and table_name in ('dws_Fixed_Commission_Report_rws#SAP',
+                         'dws_ta_account_balance_detail_report_for_ewallet#SAP',
+                         'report_fixed_commission_pams_bkp#SAP',
+                         'dws_buyer_created_tax_invoice_listing_report#SAP',
+                         'dws_detailed_transaction_report#SAP',
+                         'dtp_pams_agent_account_book_flow#SAP')
+) c on t.tbl = c.table_name and t.dt = c.dt
+where c.table_name is null;
+
+-- [FIX-11] ===== issue 13：按分比较（新增，只写 WARN）=====
+-- [FIX-11] 缘由（审查问题 11）：issue 1 / issue 10 用 trunc() 先把金额截成整数再比，
+-- [FIX-11]   两张表只差几分钱时看不出来。本段改成 round(...,2) 后比较 max / min。
+-- [FIX-11] 状态：**相等写 OK、不等写 WARN**（每天写一行；不是「只写 WARN 行」）。
+-- [FIX-11]   固定 WARN 的理由：分位尾差可能来自各表各自的四舍五入，不阻断。
+-- [FIX-11] 【PENG 审查修正】run_result 在 DDL 里是 STRING，round() 依赖隐式字符串→数值转换；
+-- [FIX-11]   这里显式 cast(run_result as double)，避免依赖隐式转换而在编译/运行期出问题。
+-- [FIX-11] 刻意只用 round + cast(... as string)，不引入 DECIMAL(p,s) ——
+-- [FIX-11]   契约第 9 节把「2.0 类型系统是否开启」列为未决前提，不在此新增依赖。
+-- [FIX-11] 当天没有任何段时 count(1)=0，having 过滤掉，不产行。
+insert into table rws_pams_report_uat.dws_pams_data_monitor_imput_result partition(ds)
+select getdate(),
+       ${bizdate}                                                       data_time,
+       13,
+       concat('PSFT amount delta at 2dp: max=',
+              cast(max(round(cast(run_result as double), 2)) as string),
+              ' min=', cast(min(round(cast(run_result as double), 2)) as string),
+              ', segments=', cast(count(1) as string))                   issue_description,
+       case
+           when nvl(max(round(cast(run_result as double), 2))
+                    - min(round(cast(run_result as double), 2)), 0) = 0 then 'OK'
+           else 'WARN' end                                              status,
+       ${bizdate}                                                       ds
+from rws_pams_report_uat.dws_pams_data_monitor_collect_data
+where replace(data_time, '-', '') = cast(${bizdate} as string)
+  and ds <> -1
+  and table_name in ('dws_Fixed_Commission_Report_rws', 'dws_ta_account_balance_detail_report_for_ewallet',
+                     'report_fixed_commission_pams_bkp', 'dws_buyer_created_tax_invoice_listing_report',
+                     'dws_detailed_transaction_report', 'dtp_pams_agent_account_book_flow')
+having count(1) > 0;

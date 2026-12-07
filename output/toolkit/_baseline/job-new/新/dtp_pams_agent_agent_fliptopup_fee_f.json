@@ -1,0 +1,110 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "ID",
+                    "fee_id",
+                    "agent_id",
+                    "order_no",
+                    "fliptopup_type",
+                    "fliptopup_fee_amount",
+                    "fliptopup_tax_amount",
+                    "fliptopup_status",
+                    "fliptopup_status_time",
+                    "description",
+                    "create_time",
+                    "tpl_id",
+                    "fee_start_date",
+                    "fee_end_date",
+                    "status",
+                    "status_time",
+                    "report_file",
+                    "report_file_path",
+                    "calculation_cycle",
+                    "FLIPTOPUP_GST_AMOUNT",
+                    "file_status",
+                    "file_source_name"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_AGENT",
+                        "table": [
+                            "agent_fliptopup_fee"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "id",
+                    "fee_id",
+                    "agent_id",
+                    "order_no",
+                    "fliptopup_type",
+                    "fliptopup_fee_amount",
+                    "fliptopup_tax_amount",
+                    "fliptopup_status",
+                    "fliptopup_status_time",
+                    "description",
+                    "create_time",
+                    "tpl_id",
+                    "fee_start_date",
+                    "fee_end_date",
+                    "status",
+                    "status_time",
+                    "report_file",
+                    "report_file_path",
+                    "calculation_cycle",
+                    "fliptopup_gst_amount",
+                    "file_status",
+                    "file_source_name"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_agent_agent_fliptopup_fee",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 2
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

@@ -1,0 +1,88 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "ID",
+                    "CARD_TYPE",
+                    "MERCHANT_ID",
+                    "PAYMENT_GATEWAY",
+                    "STATUS",
+                    "CREATE_TIME",
+                    "UPDATE_TIME",
+                    "SOURCE",
+                    "ENABLE_3DS",
+                    "ACTION",
+                    "SUPPRESS_TICKETS"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_PAYMENT",
+                        "table": [
+                            "payment_gateway_config"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "id",
+                    "card_type",
+                    "merchant_id",
+                    "payment_gateway",
+                    "status",
+                    "create_time",
+                    "update_time",
+                    "source",
+                    "enable_3ds",
+                    "action",
+                    "suppress_tickets"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_paymt_payment_gateway_config",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

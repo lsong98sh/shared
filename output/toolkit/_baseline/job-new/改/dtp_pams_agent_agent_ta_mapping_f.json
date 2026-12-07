@@ -1,0 +1,128 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "ID",
+                    "ta_id",
+                    "account_id",
+                    "opera_ewallet",
+                    "opera_ar_credit",
+                    "galaxy_ewallet",
+                    "galaxy_ar_credit",
+                    "peoplesoft_ewallet_id",
+                    "peoplesoft_ar_account_id",
+                    "ar_account_commencement_date",
+                    "ar_account_end_date",
+                    "ar_fixed_threshold",
+                    "security_deposit_amount",
+                    "ewallet_fixed_threshold",
+                    "guarantee_amount",
+                    "guarantee_expiry_date",
+                    "currency",
+                    "credit_term",
+                    "credit_limit",
+                    "sales_model",
+                    "product",
+                    "create_time",
+                    "update_time",
+                    "status",
+                    "control_flag",
+                    "ewallet_type",
+                    "ar_credit_type",
+                    "snapp_ewallet",
+                    "snapp_ar_credit",
+                    "sap_ewallet_id",
+                    "sap_ar_account_id"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_AGENT",
+                        "table": [
+                            "agent_ta_mapping"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "id",
+                    "ta_id",
+                    "account_id",
+                    "opera_ewallet",
+                    "opera_ar_credit",
+                    "galaxy_ewallet",
+                    "galaxy_ar_credit",
+                    "peoplesoft_ewallet_id",
+                    "peoplesoft_ar_account_id",
+                    "ar_account_commencement_date",
+                    "ar_account_end_date",
+                    "ar_fixed_threshold",
+                    "security_deposit_amount",
+                    "ewallet_fixed_threshold",
+                    "guarantee_amount",
+                    "guarantee_expiry_date",
+                    "currency",
+                    "credit_term",
+                    "credit_limit",
+                    "sales_model",
+                    "product",
+                    "create_time",
+                    "update_time",
+                    "status",
+                    "control_flag",
+                    "ewallet_type",
+                    "ar_credit_type",
+                    "snapp_ewallet",
+                    "snapp_ar_credit",
+                    "sap_ewallet_id",
+                    "sap_ar_account_id"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_agent_agent_ta_mapping",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

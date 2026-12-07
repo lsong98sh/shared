@@ -1,0 +1,253 @@
+{
+ "name": "pl_P1_ingest_transaction",
+ "properties": {
+  "description": "【阶段1 同步】transaction：10 张表，无依赖的并行，有依赖的串行",
+  "parameters": {
+   "env": {
+    "type": "string",
+    "defaultValue": "sit"
+   }
+  },
+  "activities": [
+   {
+    "name": "B035_dtp_pams_trans_trans_order_customer_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B035@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "B036_dtp_pams_trans_trans_order_delivery_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B036@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "B037_dtp_pams_trans_trans_order_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B037@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "B038_dtp_pams_trans_trans_order_fee_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B038@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "B039_dtp_pams_trans_trans_order_offer_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B039@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "B040_dtp_pams_trans_trans_order_offer_spec_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B040@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "B041_dtp_pams_trans_trans_order_spec_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B041@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "B042_dtp_pams_trans_trans_sub_order_product_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B042@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "B043_dtp_pams_trans_trans_sub_order_product_fee_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B043@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "B044_dtp_pams_trans_trans_sub_order_product_spec_f",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_B044@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   }
+  ],
+  "annotations": [
+   "legacy",
+   "generated"
+  ],
+  "concurrency": 1,
+  "policy": {
+   "timeout": "1.00:00:00",
+   "cancelAfterDuration": "1.00:00:00"
+  }
+ }
+}

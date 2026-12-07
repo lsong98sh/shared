@@ -1,0 +1,512 @@
+{
+ "name": "pl_pams_daily_master",
+ "properties": {
+  "description": "每日总控：阶段1 同步 → 阶段2 计算 → 阶段3 出报表，共 16 段串行（规范 R-1.10 / R-6.3）",
+  "parameters": {
+   "env": {
+    "type": "string",
+    "defaultValue": "sit"
+   }
+  },
+  "activities": [
+   {
+    "name": "pl_P1_ingest_agent",
+    "type": "InvokePipeline",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P1_ingest_agent@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P1_ingest_payment",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P1_ingest_agent",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P1_ingest_payment@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P1_ingest_product",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P1_ingest_payment",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P1_ingest_product@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P1_ingest_report",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P1_ingest_product",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P1_ingest_report@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P1_ingest_transaction",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P1_ingest_report",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P1_ingest_transaction@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P1_ingest_user",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P1_ingest_transaction",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P1_ingest_user@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P2_L00_compute",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P1_ingest_user",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P2_L00_compute@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P2_L01_compute",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P2_L00_compute",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P2_L01_compute@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P2_L02_compute",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P2_L01_compute",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P2_L02_compute@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P2_L03_compute",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P2_L02_compute",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P2_L03_compute@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P2_L04_compute",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P2_L03_compute",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P2_L04_compute@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P2_L05_compute",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P2_L04_compute",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P2_L05_compute@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P2_L06_compute",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P2_L05_compute",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P2_L06_compute@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P2_L07_compute",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P2_L06_compute",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P2_L07_compute@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P2_L08_compute",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P2_L07_compute",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P2_L08_compute@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "pl_P3_export",
+    "type": "InvokePipeline",
+    "dependsOn": [
+     {
+      "activity": "pl_P2_L08_compute",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "operationType": "InvokeFabricPipeline",
+     "pipelineId": "@@PL_pl_P3_export@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "env": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   }
+  ],
+  "annotations": [
+   "legacy",
+   "generated"
+  ],
+  "concurrency": 1,
+  "policy": {
+   "timeout": "1.00:00:00",
+   "cancelAfterDuration": "1.00:00:00"
+  }
+ }
+}

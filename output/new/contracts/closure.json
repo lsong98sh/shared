@@ -1,0 +1,1235 @@
+{
+ "jobs": [
+  {
+   "name": "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge"
+   ]
+  },
+  {
+   "name": "pams_reports_balance_ta_report_3.7",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_acctbookflow_fct_tables_1.2",
+    "pams_generate_finance_system_set"
+   ],
+   "outputs": [
+    "pams_reports_balance_ta_report_3.7"
+   ]
+  },
+  {
+   "name": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_account_book_flow_f",
+    "dtp_pams_trans_trans_order_f",
+    "dtp_pams_agent_agent_commission_fee_f"
+   ],
+   "outputs": [
+    "pams_account_book_flow_update"
+   ]
+  },
+  {
+   "name": "pams_generate_ticket_fct_tables_1.1.2",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_ticket_fct_tables_1.1.1"
+   ],
+   "outputs": [
+    "pams_generate_ticket_fct_tables_1.1.2"
+   ]
+  },
+  {
+   "name": "report_buyer_created_tax_invoice_support",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+   ],
+   "outputs": [
+    "report_buyer_created_tax_invoice_support"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_order_invoice_mapping_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_order_invoice_mapping_f",
+    "dtp_pams_agent_agent_order_invoice_mapping_f"
+   ]
+  },
+  {
+   "name": "pams_generate_acctbookflow_fct_tables_1.2",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_finance_system_set",
+    "pams_generate_ticket_fct_tables_1.1.2",
+    "dtp_pams_agent_agent_order_invoice_mapping_f",
+    "dtp_pams_agent_agent_reconcile_f"
+   ],
+   "outputs": [
+    "pams_generate_acctbookflow_fct_tables_1.2"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_template_instance_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_template_instance_f"
+   ]
+  },
+  {
+   "name": "report_ta_ewallet_account_balance_detail_support",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+   ],
+   "outputs": [
+    "report_ta_ewallet_account_balance_detail_support"
+   ]
+  },
+  {
+   "name": "pams_report_FixedCommissionReport_rws",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_fixed_commission_3.1"
+   ],
+   "outputs": [
+    "pams_report_fixedcommissionreport_rws"
+   ]
+  },
+  {
+   "name": "decode_json",
+   "type": "PYODPS3",
+   "kind": null,
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_prod_prod_offer_detail_group_f",
+    "dtp_pams_trans_trans_order_customer_f",
+    "dtp_pams_prod_prod_offer_profile_f",
+    "dtp_pams_prod_prod_common_config_f",
+    "pams_account_book_flow_update",
+    "dtp_pams_paymt_payment_gateway_config_f",
+    "dtp_pams_trans_trans_order_delivery_f",
+    "dtp_pams_trans_trans_sub_order_product_fee_f",
+    "dtp_pams_trans_trans_sub_order_product_spec_f",
+    "dtp_pams_prod_prod_offer_detail_f",
+    "dtp_pams_prod_prod_config_booking_category_f",
+    "dtp_pams_paymt_pay_trans_order_detail_f",
+    "dtp_pams_trans_trans_order_spec_f",
+    "dtp_pams_prod_prod_offer_attribute_f",
+    "dtp_pams_trans_trans_template_instance_f",
+    "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+    "dtp_pams_user_user_user_role_f",
+    "dtp_pams_prod_prod_galaxy_plu_basic_f",
+    "dtp_pams_user_user_role_f",
+    "dtp_pams_paymt_payment_order_f",
+    "dtp_pams_trans_trans_order_fee_f",
+    "dtp_pams_prod_ticket_product_detail_f",
+    "dtp_pams_paymt_payment_sub_order_f",
+    "dtp_pams_trans_trans_order_offer_spec_f",
+    "dtp_pams_trans_trans_order_offer_f",
+    "dtp_pams_trans_trans_sub_order_product_f",
+    "dtp_pams_agent_agent_commission_order_f",
+    "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+    "dtp_pams_prod_prod_galaxy_sub_item_plu_f",
+    "dtp_pams_prod_prod_content_f"
+   ],
+   "outputs": [
+    "decode_json"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_order_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_f"
+   ]
+  },
+  {
+   "name": "pams_reports_attractions_sales_3.2",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_finance_system_set",
+    "pams_generate_attractions_pre_tables_2.2.2"
+   ],
+   "outputs": [
+    "pams_reports_attractions_sales_3.2"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_order_commodity_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_commission_order_commodity_catalog_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_order_commodity_f"
+   ]
+  },
+  {
+   "name": "pams_generate_attractions_pre_tables_2.2.1",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_ticket_pre_tables_2.1.2"
+   ],
+   "outputs": [
+    "pams_generate_attractions_pre_tables_2.2.1"
+   ]
+  },
+  {
+   "name": "pams_report_BalanceDetailReportAR",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_report_3.3.2"
+   ],
+   "outputs": [
+    "pams_report_balancedetailreportar"
+   ]
+  },
+  {
+   "name": "pams_report_FixedCommissionReport_ta",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_fixed_commission_3.1"
+   ],
+   "outputs": [
+    "pams_report_fixedcommissionreport_ta"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_prod_common_config_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_common_config_f"
+   ]
+  },
+  {
+   "name": "pams_generate_ticket_pre_tables_2.1.2",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_ticket_pre_tables_2.1.1"
+   ],
+   "outputs": [
+    "pams_generate_ticket_pre_tables_2.1.2"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_ticket_product_detail_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_ticket_product_detail_f"
+   ]
+  },
+  {
+   "name": "pams_report_BuyerCreatedTaxInvoiceReport",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_report_3.3.2"
+   ],
+   "outputs": [
+    "pams_report_buyercreatedtaxinvoicereport"
+   ]
+  },
+  {
+   "name": "pams_reports_balance_report_3.3.2",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_reports_balance_report_3.3.1"
+   ],
+   "outputs": [
+    "pams_reports_balance_report_3.3.2"
+   ]
+  },
+  {
+   "name": "pams_generate_attractions_pre_tables_2.2.2",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_attractions_pre_tables_2.2.1"
+   ],
+   "outputs": [
+    "pams_generate_attractions_pre_tables_2.2.2"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_reconcile_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_reconcile_f",
+    "dtp_pams_agent_agent_reconcile_f"
+   ]
+  },
+  {
+   "name": "pams_report_BalanceSummaryReportEW",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_report_3.3.2"
+   ],
+   "outputs": [
+    "pams_report_balancesummaryreportew"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_order_spec_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_spec_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_sub_ta_profile_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_commission_fee_commodity_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_sub_ta_profile_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_sub_ta_relation_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_ta_company_info_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_sub_ta_relation_f"
+   ]
+  },
+  {
+   "name": "pams_generate_ticket_pre_tables_2.1.1",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_ticket_fct_tables_1.1.2"
+   ],
+   "outputs": [
+    "pams_generate_ticket_pre_tables_2.1.1"
+   ]
+  },
+  {
+   "name": "pams_generate_ticket_fct_tables_1.1.1",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "report_ta_ewallet_account_balance_detail_support",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+    "pams_generate_finance_system_set",
+    "report_buyer_created_tax_invoice_support",
+    "decode_json",
+    "dtp_pams_report_report_fixed_commission_support_f_prd",
+    "report_tax_invoice_support"
+   ],
+   "outputs": [
+    "pams_generate_ticket_fct_tables_1.1.1"
+   ]
+  },
+  {
+   "name": "pams_report_BalanceSummaryReportEW_TA",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_ta_report_3.7"
+   ],
+   "outputs": [
+    "pams_report_balancesummaryreportew_ta"
+   ]
+  },
+  {
+   "name": "pams_reports_fixed_commission_3.1",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_ticket_pre_tables_2.1.2"
+   ],
+   "outputs": [
+    "pams_reports_fixed_commission_3.1"
+   ]
+  },
+  {
+   "name": "pams_report_DetailedTransactionReport",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_report_3.3.2"
+   ],
+   "outputs": [
+    "pams_report_detailedtransactionreport"
+   ]
+  },
+  {
+   "name": "pams_generate_finance_system_set",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "dtp_pams_agent_agent_order_invoice_mapping_f",
+    "pams_account_book_flow_update",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+    "dtp_pams_agent_account_book_f",
+    "dtp_pams_trans_trans_order_f"
+   ],
+   "outputs": [
+    "tmp_fin_system_flow_s3",
+    "dws_finance_system_day_hist",
+    "dws_finance_system_order_hist",
+    "pams_generate_finance_system_set",
+    "fct_acct_book_day_fin_system",
+    "fct_order_fin_system",
+    "dim_report_finance_system_override",
+    "tmp_fin_system_flow_s1",
+    "fct_acct_book_flow_fin_system",
+    "fct_order_sap_invoice_no",
+    "tmp_fin_system_flow_s2",
+    "pams_generate_finance_system_set"
+   ]
+  },
+  {
+   "name": "pams_report_TaxInvoiceListingReport",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_report_3.3.2"
+   ],
+   "outputs": [
+    "pams_report_taxinvoicelistingreport"
+   ]
+  },
+  {
+   "name": "report_tax_invoice_support",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+   ],
+   "outputs": [
+    "report_tax_invoice_support"
+   ]
+  },
+  {
+   "name": "pams_report_TaxInvoiceListingReport_TA",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_ta_report_3.7"
+   ],
+   "outputs": [
+    "pams_report_taxinvoicelistingreport_ta"
+   ]
+  },
+  {
+   "name": "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_paymt_payment_mpgs_trans_record_f"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_payment_mpgs_trans_record_merge"
+   ]
+  },
+  {
+   "name": "pams_reports_balance_report_3.3.1",
+   "type": "ODPS_SQL",
+   "kind": null,
+   "folder": "ads",
+   "inputs": [
+    "pams_generate_finance_system_set",
+    "pams_generate_acctbookflow_fct_tables_1.2"
+   ],
+   "outputs": [
+    "pams_reports_balance_report_3.3.1"
+   ]
+  },
+  {
+   "name": "pams_report_BalanceSummaryReportAR_TA",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_ta_report_3.7"
+   ],
+   "outputs": [
+    "pams_report_balancesummaryreportar_ta"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_calculate_attribute_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_commission_commodity_catalog_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_calculate_attribute_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_prod_offer_detail_group_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_offer_detail_group_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_commodity_binding_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_account_withdrawal_admin_fee"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_commodity_binding_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_order_offer_spec_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_offer_spec_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_order_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_commission_template_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_order_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_report_report_fixed_commission_support_f_prd",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+   ],
+   "outputs": [
+    "dtp_pams_report_report_fixed_commission_support_f_prd"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_prod_offer_detail_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_offer_detail_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_dictionary_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_commission_calculate_attribute_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_dictionary_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_commodity_catalog_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_commission_commodity_binding_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_commodity_catalog_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_prod_content_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_content_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_prod_galaxy_sub_item_plu_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_galaxy_sub_item_plu_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_paymt_payment_gateway_config_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_payment_gateway_config_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_prod_offer_attribute_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_offer_attribute_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_order_customer_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_customer_f"
+   ]
+  },
+  {
+   "name": "pams_report_BalanceSummaryReportAR",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_report_3.3.2"
+   ],
+   "outputs": [
+    "pams_report_balancesummaryreportar"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_sub_order_product_fee_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_sub_order_product_fee_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_order_commodity_catalog_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_sub_ta_profile_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_order_commodity_catalog_f"
+   ]
+  },
+  {
+   "name": "pams_report_BalanceDetailReportAR_TA",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_ta_report_3.7"
+   ],
+   "outputs": [
+    "pams_report_balancedetailreportar_ta"
+   ]
+  },
+  {
+   "name": "dtp_pams_user_user_role_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_user_user_role_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_prod_config_booking_category_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_config_booking_category_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_fee_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_fee_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_sub_order_product_spec_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_sub_order_product_spec_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_order_fee_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_fee_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_order_offer_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_offer_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_user_user_user_role_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_user_user_user_role_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_paymt_payment_order_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_payment_order_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_prod_galaxy_plu_basic_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_galaxy_plu_basic_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_account_book_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_agent_account_book_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_order_commodity_attribute_f"
+   ]
+  },
+  {
+   "name": "pams_report_BalanceDetailReportEW",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_report_3.3.2"
+   ],
+   "outputs": [
+    "pams_report_balancedetailreportew"
+   ]
+  },
+  {
+   "name": "dtp_pams_paymt_pay_trans_order_detail_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_pay_trans_order_detail_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_fee_commodity_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_dictionary_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_fee_commodity_f"
+   ]
+  },
+  {
+   "name": "pams_report_AttractionsSalesReport_rws",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_attractions_sales_3.2"
+   ],
+   "outputs": [
+    "pams_report_attractionssalesreport_rws"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_account_withdrawal_admin_fee",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_account_book_flow_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_account_withdrawal_admin_fee"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_order_delivery_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_delivery_f"
+   ]
+  },
+  {
+   "name": "pams_report_BalanceDetailReportEW_TA",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_balance_ta_report_3.7"
+   ],
+   "outputs": [
+    "pams_report_balancedetailreportew_ta"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_commission_template_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_ta_mapping_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_template_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_ta_company_info_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_commission_order_commodity_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_ta_company_info_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_paymt_payment_mpgs_trans_record_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_payment_mpgs_trans_record_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_paymt_payment_sub_order_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_payment_sub_order_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_account_book_flow_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_commission_fee_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_account_book_flow_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_agent_agent_ta_mapping_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "dtp_pams_agent_agent_sub_ta_relation_f"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_ta_mapping_f"
+   ]
+  },
+  {
+   "name": "pams_report_AttractionsSalesReport_ta",
+   "type": "DI",
+   "kind": "export",
+   "folder": "ods",
+   "inputs": [
+    "pams_reports_attractions_sales_3.2"
+   ],
+   "outputs": [
+    "pams_report_attractionssalesreport_ta"
+   ]
+  },
+  {
+   "name": "dtp_pams_trans_trans_sub_order_product_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_sub_order_product_f"
+   ]
+  },
+  {
+   "name": "dtp_pams_prod_prod_offer_profile_f",
+   "type": "DI",
+   "kind": "ingest",
+   "folder": "ods",
+   "inputs": [
+    "rws_pams_uat_root"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_offer_profile_f"
+   ]
+  }
+ ],
+ "excluded_exports": [
+  {
+   "job": "pams_report_SalesIncentiveReport",
+   "target": "report_sales_incentive"
+  },
+  {
+   "job": "pams_report_SalesIncentiveReport_TA",
+   "target": "report_sales_incentive_ta"
+  },
+  {
+   "job": "pams_report_AttendanceIncentiveReport_TA",
+   "target": "report_attendance_incentive_ta"
+  },
+  {
+   "job": "pams_report_AttractionTransactionReport",
+   "target": "report_attraction_transaction"
+  },
+  {
+   "job": "pams_report_AttendanceIncentiveReport",
+   "target": "report_attendance_incentive"
+  },
+  {
+   "job": "pams_report_AttractionExpiredReport",
+   "target": "report_attraction_expired"
+  }
+ ],
+ "not_in_closure": [
+  {
+   "name": "pams_report_SalesIncentiveReport",
+   "type": "DI",
+   "kind": "export"
+  },
+  {
+   "name": "report_fixed_commission_pams_bkp",
+   "type": "DI",
+   "kind": "ingest"
+  },
+  {
+   "name": "check_report_table_data_compare_smartjoin_py",
+   "type": "PYODPS3",
+   "kind": null
+  },
+  {
+   "name": "pams_check_psft_sap_reconcile",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "pams_data_monitor_collect_data",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "check_report_table_data_compare",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "dtp_pams_agent_agent_fliptopup_fee_commodity_f",
+   "type": "DI",
+   "kind": "ingest"
+  },
+  {
+   "name": "pams_reports_attactions_report_3.4.2",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "pams_data_monitor_imput_result",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "pams_report_SalesIncentiveReport_TA",
+   "type": "DI",
+   "kind": "export"
+  },
+  {
+   "name": "check_sync_status_sub_order_spec",
+   "type": "PYODPS3",
+   "kind": null
+  },
+  {
+   "name": "check_report_table_data_compare_py",
+   "type": "PYODPS3",
+   "kind": null
+  },
+  {
+   "name": "pams_check_finance_system_set",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "dtp_pams_trans_trans_sub_order_product_spec_merge",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "pams_report_incentive_ta_reports_3.6",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "pams_reports_attactions_report_3.4.1",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "pams_report_AttendanceIncentiveReport_TA",
+   "type": "DI",
+   "kind": "export"
+  },
+  {
+   "name": "pams_reports_attracation_transaction_3.5",
+   "type": "ODPS_SQL",
+   "kind": null
+  },
+  {
+   "name": "dtp_pams_agent_agent_fliptopup_fee_f",
+   "type": "DI",
+   "kind": "ingest"
+  },
+  {
+   "name": "pams_report_AttractionTransactionReport",
+   "type": "DI",
+   "kind": "export"
+  },
+  {
+   "name": "pams_report_AttendanceIncentiveReport",
+   "type": "DI",
+   "kind": "export"
+  },
+  {
+   "name": "pams_report_AttractionExpiredReport",
+   "type": "DI",
+   "kind": "export"
+  }
+ ]
+}

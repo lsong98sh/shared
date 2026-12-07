@@ -1,0 +1,122 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "ID",
+                    "PLU_CODE",
+                    "PLU_NAME",
+                    "PLU_DESC",
+                    "TICKET_SUB_TYPE",
+                    "THEME_PARK",
+                    "TICKET_TYPE",
+                    "AGE_GROUP",
+                    "UNIT_PRICE",
+                    "VALIDITY",
+                    "SALE_START_DATE",
+                    "SALE_END_DATE",
+                    "CREATED_TIME",
+                    "MODIFY_TIME",
+                    "STATUS",
+                    "PLU_VERSION",
+                    "PACKAGE_PLU_CODE",
+                    "PROGRAM_ID",
+                    "ALTERNATIVE_PLU_CODE",
+                    "UPDATE_FLAG",
+                    "VALIDITY_DESC",
+                    "FUTURE_FLAG",
+                    "GST",
+                    "NATURE",
+                    "EFFECTIVE_DAY",
+                    "ADMISSION",
+                    "EVENT_TYPE_ID",
+                    "ORIGIN_PLU_KIND"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_PRODUCT",
+                        "table": [
+                            "prod_galaxy_plu_basic"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "id",
+                    "plu_code",
+                    "plu_name",
+                    "plu_desc",
+                    "ticket_sub_type",
+                    "theme_park",
+                    "ticket_type",
+                    "age_group",
+                    "unit_price",
+                    "validity",
+                    "sale_start_date",
+                    "sale_end_date",
+                    "created_time",
+                    "modify_time",
+                    "status",
+                    "plu_version",
+                    "package_plu_code",
+                    "program_id",
+                    "alternative_plu_code",
+                    "update_flag",
+                    "validity_desc",
+                    "future_flag",
+                    "gst",
+                    "nature",
+                    "effective_day",
+                    "admission",
+                    "event_type_id",
+                    "origin_plu_kind"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_prod_prod_galaxy_plu_basic",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

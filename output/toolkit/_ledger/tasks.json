@@ -1,0 +1,3932 @@
+{
+ "version": 1,
+ "generated_from": {
+  "lineage": "analasys/pams_dataworks_lineage.json",
+  "job_new": "task/job-new",
+  "design_new_job": "task/design-new/job",
+  "prd_dataworks": "prd_dataworks"
+ },
+ "updated_at": "2026-11-13T01:45:04+00:00",
+ "counts": {
+  "total": 107,
+  "bronze": 51,
+  "silver": 34,
+  "gold": 22,
+  "sap_required": 49,
+  "with_baseline_source": 103
+ },
+ "status_vocabulary": [
+  "pending",
+  "generated",
+  "checking",
+  "checked",
+  "fixing",
+  "deliverable",
+  "blocked"
+ ],
+ "jobs": [
+  {
+   "key": "S001",
+   "layer": "silver",
+   "job": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/PAMS_ACCOUNT_BOOK_FLOW_UPDATE.sql",
+   "modified_sources": [
+    "task/design-new/job/改/PAMS_ACCOUNT_BOOK_FLOW_UPDATE（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_pams_update_transaction_date_for_regeneration_pfc_pcc"
+   ],
+   "outputs": [
+    "dtp_pams_agent_account_book_flow",
+    "dtp_pams_agent_agent_commission_fee",
+    "dtp_pams_trans_trans_order"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S001__PAMS_ACCOUNT_BOOK_FLOW_UPDATE.sql",
+    "silver/S001__PAMS_ACCOUNT_BOOK_FLOW_UPDATE.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S002",
+   "layer": "silver",
+   "job": "check_report_table_data_compare",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/check_report_table_data_compare.sql",
+   "modified_sources": [
+    "task/design-new/job/改/check_report_table_data_compare（改）.sql",
+    "task/job-new/python/改/check_report_table_data_compare_py.py",
+    "task/job-new/python/改/check_report_table_data_compare_smartjoin_py.py"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S002__check_report_table_data_compare.sql",
+    "silver/S002__check_report_table_data_compare.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S003",
+   "layer": "silver",
+   "job": "check_report_table_data_compare_py",
+   "kind": "python",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/check_report_table_data_compare_py.py",
+   "modified_sources": [
+    "task/design-new/job/改/check_report_table_data_compare_py（改）.py",
+    "task/job-new/python/改/check_report_table_data_compare_py.py"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_summary_report_for_araccount",
+    "dws_ta_account_balance_summary_report_for_ewallet_ta",
+    "dws_attendance_incentive_report_p_ta",
+    "dws_attraction_expired_report",
+    "dws_sales_incentive_report",
+    "dws_ta_account_balance_detail_report_for_ar_account_ta",
+    "dws_tax_invoice_listing_report",
+    "dws_ta_account_balance_detail_report_for_ewallet_ta",
+    "dws_attractions_sales_report_rws",
+    "dws_detailed_transaction_report",
+    "dws_sales_incentive_report_ta",
+    "dws_ta_account_balance_detail_report_for_ewallet",
+    "dws_ta_account_balance_detail_report_for_ar_account",
+    "dws_attendance_incentive_report_p",
+    "dws_buyer_created_tax_invoice_listing_report",
+    "dws_attractions_sales_report_ta",
+    "dws_fixed_commission_report_rws",
+    "dws_ta_account_balance_summary_report_for_ewallet",
+    "dws_ta_account_balance_summary_report_for_araccount_ta",
+    "dws_tax_invoice_listing_report_ta",
+    "dws_attraction_transaction_report",
+    "dws_fixed_commission_report_ta"
+   ],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S003__check_report_table_data_compare_py.py",
+    "silver/S003__check_report_table_data_compare_py.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S004",
+   "layer": "silver",
+   "job": "check_report_table_data_compare_smartjoin_py",
+   "kind": "python",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/check_report_table_data_compare_smartjoin_py.py",
+   "modified_sources": [
+    "task/design-new/job/改/check_report_table_data_compare_smartjoin_py（改）.py",
+    "task/job-new/python/改/check_report_table_data_compare_smartjoin_py.py"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_summary_report_for_araccount",
+    "dws_ta_account_balance_summary_report_for_ewallet_ta",
+    "dws_attendance_incentive_report_p_ta",
+    "dws_attraction_expired_report",
+    "dws_sales_incentive_report",
+    "dws_ta_account_balance_detail_report_for_ar_account_ta",
+    "dws_tax_invoice_listing_report",
+    "dws_ta_account_balance_detail_report_for_ewallet_ta",
+    "dws_attractions_sales_report_rws",
+    "dws_detailed_transaction_report",
+    "dws_sales_incentive_report_ta",
+    "dws_ta_account_balance_detail_report_for_ewallet",
+    "dws_ta_account_balance_detail_report_for_ar_account",
+    "dws_attendance_incentive_report_p",
+    "dws_buyer_created_tax_invoice_listing_report",
+    "dws_attractions_sales_report_ta",
+    "dws_fixed_commission_report_rws",
+    "dws_ta_account_balance_summary_report_for_ewallet",
+    "dws_ta_account_balance_summary_report_for_araccount_ta",
+    "dws_tax_invoice_listing_report_ta",
+    "dws_attraction_transaction_report",
+    "dws_fixed_commission_report_ta"
+   ],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S004__check_report_table_data_compare_smartjoin_py.py",
+    "silver/S004__check_report_table_data_compare_smartjoin_py.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S005",
+   "layer": "silver",
+   "job": "check_sync_status_sub_order_spec",
+   "kind": "python",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/check_sync_status_sub_order_spec.py",
+   "modified_sources": [
+    "task/job-new/python/不改/check_sync_status_sub_order_spec.py"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dtp_pams_trans_trans_sub_order_product_spec"
+   ],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S005__check_sync_status_sub_order_spec.py",
+    "silver/S005__check_sync_status_sub_order_spec.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S006",
+   "layer": "silver",
+   "job": "decode_json",
+   "kind": "python",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/decode_json.py",
+   "modified_sources": [
+    "task/job-new/python/不改/decode_json.py"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dtp_pams_trans_trans_sub_order_product_spec"
+   ],
+   "outputs": [
+    "temp_pams_order_json_decode",
+    "temp_pams_order_validdate_json_decode"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S006__decode_json.py",
+    "silver/S006__decode_json.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B001",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_account_book_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/dtp_pams_agent_account_book_f.json",
+   "modified_sources": [
+    "task/design-new/job/改/dtp_pams_agent_account_book_f（改）.json",
+    "task/job-new/改/dtp_pams_agent_account_book_f.json",
+    "task/job-new/改/dtp_pams_agent_account_book_flow_f.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:account_book"
+   ],
+   "outputs": [
+    "dtp_pams_agent_account_book"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "bronze/B001__dtp_pams_agent_account_book_f.sql",
+    "bronze/B001__dtp_pams_agent_account_book_f.py",
+    "bronze/B001__dtp_pams_agent_account_book_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B002",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_account_book_flow_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/dtp_pams_agent_account_book_flow_f.json",
+   "modified_sources": [
+    "task/design-new/job/改/dtp_pams_agent_account_book_flow_f（改）.json",
+    "task/job-new/改/dtp_pams_agent_account_book_flow_f.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:account_book_flow"
+   ],
+   "outputs": [
+    "dtp_pams_agent_account_book_flow"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "bronze/B002__dtp_pams_agent_account_book_flow_f.sql",
+    "bronze/B002__dtp_pams_agent_account_book_flow_f.py",
+    "bronze/B002__dtp_pams_agent_account_book_flow_f.ipynb"
+   ],
+   "status": "generated",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B003",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_account_withdrawal_admin_fee",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_account_withdrawal_admin_fee.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:account_withdrawal_admin_fee"
+   ],
+   "outputs": [
+    "dtp_pams_agent_account_withdrawal_admin_fee"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B003__dtp_pams_agent_account_withdrawal_admin_fee.sql",
+    "bronze/B003__dtp_pams_agent_account_withdrawal_admin_fee.py",
+    "bronze/B003__dtp_pams_agent_account_withdrawal_admin_fee.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B004",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/dtp_pams_agent_agent_buyer_created_tax_invoice_f.json",
+   "modified_sources": [
+    "task/design-new/job/改/dtp_pams_agent_agent_buyer_created_tax_invoice_f（改）.json",
+    "task/job-new/改/dtp_pams_agent_agent_buyer_created_tax_invoice_f.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_buyer_created_tax_invoice"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_buyer_created_tax_invoice"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "bronze/B004__dtp_pams_agent_agent_buyer_created_tax_invoice_f.sql",
+    "bronze/B004__dtp_pams_agent_agent_buyer_created_tax_invoice_f.py",
+    "bronze/B004__dtp_pams_agent_agent_buyer_created_tax_invoice_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S007",
+   "layer": "silver",
+   "job": "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/dtp_pams_agent_agent_buyer_created_tax_invoice_merge.sql",
+   "modified_sources": [
+    "task/design-new/job/改/dtp_pams_agent_agent_buyer_created_tax_invoice_merge（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [
+    "dtp_pams_agent_agent_buyer_created_tax_invoice",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S007__dtp_pams_agent_agent_buyer_created_tax_invoice_merge.sql",
+    "silver/S007__dtp_pams_agent_agent_buyer_created_tax_invoice_merge.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B005",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_calculate_attribute_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_calculate_attribute_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_calculate_attribute"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_calculate_attribute"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B005__dtp_pams_agent_agent_commission_calculate_attribute_f.sql",
+    "bronze/B005__dtp_pams_agent_agent_commission_calculate_attribute_f.py",
+    "bronze/B005__dtp_pams_agent_agent_commission_calculate_attribute_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B006",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_commodity_binding_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_commodity_binding_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_commodity_binding"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_commodity_binding"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B006__dtp_pams_agent_agent_commission_commodity_binding_f.sql",
+    "bronze/B006__dtp_pams_agent_agent_commission_commodity_binding_f.py",
+    "bronze/B006__dtp_pams_agent_agent_commission_commodity_binding_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B007",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_commodity_catalog_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_commodity_catalog_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_commodity_catalog"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_commodity_catalog"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B007__dtp_pams_agent_agent_commission_commodity_catalog_f.sql",
+    "bronze/B007__dtp_pams_agent_agent_commission_commodity_catalog_f.py",
+    "bronze/B007__dtp_pams_agent_agent_commission_commodity_catalog_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B008",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_fee_commodity_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_fee_commodity_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_fee_commodity"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_fee_commodity"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B008__dtp_pams_agent_agent_commission_fee_commodity_f.sql",
+    "bronze/B008__dtp_pams_agent_agent_commission_fee_commodity_f.py",
+    "bronze/B008__dtp_pams_agent_agent_commission_fee_commodity_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B009",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_fee_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_fee_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_fee"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_fee"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B009__dtp_pams_agent_agent_commission_fee_f.sql",
+    "bronze/B009__dtp_pams_agent_agent_commission_fee_f.py",
+    "bronze/B009__dtp_pams_agent_agent_commission_fee_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B010",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_order_commodity_attribute_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_order_commodity_attribute"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_order_commodity_attribute"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B010__dtp_pams_agent_agent_commission_order_commodity_attribute_f.sql",
+    "bronze/B010__dtp_pams_agent_agent_commission_order_commodity_attribute_f.py",
+    "bronze/B010__dtp_pams_agent_agent_commission_order_commodity_attribute_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B011",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_order_commodity_catalog_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_order_commodity_catalog_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_order_commodity_catalog"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_order_commodity_catalog"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B011__dtp_pams_agent_agent_commission_order_commodity_catalog_f.sql",
+    "bronze/B011__dtp_pams_agent_agent_commission_order_commodity_catalog_f.py",
+    "bronze/B011__dtp_pams_agent_agent_commission_order_commodity_catalog_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B012",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_order_commodity_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_order_commodity_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_order_commodity"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_order_commodity"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B012__dtp_pams_agent_agent_commission_order_commodity_f.sql",
+    "bronze/B012__dtp_pams_agent_agent_commission_order_commodity_f.py",
+    "bronze/B012__dtp_pams_agent_agent_commission_order_commodity_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B013",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_order_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_order_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_order"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_order"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B013__dtp_pams_agent_agent_commission_order_f.sql",
+    "bronze/B013__dtp_pams_agent_agent_commission_order_f.py",
+    "bronze/B013__dtp_pams_agent_agent_commission_order_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B014",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_commission_template_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_commission_template_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_commission_template"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_commission_template"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B014__dtp_pams_agent_agent_commission_template_f.sql",
+    "bronze/B014__dtp_pams_agent_agent_commission_template_f.py",
+    "bronze/B014__dtp_pams_agent_agent_commission_template_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B015",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_dictionary_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_dictionary_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_dictionary"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_dictionary"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B015__dtp_pams_agent_agent_dictionary_f.sql",
+    "bronze/B015__dtp_pams_agent_agent_dictionary_f.py",
+    "bronze/B015__dtp_pams_agent_agent_dictionary_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B016",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_sub_ta_profile_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_sub_ta_profile_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_sub_ta_profile"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_sub_ta_profile"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B016__dtp_pams_agent_agent_sub_ta_profile_f.sql",
+    "bronze/B016__dtp_pams_agent_agent_sub_ta_profile_f.py",
+    "bronze/B016__dtp_pams_agent_agent_sub_ta_profile_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B017",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_sub_ta_relation_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_sub_ta_relation_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_sub_ta_relation"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_sub_ta_relation"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B017__dtp_pams_agent_agent_sub_ta_relation_f.sql",
+    "bronze/B017__dtp_pams_agent_agent_sub_ta_relation_f.py",
+    "bronze/B017__dtp_pams_agent_agent_sub_ta_relation_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B018",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_ta_company_info_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_agent_agent_ta_company_info_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_ta_company_info"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_ta_company_info"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B018__dtp_pams_agent_agent_ta_company_info_f.sql",
+    "bronze/B018__dtp_pams_agent_agent_ta_company_info_f.py",
+    "bronze/B018__dtp_pams_agent_agent_ta_company_info_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B019",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_ta_mapping_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/dtp_pams_agent_agent_ta_mapping_f.json",
+   "modified_sources": [
+    "task/design-new/job/改/dtp_pams_agent_agent_ta_mapping_f（改）.json",
+    "task/job-new/改/dtp_pams_agent_agent_ta_mapping_f.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:agent_ta_mapping"
+   ],
+   "outputs": [
+    "dtp_pams_agent_agent_ta_mapping"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "bronze/B019__dtp_pams_agent_agent_ta_mapping_f.sql",
+    "bronze/B019__dtp_pams_agent_agent_ta_mapping_f.py",
+    "bronze/B019__dtp_pams_agent_agent_ta_mapping_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B020",
+   "layer": "bronze",
+   "job": "dtp_pams_paymt_pay_trans_order_detail_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_paymt_pay_trans_order_detail_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:pay_trans_order_detail"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_pay_trans_order_detail"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B020__dtp_pams_paymt_pay_trans_order_detail_f.sql",
+    "bronze/B020__dtp_pams_paymt_pay_trans_order_detail_f.py",
+    "bronze/B020__dtp_pams_paymt_pay_trans_order_detail_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B021",
+   "layer": "bronze",
+   "job": "dtp_pams_paymt_payment_gateway_config_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_paymt_payment_gateway_config_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:payment_gateway_config"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_payment_gateway_config"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B021__dtp_pams_paymt_payment_gateway_config_f.sql",
+    "bronze/B021__dtp_pams_paymt_payment_gateway_config_f.py",
+    "bronze/B021__dtp_pams_paymt_payment_gateway_config_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B022",
+   "layer": "bronze",
+   "job": "dtp_pams_paymt_payment_mpgs_trans_record_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_paymt_payment_mpgs_trans_record_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:payment_mpgs_trans_record"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_payment_mpgs_trans_record"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B022__dtp_pams_paymt_payment_mpgs_trans_record_f.sql",
+    "bronze/B022__dtp_pams_paymt_payment_mpgs_trans_record_f.py",
+    "bronze/B022__dtp_pams_paymt_payment_mpgs_trans_record_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S008",
+   "layer": "silver",
+   "job": "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/dtp_pams_paymt_payment_mpgs_trans_record_merge.sql",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [
+    "dtp_pams_paymt_payment_mpgs_trans_record"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "silver/S008__dtp_pams_paymt_payment_mpgs_trans_record_merge.sql",
+    "silver/S008__dtp_pams_paymt_payment_mpgs_trans_record_merge.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B023",
+   "layer": "bronze",
+   "job": "dtp_pams_paymt_payment_order_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_paymt_payment_order_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:payment_order"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_payment_order"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B023__dtp_pams_paymt_payment_order_f.sql",
+    "bronze/B023__dtp_pams_paymt_payment_order_f.py",
+    "bronze/B023__dtp_pams_paymt_payment_order_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B024",
+   "layer": "bronze",
+   "job": "dtp_pams_paymt_payment_sub_order_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_paymt_payment_sub_order_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:payment_sub_order"
+   ],
+   "outputs": [
+    "dtp_pams_paymt_payment_sub_order"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B024__dtp_pams_paymt_payment_sub_order_f.sql",
+    "bronze/B024__dtp_pams_paymt_payment_sub_order_f.py",
+    "bronze/B024__dtp_pams_paymt_payment_sub_order_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B025",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_prod_common_config_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_prod_common_config_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:prod_common_config"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_common_config"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B025__dtp_pams_prod_prod_common_config_f.sql",
+    "bronze/B025__dtp_pams_prod_prod_common_config_f.py",
+    "bronze/B025__dtp_pams_prod_prod_common_config_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B026",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_prod_config_booking_category_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_prod_config_booking_category_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:prod_config_booking_category"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_config_booking_category"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B026__dtp_pams_prod_prod_config_booking_category_f.sql",
+    "bronze/B026__dtp_pams_prod_prod_config_booking_category_f.py",
+    "bronze/B026__dtp_pams_prod_prod_config_booking_category_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B027",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_prod_content_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_prod_content_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:prod_content"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_content"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B027__dtp_pams_prod_prod_content_f.sql",
+    "bronze/B027__dtp_pams_prod_prod_content_f.py",
+    "bronze/B027__dtp_pams_prod_prod_content_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B028",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_prod_galaxy_plu_basic_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_prod_galaxy_plu_basic_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:prod_galaxy_plu_basic"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_galaxy_plu_basic"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B028__dtp_pams_prod_prod_galaxy_plu_basic_f.sql",
+    "bronze/B028__dtp_pams_prod_prod_galaxy_plu_basic_f.py",
+    "bronze/B028__dtp_pams_prod_prod_galaxy_plu_basic_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B029",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_prod_galaxy_sub_item_plu_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_prod_galaxy_sub_item_plu_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:prod_galaxy_sub_item_plu"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_galaxy_sub_item_plu"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B029__dtp_pams_prod_prod_galaxy_sub_item_plu_f.sql",
+    "bronze/B029__dtp_pams_prod_prod_galaxy_sub_item_plu_f.py",
+    "bronze/B029__dtp_pams_prod_prod_galaxy_sub_item_plu_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B030",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_prod_offer_attribute_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_prod_offer_attribute_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:prod_offer_attribute"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_offer_attribute"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B030__dtp_pams_prod_prod_offer_attribute_f.sql",
+    "bronze/B030__dtp_pams_prod_prod_offer_attribute_f.py",
+    "bronze/B030__dtp_pams_prod_prod_offer_attribute_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B031",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_prod_offer_detail_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_prod_offer_detail_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:prod_offer_detail"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_offer_detail"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B031__dtp_pams_prod_prod_offer_detail_f.sql",
+    "bronze/B031__dtp_pams_prod_prod_offer_detail_f.py",
+    "bronze/B031__dtp_pams_prod_prod_offer_detail_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B032",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_prod_offer_detail_group_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_prod_offer_detail_group_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:prod_offer_detail_group"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_offer_detail_group"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B032__dtp_pams_prod_prod_offer_detail_group_f.sql",
+    "bronze/B032__dtp_pams_prod_prod_offer_detail_group_f.py",
+    "bronze/B032__dtp_pams_prod_prod_offer_detail_group_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B033",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_prod_offer_profile_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_prod_offer_profile_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:prod_offer_profile"
+   ],
+   "outputs": [
+    "dtp_pams_prod_prod_offer_profile"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B033__dtp_pams_prod_prod_offer_profile_f.sql",
+    "bronze/B033__dtp_pams_prod_prod_offer_profile_f.py",
+    "bronze/B033__dtp_pams_prod_prod_offer_profile_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B034",
+   "layer": "bronze",
+   "job": "dtp_pams_report_report_fixed_commission_support_f_prd",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_report_report_fixed_commission_support_f_prd.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:report_fixed_commission_support"
+   ],
+   "outputs": [
+    "report_fixed_commission_support"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B034__dtp_pams_report_report_fixed_commission_support_f_prd.sql",
+    "bronze/B034__dtp_pams_report_report_fixed_commission_support_f_prd.py",
+    "bronze/B034__dtp_pams_report_report_fixed_commission_support_f_prd.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B035",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_order_customer_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_order_customer_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_order_customer"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_customer"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B035__dtp_pams_trans_trans_order_customer_f.sql",
+    "bronze/B035__dtp_pams_trans_trans_order_customer_f.py",
+    "bronze/B035__dtp_pams_trans_trans_order_customer_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B036",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_order_delivery_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_order_delivery_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_order_delivery"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_delivery"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B036__dtp_pams_trans_trans_order_delivery_f.sql",
+    "bronze/B036__dtp_pams_trans_trans_order_delivery_f.py",
+    "bronze/B036__dtp_pams_trans_trans_order_delivery_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B037",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_order_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_order_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_order"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B037__dtp_pams_trans_trans_order_f.sql",
+    "bronze/B037__dtp_pams_trans_trans_order_f.py",
+    "bronze/B037__dtp_pams_trans_trans_order_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B038",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_order_fee_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_order_fee_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_order_fee"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_fee"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B038__dtp_pams_trans_trans_order_fee_f.sql",
+    "bronze/B038__dtp_pams_trans_trans_order_fee_f.py",
+    "bronze/B038__dtp_pams_trans_trans_order_fee_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B039",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_order_offer_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_order_offer_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_order_offer"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_offer"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B039__dtp_pams_trans_trans_order_offer_f.sql",
+    "bronze/B039__dtp_pams_trans_trans_order_offer_f.py",
+    "bronze/B039__dtp_pams_trans_trans_order_offer_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B040",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_order_offer_spec_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_order_offer_spec_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_order_offer_spec"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_offer_spec"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B040__dtp_pams_trans_trans_order_offer_spec_f.sql",
+    "bronze/B040__dtp_pams_trans_trans_order_offer_spec_f.py",
+    "bronze/B040__dtp_pams_trans_trans_order_offer_spec_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B041",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_order_spec_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_order_spec_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_order_spec"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_order_spec"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B041__dtp_pams_trans_trans_order_spec_f.sql",
+    "bronze/B041__dtp_pams_trans_trans_order_spec_f.py",
+    "bronze/B041__dtp_pams_trans_trans_order_spec_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B042",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_sub_order_product_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_sub_order_product_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_sub_order_product"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_sub_order_product"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B042__dtp_pams_trans_trans_sub_order_product_f.sql",
+    "bronze/B042__dtp_pams_trans_trans_sub_order_product_f.py",
+    "bronze/B042__dtp_pams_trans_trans_sub_order_product_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B043",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_sub_order_product_fee_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_sub_order_product_fee_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_sub_order_product_fee"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_sub_order_product_fee"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B043__dtp_pams_trans_trans_sub_order_product_fee_f.sql",
+    "bronze/B043__dtp_pams_trans_trans_sub_order_product_fee_f.py",
+    "bronze/B043__dtp_pams_trans_trans_sub_order_product_fee_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B044",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_sub_order_product_spec_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_sub_order_product_spec_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_sub_order_product_spec"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_sub_order_product_spec"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B044__dtp_pams_trans_trans_sub_order_product_spec_f.sql",
+    "bronze/B044__dtp_pams_trans_trans_sub_order_product_spec_f.py",
+    "bronze/B044__dtp_pams_trans_trans_sub_order_product_spec_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S009",
+   "layer": "silver",
+   "job": "dtp_pams_trans_trans_sub_order_product_spec_merge",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/dtp_pams_trans_trans_sub_order_product_spec_merge.sql",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [
+    "dtp_pams_trans_trans_sub_order_product_spec"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "silver/S009__dtp_pams_trans_trans_sub_order_product_spec_merge.sql",
+    "silver/S009__dtp_pams_trans_trans_sub_order_product_spec_merge.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B045",
+   "layer": "bronze",
+   "job": "dtp_pams_trans_trans_template_instance_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_trans_trans_template_instance_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:trans_template_instance"
+   ],
+   "outputs": [
+    "dtp_pams_trans_trans_template_instance"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B045__dtp_pams_trans_trans_template_instance_f.sql",
+    "bronze/B045__dtp_pams_trans_trans_template_instance_f.py",
+    "bronze/B045__dtp_pams_trans_trans_template_instance_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B046",
+   "layer": "bronze",
+   "job": "dtp_pams_user_user_role_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_user_user_role_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:user_role"
+   ],
+   "outputs": [
+    "dtp_pams_user_user_role"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B046__dtp_pams_user_user_role_f.sql",
+    "bronze/B046__dtp_pams_user_user_role_f.py",
+    "bronze/B046__dtp_pams_user_user_role_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B047",
+   "layer": "bronze",
+   "job": "dtp_pams_user_user_user_role_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_user_user_user_role_f.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:user_user_role"
+   ],
+   "outputs": [
+    "dtp_pams_user_user_user_role"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "bronze/B047__dtp_pams_user_user_user_role_f.sql",
+    "bronze/B047__dtp_pams_user_user_user_role_f.py",
+    "bronze/B047__dtp_pams_user_user_user_role_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S010",
+   "layer": "silver",
+   "job": "pams_data_monitor_collect_data",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_data_monitor_collect_data.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_data_monitor_collect_data（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_detail_report_for_ewallet",
+    "dws_detailed_transaction_report",
+    "report_fixed_commission_pams_bkp",
+    "dws_fixed_commission_report_rws",
+    "dtp_pams_agent_account_book_flow",
+    "dws_buyer_created_tax_invoice_listing_report",
+    "dtp_pams_trans_trans_template_instance"
+   ],
+   "outputs": [
+    "dws_pams_data_monitor_collect_data",
+    "jfh_tmp_pams_missing_api_11",
+    "jfh_tmp_pams_missing_api_2"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S010__pams_data_monitor_collect_data.sql",
+    "silver/S010__pams_data_monitor_collect_data.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S011",
+   "layer": "silver",
+   "job": "pams_data_monitor_imput_result",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_data_monitor_imput_result.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_data_monitor_imput_result（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_pams_data_monitor_collect_data"
+   ],
+   "outputs": [
+    "dws_pams_data_monitor_imput_result"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S011__pams_data_monitor_imput_result.sql",
+    "silver/S011__pams_data_monitor_imput_result.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S012",
+   "layer": "silver",
+   "job": "pams_generate_acctbookflow_fct_tables_1.2",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_generate_acctbookflow_fct_tables_1.2.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_generate_acctbookflow_fct_tables_1.2（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dtp_pams_trans_trans_order",
+    "dtp_pams_agent_agent_commission_fee",
+    "dtp_pams_agent_account_book_flow",
+    "dtp_pams_prod_prod_common_config",
+    "dtp_pams_agent_agent_ta_mapping",
+    "dtp_pams_agent_agent_ta_company_info",
+    "dtp_pams_agent_agent_dictionary",
+    "dtp_pams_trans_trans_order_fee",
+    "dtp_pams_paymt_payment_mpgs_trans_record",
+    "dtp_pams_trans_trans_sub_order_product_fee",
+    "dtp_pams_agent_agent_commission_order",
+    "dtp_pams_paymt_payment_order",
+    "dtp_pams_paymt_payment_gateway_config",
+    "report_fixed_commission_support",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+    "dtp_pams_trans_trans_sub_order_product_spec",
+    "dtp_pams_trans_trans_sub_order_product",
+    "dtp_pams_trans_trans_order_spec",
+    "dtp_pams_trans_trans_order_delivery",
+    "dtp_pams_paymt_payment_sub_order",
+    "dtp_pams_agent_agent_commission_order_commodity_catalog",
+    "dtp_pams_agent_agent_commission_commodity_catalog",
+    "dtp_pams_agent_agent_commission_commodity_binding",
+    "dtp_pams_agent_agent_commission_template",
+    "dtp_pams_agent_account_withdrawal_admin_fee",
+    "dws_pams_transaction_date_for_balance_summary_report"
+   ],
+   "outputs": [
+    "pams_agent_commission_fee_amount_refund_tmp",
+    "pams_agent_get_account_gst_rate_tmp",
+    "fct_acct_book_flow_di",
+    "fct_acct_book_flow_di_update_transaction_date",
+    "fct_agent_buyer_created_tax_invoice_di"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S012__pams_generate_acctbookflow_fct_tables_1.2.sql",
+    "silver/S012__pams_generate_acctbookflow_fct_tables_1.2.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S013",
+   "layer": "silver",
+   "job": "pams_generate_attractions_pre_tables_2.2.1",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_generate_attractions_pre_tables_2.2.1.sql",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "fct_trans_sub_order_product_di",
+    "fct_agent_commission_fee_commodity_di",
+    "dtp_pams_agent_account_book_flow",
+    "dws_calculate_offer_qty_price_tmp",
+    "dws_calculate_offer_qty_price_tmp2",
+    "dws_calculate_offer_qty_price_tmp3",
+    "dtp_pams_paymt_payment_order",
+    "dtp_pams_paymt_payment_sub_order",
+    "dtp_pams_paymt_payment_gateway_config",
+    "dtp_pams_mapping_ticket_type_admission"
+   ],
+   "outputs": [
+    "dws_attractions_sales_report_rws_tmp0",
+    "dws_attractions_sales_report_rws_tmp",
+    "dws_attractions_sales_report_rws_tmp2",
+    "dws_attractions_sales_report_rws_tmp3",
+    "dws_attractions_sales_report_rws_tmp4",
+    "dws_attractions_sales_report_rws_tmp5"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "silver/S013__pams_generate_attractions_pre_tables_2.2.1.sql",
+    "silver/S013__pams_generate_attractions_pre_tables_2.2.1.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S014",
+   "layer": "silver",
+   "job": "pams_generate_attractions_pre_tables_2.2.2",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_generate_attractions_pre_tables_2.2.2.sql",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_attractions_sales_report_rws_tmp5"
+   ],
+   "outputs": [
+    "dws_attractions_sales_report_rws_tmp6",
+    "dws_attractions_sales_sum_tmp4",
+    "dws_attractions_sales_sum_tmp5",
+    "dws_attractions_sales_sum_tmp6",
+    "dws_attractions_sales_sum_tmp8",
+    "dws_attractions_sales_report_ta_tmp"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "silver/S014__pams_generate_attractions_pre_tables_2.2.2.sql",
+    "silver/S014__pams_generate_attractions_pre_tables_2.2.2.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S015",
+   "layer": "silver",
+   "job": "pams_generate_ticket_fct_tables_1.1.1",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_generate_ticket_fct_tables_1.1.1.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_generate_ticket_fct_tables_1.1.1（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dtp_pams_trans_trans_order",
+    "dtp_pams_agent_agent_commission_fee",
+    "dtp_pams_trans_trans_sub_order_product",
+    "dtp_pams_prod_prod_common_config",
+    "dtp_pams_trans_trans_sub_order_product_fee",
+    "dtp_pams_trans_trans_order_customer",
+    "dtp_pams_trans_trans_order_offer",
+    "dtp_pams_agent_agent_ta_mapping",
+    "dtp_pams_agent_agent_ta_company_info",
+    "dtp_pams_trans_trans_sub_order_product_spec",
+    "temp_pams_order_json_decode",
+    "dtp_pams_prod_prod_galaxy_plu_basic",
+    "dtp_pams_prod_ticket_product_detail",
+    "temp_pams_order_validdate_json_decode",
+    "dtp_pams_prod_prod_offer_profile",
+    "dtp_pams_agent_account_book_flow",
+    "report_fixed_commission_support",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+    "dtp_pams_agent_agent_dictionary",
+    "dtp_pams_prod_prod_content",
+    "dtp_pams_trans_trans_order_delivery",
+    "dtp_pams_user_user_user_role",
+    "dtp_pams_user_user_role",
+    "dtp_pams_trans_trans_order_spec",
+    "dtp_pams_paymt_payment_mpgs_trans_record",
+    "dtp_pams_paymt_payment_order",
+    "dtp_pams_trans_trans_order_offer_spec",
+    "dtp_pams_agent_agent_commission_order_commodity_catalog",
+    "dtp_pams_agent_agent_commission_commodity_catalog",
+    "dtp_pams_agent_agent_commission_commodity_binding",
+    "dtp_pams_agent_agent_commission_template",
+    "dtp_pams_prod_prod_config_booking_category",
+    "dtp_pams_agent_agent_commission_fee_commodity",
+    "dtp_pams_agent_agent_commission_order_commodity",
+    "dtp_pams_agent_agent_commission_order_commodity_attribute",
+    "dtp_pams_paymt_payment_sub_order",
+    "dtp_pams_paymt_payment_gateway_config"
+   ],
+   "outputs": [
+    "pams_agent_commission_fee_amount_refund_tmp",
+    "pams_agent_get_order_gst_rate_tmp",
+    "fct_trans_sub_order_product_tmp",
+    "fct_trans_sub_order_product_tmp2",
+    "fct_trans_sub_order_product_di",
+    "fct_agent_commission_fee_commodity_di",
+    "fct_trans_order_offer_di",
+    "fct_trans_sub_order_product_fee_di",
+    "dws_boca_fee_tmp",
+    "dws_boca_fee_tmp2",
+    "dws_calculate_offer_qty_price_tmp",
+    "dws_calculate_offer_qty_price_tmp2",
+    "dws_calculate_offer_qty_price_tmp3"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S015__pams_generate_ticket_fct_tables_1.1.1.sql",
+    "silver/S015__pams_generate_ticket_fct_tables_1.1.1.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S016",
+   "layer": "silver",
+   "job": "pams_generate_ticket_fct_tables_1.1.2",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_generate_ticket_fct_tables_1.1.2.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_generate_ticket_fct_tables_1.1.2（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "fct_trans_sub_order_product_tmp",
+    "dtp_pams_agent_agent_commission_fee_commodity",
+    "dtp_pams_agent_agent_commission_fee",
+    "dtp_pams_agent_agent_commission_order_commodity",
+    "dtp_pams_agent_agent_commission_order_commodity_attribute",
+    "dtp_pams_trans_trans_order_customer",
+    "dtp_pams_agent_agent_ta_company_info",
+    "dtp_pams_trans_trans_order_offer",
+    "dtp_pams_trans_trans_order_offer_spec",
+    "dtp_pams_trans_trans_sub_order_product_fee",
+    "dtp_pams_prod_prod_galaxy_plu_basic",
+    "dtp_pams_prod_ticket_product_detail",
+    "dtp_pams_paymt_payment_order",
+    "dtp_pams_paymt_payment_sub_order",
+    "dtp_pams_paymt_payment_gateway_config"
+   ],
+   "outputs": [
+    "fct_trans_sub_order_product_tmp2",
+    "fct_trans_sub_order_product_di",
+    "fct_agent_commission_fee_commodity_di",
+    "fct_trans_order_offer_di",
+    "fct_trans_sub_order_product_fee_di",
+    "dws_boca_fee_tmp",
+    "dws_boca_fee_tmp2",
+    "dws_calculate_offer_qty_price_tmp",
+    "dws_calculate_offer_qty_price_tmp2",
+    "dws_calculate_offer_qty_price_tmp3"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S016__pams_generate_ticket_fct_tables_1.1.2.sql",
+    "silver/S016__pams_generate_ticket_fct_tables_1.1.2.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S017",
+   "layer": "silver",
+   "job": "pams_generate_ticket_pre_tables_2.1.1",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_generate_ticket_pre_tables_2.1.1.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_generate_ticket_pre_tables_2.1.1（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "fct_trans_sub_order_product_di",
+    "fct_agent_commission_fee_commodity_di",
+    "dws_calculate_offer_qty_price_tmp",
+    "dws_calculate_offer_qty_price_tmp2",
+    "dws_calculate_offer_qty_price_tmp3"
+   ],
+   "outputs": [
+    "dws_fixed_commission_rws_tmp0",
+    "dws_fixed_commission_rws_tmp",
+    "dws_fixed_commission_rws_tmp2",
+    "dws_fixed_commission_rws_tmp3",
+    "dws_fixed_commission_rws_tmp3_1",
+    "dws_fixed_commission_rws_tmp4",
+    "dws_fixed_commission_rws_tmp5",
+    "dws_fixed_commission_rws_tmp6"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S017__pams_generate_ticket_pre_tables_2.1.1.sql",
+    "silver/S017__pams_generate_ticket_pre_tables_2.1.1.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S018",
+   "layer": "silver",
+   "job": "pams_generate_ticket_pre_tables_2.1.2",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_generate_ticket_pre_tables_2.1.2.sql",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_fixed_commission_rws_tmp",
+    "dws_fixed_commission_rws_tmp3",
+    "fct_trans_sub_order_product_di",
+    "fct_agent_commission_fee_commodity_di",
+    "dtp_pams_agent_agent_commission_order_commodity",
+    "dtp_pams_agent_agent_commission_order_commodity_catalog",
+    "dtp_pams_agent_agent_commission_commodity_catalog",
+    "dtp_pams_agent_agent_commission_commodity_binding",
+    "dtp_pams_agent_agent_commission_template",
+    "dws_calculate_offer_qty_price_tmp",
+    "dws_calculate_offer_qty_price_tmp2",
+    "dws_calculate_offer_qty_price_tmp3"
+   ],
+   "outputs": [
+    "dws_fixed_commission_rws_tmp7",
+    "dws_fixed_commission_rws_tmp8",
+    "dws_sales_incentive_report_tmp",
+    "dws_sales_incentive_report_tmp2",
+    "dws_sales_incentive_report_tmp3",
+    "dws_sales_incentive_report_tmp_ta",
+    "dws_attendance_incentive_report_p_tmp",
+    "dws_attendance_incentive_report_p_tmp2",
+    "dws_attendance_incentive_report_p_tmp_ta"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "silver/S018__pams_generate_ticket_pre_tables_2.1.2.sql",
+    "silver/S018__pams_generate_ticket_pre_tables_2.1.2.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G001",
+   "layer": "gold",
+   "job": "pams_report_AttendanceIncentiveReport",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/pams_report_AttendanceIncentiveReport.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_attendance_incentive_report_p"
+   ],
+   "outputs": [
+    "mysql:report_attendance_incentive"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "gold/G001__pams_report_AttendanceIncentiveReport.sql",
+    "gold/G001__pams_report_AttendanceIncentiveReport.py",
+    "gold/G001__pams_report_AttendanceIncentiveReport.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G002",
+   "layer": "gold",
+   "job": "pams_report_AttendanceIncentiveReport_TA",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/pams_report_AttendanceIncentiveReport_TA.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_attendance_incentive_report_p_ta"
+   ],
+   "outputs": [
+    "mysql:report_attendance_incentive_ta"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "gold/G002__pams_report_AttendanceIncentiveReport_TA.sql",
+    "gold/G002__pams_report_AttendanceIncentiveReport_TA.py",
+    "gold/G002__pams_report_AttendanceIncentiveReport_TA.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G003",
+   "layer": "gold",
+   "job": "pams_report_AttractionExpiredReport",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/pams_report_AttractionExpiredReport.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_attraction_expired_report"
+   ],
+   "outputs": [
+    "mysql:report_attraction_expired"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "gold/G003__pams_report_AttractionExpiredReport.sql",
+    "gold/G003__pams_report_AttractionExpiredReport.py",
+    "gold/G003__pams_report_AttractionExpiredReport.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G004",
+   "layer": "gold",
+   "job": "pams_report_AttractionTransactionReport",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/pams_report_AttractionTransactionReport.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_attraction_transaction_report"
+   ],
+   "outputs": [
+    "mysql:report_attraction_transaction"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "gold/G004__pams_report_AttractionTransactionReport.sql",
+    "gold/G004__pams_report_AttractionTransactionReport.py",
+    "gold/G004__pams_report_AttractionTransactionReport.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G005",
+   "layer": "gold",
+   "job": "pams_report_AttractionsSalesReport_rws",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_AttractionsSalesReport_rws.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_AttractionsSalesReport_rws（改）.json",
+    "task/job-new/改/pams_report_AttractionsSalesReport_rws.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_attractions_sales_report_rws"
+   ],
+   "outputs": [
+    "mysql:report_attractions_sales"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G005__pams_report_AttractionsSalesReport_rws.sql",
+    "gold/G005__pams_report_AttractionsSalesReport_rws.py",
+    "gold/G005__pams_report_AttractionsSalesReport_rws.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G006",
+   "layer": "gold",
+   "job": "pams_report_AttractionsSalesReport_ta",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_AttractionsSalesReport_ta.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_AttractionsSalesReport_ta（改）.json",
+    "task/job-new/改/pams_report_AttractionsSalesReport_ta.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_attractions_sales_report_ta"
+   ],
+   "outputs": [
+    "mysql:report_attractions_sales_ta"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G006__pams_report_AttractionsSalesReport_ta.sql",
+    "gold/G006__pams_report_AttractionsSalesReport_ta.py",
+    "gold/G006__pams_report_AttractionsSalesReport_ta.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G007",
+   "layer": "gold",
+   "job": "pams_report_BalanceDetailReportAR",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_BalanceDetailReportAR.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_BalanceDetailReportAR（改）.json",
+    "task/job-new/改/pams_report_BalanceDetailReportAR.json",
+    "task/job-new/改/pams_report_BalanceDetailReportAR_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_detail_report_for_ar_account"
+   ],
+   "outputs": [
+    "mysql:report_ta_ar_account_balance_detail"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G007__pams_report_BalanceDetailReportAR.sql",
+    "gold/G007__pams_report_BalanceDetailReportAR.py",
+    "gold/G007__pams_report_BalanceDetailReportAR.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G008",
+   "layer": "gold",
+   "job": "pams_report_BalanceDetailReportAR_TA",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_BalanceDetailReportAR_TA.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_BalanceDetailReportAR_TA（改）.json",
+    "task/job-new/改/pams_report_BalanceDetailReportAR_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_detail_report_for_ar_account_ta"
+   ],
+   "outputs": [
+    "mysql:report_ta_ar_account_balance_detail_ta"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G008__pams_report_BalanceDetailReportAR_TA.sql",
+    "gold/G008__pams_report_BalanceDetailReportAR_TA.py",
+    "gold/G008__pams_report_BalanceDetailReportAR_TA.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G009",
+   "layer": "gold",
+   "job": "pams_report_BalanceDetailReportEW",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_BalanceDetailReportEW.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_BalanceDetailReportEW（改）.json",
+    "task/job-new/改/pams_report_BalanceDetailReportEW.json",
+    "task/job-new/改/pams_report_BalanceDetailReportEW_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_detail_report_for_ewallet"
+   ],
+   "outputs": [
+    "mysql:report_ta_ewallet_account_balance_detail"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G009__pams_report_BalanceDetailReportEW.sql",
+    "gold/G009__pams_report_BalanceDetailReportEW.py",
+    "gold/G009__pams_report_BalanceDetailReportEW.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G010",
+   "layer": "gold",
+   "job": "pams_report_BalanceDetailReportEW_TA",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_BalanceDetailReportEW_TA.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_BalanceDetailReportEW_TA（改）.json",
+    "task/job-new/改/pams_report_BalanceDetailReportEW_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_detail_report_for_ewallet_ta"
+   ],
+   "outputs": [
+    "mysql:report_ta_ewallet_account_balance_detail_ta"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G010__pams_report_BalanceDetailReportEW_TA.sql",
+    "gold/G010__pams_report_BalanceDetailReportEW_TA.py",
+    "gold/G010__pams_report_BalanceDetailReportEW_TA.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G011",
+   "layer": "gold",
+   "job": "pams_report_BalanceSummaryReportAR",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_BalanceSummaryReportAR.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_BalanceSummaryReportAR（改）.json",
+    "task/job-new/改/pams_report_BalanceSummaryReportAR.json",
+    "task/job-new/改/pams_report_BalanceSummaryReportAR_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_summary_report_for_araccount"
+   ],
+   "outputs": [
+    "mysql:report_ta_ar_account_balance_summary"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G011__pams_report_BalanceSummaryReportAR.sql",
+    "gold/G011__pams_report_BalanceSummaryReportAR.py",
+    "gold/G011__pams_report_BalanceSummaryReportAR.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G012",
+   "layer": "gold",
+   "job": "pams_report_BalanceSummaryReportAR_TA",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_BalanceSummaryReportAR_TA.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_BalanceSummaryReportAR_TA（改）.json",
+    "task/job-new/改/pams_report_BalanceSummaryReportAR_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_summary_report_for_araccount_ta"
+   ],
+   "outputs": [
+    "mysql:report_ta_ar_account_balance_summary_ta"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G012__pams_report_BalanceSummaryReportAR_TA.sql",
+    "gold/G012__pams_report_BalanceSummaryReportAR_TA.py",
+    "gold/G012__pams_report_BalanceSummaryReportAR_TA.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G013",
+   "layer": "gold",
+   "job": "pams_report_BalanceSummaryReportEW",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_BalanceSummaryReportEW.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_BalanceSummaryReportEW（改）.json",
+    "task/job-new/改/pams_report_BalanceSummaryReportEW.json",
+    "task/job-new/改/pams_report_BalanceSummaryReportEW_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_summary_report_for_ewallet"
+   ],
+   "outputs": [
+    "mysql:report_ta_ewallet_account_balance_summary"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G013__pams_report_BalanceSummaryReportEW.sql",
+    "gold/G013__pams_report_BalanceSummaryReportEW.py",
+    "gold/G013__pams_report_BalanceSummaryReportEW.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G014",
+   "layer": "gold",
+   "job": "pams_report_BalanceSummaryReportEW_TA",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_BalanceSummaryReportEW_TA.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_BalanceSummaryReportEW_TA（改）.json",
+    "task/job-new/改/pams_report_BalanceSummaryReportEW_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_summary_report_for_ewallet_ta"
+   ],
+   "outputs": [
+    "mysql:report_ta_ewallet_account_balance_summary_ta"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G014__pams_report_BalanceSummaryReportEW_TA.sql",
+    "gold/G014__pams_report_BalanceSummaryReportEW_TA.py",
+    "gold/G014__pams_report_BalanceSummaryReportEW_TA.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G015",
+   "layer": "gold",
+   "job": "pams_report_BuyerCreatedTaxInvoiceReport",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_BuyerCreatedTaxInvoiceReport.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_BuyerCreatedTaxInvoiceReport（改）.json",
+    "task/job-new/改/pams_report_BuyerCreatedTaxInvoiceReport.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_buyer_created_tax_invoice_listing_report"
+   ],
+   "outputs": [
+    "mysql:report_buyer_created_tax_invoice"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G015__pams_report_BuyerCreatedTaxInvoiceReport.sql",
+    "gold/G015__pams_report_BuyerCreatedTaxInvoiceReport.py",
+    "gold/G015__pams_report_BuyerCreatedTaxInvoiceReport.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G016",
+   "layer": "gold",
+   "job": "pams_report_DetailedTransactionReport",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_DetailedTransactionReport.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_DetailedTransactionReport（改）.json",
+    "task/job-new/改/pams_report_DetailedTransactionReport.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_detailed_transaction_report"
+   ],
+   "outputs": [
+    "mysql:report_detail_transaction"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G016__pams_report_DetailedTransactionReport.sql",
+    "gold/G016__pams_report_DetailedTransactionReport.py",
+    "gold/G016__pams_report_DetailedTransactionReport.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G017",
+   "layer": "gold",
+   "job": "pams_report_FixedCommissionReport_rws",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_FixedCommissionReport_rws.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_FixedCommissionReport_rws（改）.json",
+    "task/job-new/改/pams_report_FixedCommissionReport_rws.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_fixed_commission_report_rws"
+   ],
+   "outputs": [
+    "mysql:report_fixed_commission"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G017__pams_report_FixedCommissionReport_rws.sql",
+    "gold/G017__pams_report_FixedCommissionReport_rws.py",
+    "gold/G017__pams_report_FixedCommissionReport_rws.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G018",
+   "layer": "gold",
+   "job": "pams_report_FixedCommissionReport_ta",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_FixedCommissionReport_ta.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_FixedCommissionReport_ta（改）.json",
+    "task/job-new/改/pams_report_FixedCommissionReport_ta.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_fixed_commission_report_ta"
+   ],
+   "outputs": [
+    "mysql:report_fixed_commission_ta"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G018__pams_report_FixedCommissionReport_ta.sql",
+    "gold/G018__pams_report_FixedCommissionReport_ta.py",
+    "gold/G018__pams_report_FixedCommissionReport_ta.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G019",
+   "layer": "gold",
+   "job": "pams_report_SalesIncentiveReport",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/pams_report_SalesIncentiveReport.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_sales_incentive_report"
+   ],
+   "outputs": [
+    "mysql:report_sales_incentive"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "gold/G019__pams_report_SalesIncentiveReport.sql",
+    "gold/G019__pams_report_SalesIncentiveReport.py",
+    "gold/G019__pams_report_SalesIncentiveReport.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G020",
+   "layer": "gold",
+   "job": "pams_report_SalesIncentiveReport_TA",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/pams_report_SalesIncentiveReport_TA.json",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_sales_incentive_report_ta"
+   ],
+   "outputs": [
+    "mysql:report_sales_incentive_ta"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "gold/G020__pams_report_SalesIncentiveReport_TA.sql",
+    "gold/G020__pams_report_SalesIncentiveReport_TA.py",
+    "gold/G020__pams_report_SalesIncentiveReport_TA.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G021",
+   "layer": "gold",
+   "job": "pams_report_TaxInvoiceListingReport",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_TaxInvoiceListingReport.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_TaxInvoiceListingReport（改）.json",
+    "task/job-new/改/pams_report_TaxInvoiceListingReport.json",
+    "task/job-new/改/pams_report_TaxInvoiceListingReport_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_tax_invoice_listing_report"
+   ],
+   "outputs": [
+    "mysql:report_tax_invoice"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G021__pams_report_TaxInvoiceListingReport.sql",
+    "gold/G021__pams_report_TaxInvoiceListingReport.py",
+    "gold/G021__pams_report_TaxInvoiceListingReport.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "G022",
+   "layer": "gold",
+   "job": "pams_report_TaxInvoiceListingReport_TA",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/pams_report_TaxInvoiceListingReport_TA.json",
+   "modified_sources": [
+    "task/design-new/job/改/pams_report_TaxInvoiceListingReport_TA（改）.json",
+    "task/job-new/改/pams_report_TaxInvoiceListingReport_TA.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_tax_invoice_listing_report_ta"
+   ],
+   "outputs": [
+    "mysql:report_tax_invoice_ta"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "gold/G022__pams_report_TaxInvoiceListingReport_TA.sql",
+    "gold/G022__pams_report_TaxInvoiceListingReport_TA.py",
+    "gold/G022__pams_report_TaxInvoiceListingReport_TA.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S019",
+   "layer": "silver",
+   "job": "pams_report_incentive_ta_reports_3.6",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_report_incentive_ta_reports_3.6.sql",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_sales_incentive_report_tmp_ta",
+    "dws_attendance_incentive_report_p_tmp_ta"
+   ],
+   "outputs": [
+    "dws_sales_incentive_report_ta",
+    "dws_attendance_incentive_report_p_ta"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "silver/S019__pams_report_incentive_ta_reports_3.6.sql",
+    "silver/S019__pams_report_incentive_ta_reports_3.6.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S020",
+   "layer": "silver",
+   "job": "pams_reports_attactions_report_3.4.1",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_reports_attactions_report_3.4.1.sql",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "cdm_fct_trans_sub_order_product_di",
+    "cdm_fct_agent_commission_fee_commodity_di",
+    "dws_gly_bme_report_transaction",
+    "dtp_pams_paymt_payment_order",
+    "dtp_pams_paymt_payment_sub_order",
+    "dtp_pams_paymt_payment_gateway_config",
+    "dtp_pams_prod_prod_galaxy_plu_basic"
+   ],
+   "outputs": [
+    "dws_attactions_report_tmp",
+    "dws_attactions_report_tmp2",
+    "dws_attactions_report_tmp3",
+    "dws_attactions_report_tmp4",
+    "dws_attactions_report_tmp5"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "silver/S020__pams_reports_attactions_report_3.4.1.sql",
+    "silver/S020__pams_reports_attactions_report_3.4.1.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S021",
+   "layer": "silver",
+   "job": "pams_reports_attactions_report_3.4.2",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_reports_attactions_report_3.4.2.sql",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_gly_bme_report_ticket_expired",
+    "cdm_fct_trans_sub_order_product_di",
+    "dtp_pams_paymt_payment_order",
+    "dtp_pams_paymt_payment_sub_order",
+    "dtp_pams_paymt_payment_gateway_config",
+    "pams_agent_get_account_gst_rate_tmp"
+   ],
+   "outputs": [
+    "dws_attactions_expired_report_tmp",
+    "dws_attactions_expired_report_tmp2",
+    "dws_attactions_expired_report_tmp3",
+    "dws_attactions_expired_report_tmp4",
+    "dws_attraction_expired_report"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "silver/S021__pams_reports_attactions_report_3.4.2.sql",
+    "silver/S021__pams_reports_attactions_report_3.4.2.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S022",
+   "layer": "silver",
+   "job": "pams_reports_attracation_transaction_3.5",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_reports_attracation_transaction_3.5.sql",
+   "modified_sources": [],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dtp_pams_trans_trans_sub_order_product",
+    "dtp_pams_trans_trans_sub_order_product_spec",
+    "dtp_pams_trans_trans_order",
+    "dtp_pams_prod_prod_offer_profile",
+    "dtp_pams_trans_trans_order_offer_spec",
+    "dtp_pams_prod_prod_offer_detail_group",
+    "dtp_pams_agent_account_book_flow",
+    "dtp_pams_trans_trans_order_customer",
+    "dtp_pams_agent_agent_ta_mapping",
+    "dtp_pams_agent_agent_ta_company_info",
+    "dtp_pams_agent_agent_dictionary",
+    "dtp_pams_prod_prod_galaxy_plu_basic",
+    "dtp_pams_prod_prod_galaxy_sub_item_plu",
+    "dtp_pams_prod_prod_common_config",
+    "dtp_pams_prod_prod_config_booking_category",
+    "temp_pams_order_json_decode",
+    "temp_pams_order_validdate_json_decode",
+    "dtp_pams_agent_agent_commission_order",
+    "dtp_pams_paymt_payment_order",
+    "dtp_pams_trans_trans_order_delivery",
+    "dtp_pams_trans_trans_order_offer"
+   ],
+   "outputs": [
+    "dtp_temp_subs_prod_total",
+    "dws_attraction_transaction_report_temp",
+    "dtp_temp_offer_price_record",
+    "dtp_temp_offer_price",
+    "dtp_temp_offer_config_choice",
+    "dws_attraction_transaction_report"
+   ],
+   "sap_required": false,
+   "outputs_expected": [
+    "silver/S022__pams_reports_attracation_transaction_3.5.sql",
+    "silver/S022__pams_reports_attracation_transaction_3.5.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S023",
+   "layer": "silver",
+   "job": "pams_reports_attractions_sales_3.2",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_reports_attractions_sales_3.2.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_reports_attractions_sales_3.2（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_attractions_sales_report_rws_tmp6",
+    "dws_gly_bme_report_ticket_expired",
+    "pams_agent_get_order_gst_rate_tmp",
+    "dws_attractions_sales_sum_tmp4",
+    "dws_attractions_sales_sum_tmp6",
+    "dtp_pams_trans_trans_order",
+    "dws_boca_fee_tmp",
+    "dws_attractions_sales_report_ta_tmp",
+    "dws_attractions_sales_sum_tmp5",
+    "dws_attractions_sales_sum_tmp8"
+   ],
+   "outputs": [
+    "dws_attractions_sales_report_rws",
+    "dws_attractions_sales_report_ta_tmp2",
+    "dws_attractions_sales_report_ta"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S023__pams_reports_attractions_sales_3.2.sql",
+    "silver/S023__pams_reports_attractions_sales_3.2.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S024",
+   "layer": "silver",
+   "job": "pams_reports_balance_report_3.3.1",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_reports_balance_report_3.3.1.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_reports_balance_report_3.3.1（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "fct_acct_book_flow_di",
+    "fct_acct_book_flow_di_update_transaction_date",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+    "pams_agent_get_account_gst_rate_tmp",
+    "dtp_pams_trans_trans_order",
+    "report_ta_ewallet_account_balance_detail_support"
+   ],
+   "outputs": [
+    "dws_ta_account_balance_summary_report_for_araccount",
+    "dws_ta_account_balance_summary_report_for_ewallet",
+    "dws_ta_account_balance_detail_report_for_ar_account",
+    "dws_ta_account_balance_detail_report_for_ewallet"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S024__pams_reports_balance_report_3.3.1.sql",
+    "silver/S024__pams_reports_balance_report_3.3.1.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S025",
+   "layer": "silver",
+   "job": "pams_reports_balance_report_3.3.2",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_reports_balance_report_3.3.2.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_reports_balance_report_3.3.2（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "fct_acct_book_flow_di",
+    "pams_agent_get_account_gst_rate_tmp",
+    "dtp_pams_trans_trans_order",
+    "report_tax_invoice_support",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+    "report_detail_transaction_support",
+    "fct_agent_buyer_created_tax_invoice_di",
+    "report_buyer_created_tax_invoice_support"
+   ],
+   "outputs": [
+    "dws_tax_invoice_listing_report",
+    "dws_detailed_transaction_report",
+    "dws_buyer_created_tax_invoice_listing_report",
+    "dws_ta_account_balance_detail_report_for_ewallet",
+    "dws_detailed_transaction_report_spec_fix",
+    "dws_ta_account_balance_detail_report_for_ewallet_spec_fix"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S025__pams_reports_balance_report_3.3.2.sql",
+    "silver/S025__pams_reports_balance_report_3.3.2.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S026",
+   "layer": "silver",
+   "job": "pams_reports_balance_ta_report_3.7",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_reports_balance_ta_report_3.7.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_reports_balance_ta_report_3.7（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "fct_acct_book_flow_di",
+    "fct_acct_book_flow_di_update_transaction_date",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+    "pams_agent_get_account_gst_rate_tmp",
+    "dtp_pams_trans_trans_order"
+   ],
+   "outputs": [
+    "dws_ta_account_balance_summary_report_for_araccount_ta",
+    "dws_ta_account_balance_summary_report_for_ewallet_ta",
+    "dws_ta_account_balance_detail_report_for_ar_account_ta",
+    "dws_ta_account_balance_detail_report_for_ewallet_ta",
+    "dws_tax_invoice_listing_report_ta",
+    "dws_ta_account_balance_detail_report_for_ewallet_ta_spec_fix"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S026__pams_reports_balance_ta_report_3.7.sql",
+    "silver/S026__pams_reports_balance_ta_report_3.7.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S027",
+   "layer": "silver",
+   "job": "pams_reports_fixed_commission_3.1",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/pams_reports_fixed_commission_3.1.sql",
+   "modified_sources": [
+    "task/design-new/job/改/pams_reports_fixed_commission_3.1（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_sales_incentive_report_tmp3",
+    "dws_attendance_incentive_report_p_tmp2",
+    "dws_fixed_commission_rws_tmp3",
+    "dws_fixed_commission_rws_tmp4",
+    "dws_fixed_commission_rws_tmp5",
+    "dws_fixed_commission_rws_tmp6",
+    "report_fixed_commission_support",
+    "dtp_pams_trans_trans_order_spec",
+    "dtp_pams_trans_trans_order",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+    "pams_agent_get_order_gst_rate_tmp",
+    "dws_fixed_commission_rws_tmp3_1",
+    "dws_fixed_commission_rws_tmp8"
+   ],
+   "outputs": [
+    "dws_sales_incentive_report",
+    "dws_attendance_incentive_report_p",
+    "dws_fixed_commission_report_rws",
+    "dws_fixed_commission_report_ta"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S027__pams_reports_fixed_commission_3.1.sql",
+    "silver/S027__pams_reports_fixed_commission_3.1.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S028",
+   "layer": "silver",
+   "job": "report_buyer_created_tax_invoice_support",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/report_buyer_created_tax_invoice_support.sql",
+   "modified_sources": [
+    "task/design-new/job/改/report_buyer_created_tax_invoice_support（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_buyer_created_tax_invoice_listing_report",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice"
+   ],
+   "outputs": [
+    "report_buyer_created_tax_invoice_support"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S028__report_buyer_created_tax_invoice_support.sql",
+    "silver/S028__report_buyer_created_tax_invoice_support.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B048",
+   "layer": "bronze",
+   "job": "report_fixed_commission_pams_bkp",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/改/report_fixed_commission_pams_bkp.json",
+   "modified_sources": [
+    "task/design-new/job/改/report_fixed_commission_pams_bkp（改）.json",
+    "task/job-new/改/report_fixed_commission_pams_bkp.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "mysql:report_fixed_commission"
+   ],
+   "outputs": [
+    "report_fixed_commission_pams_bkp"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "bronze/B048__report_fixed_commission_pams_bkp.sql",
+    "bronze/B048__report_fixed_commission_pams_bkp.py",
+    "bronze/B048__report_fixed_commission_pams_bkp.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S029",
+   "layer": "silver",
+   "job": "report_ta_ewallet_account_balance_detail_support",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/report_ta_ewallet_account_balance_detail_support.sql",
+   "modified_sources": [
+    "task/design-new/job/改/report_ta_ewallet_account_balance_detail_support（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_ta_account_balance_detail_report_for_ewallet",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice"
+   ],
+   "outputs": [
+    "report_ta_ewallet_account_balance_detail_support"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S029__report_ta_ewallet_account_balance_detail_support.sql",
+    "silver/S029__report_ta_ewallet_account_balance_detail_support.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S030",
+   "layer": "silver",
+   "job": "report_tax_invoice_support",
+   "kind": "sql",
+   "baseline_source": "toolkit/_baseline/prd_dataworks/report_tax_invoice_support.sql",
+   "modified_sources": [
+    "task/design-new/job/改/report_tax_invoice_support（改）.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [
+    "dws_tax_invoice_listing_report",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice"
+   ],
+   "outputs": [
+    "report_tax_invoice_support"
+   ],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S030__report_tax_invoice_support.sql",
+    "silver/S030__report_tax_invoice_support.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S031",
+   "layer": "silver",
+   "job": "dim_report_finance_system_override",
+   "kind": "sql",
+   "baseline_source": "",
+   "modified_sources": [
+    "task/design-new/job/新/dim_report_finance_system_override.md",
+    "task/design-new/job/新/dim_report_finance_system_override.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S031__dim_report_finance_system_override.sql",
+    "silver/S031__dim_report_finance_system_override.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S032",
+   "layer": "silver",
+   "job": "pams_check_finance_system_set",
+   "kind": "sql",
+   "baseline_source": "",
+   "modified_sources": [
+    "task/design-new/job/新/pams_check_finance_system_set.md",
+    "task/design-new/job/新/pams_check_finance_system_set.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S032__pams_check_finance_system_set.sql",
+    "silver/S032__pams_check_finance_system_set.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S033",
+   "layer": "silver",
+   "job": "pams_check_psft_sap_reconcile",
+   "kind": "sql",
+   "baseline_source": "",
+   "modified_sources": [
+    "task/design-new/job/新/pams_check_psft_sap_reconcile.md",
+    "task/design-new/job/新/pams_check_psft_sap_reconcile.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S033__pams_check_psft_sap_reconcile.sql",
+    "silver/S033__pams_check_psft_sap_reconcile.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "S034",
+   "layer": "silver",
+   "job": "pams_generate_finance_system_set",
+   "kind": "sql",
+   "baseline_source": "",
+   "modified_sources": [
+    "task/design-new/job/新/pams_generate_finance_system_set.md",
+    "task/design-new/job/新/pams_generate_finance_system_set.sql"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "silver/S034__pams_generate_finance_system_set.sql",
+    "silver/S034__pams_generate_finance_system_set.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B049",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_fliptopup_fee_commodity_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/新/dtp_pams_agent_agent_fliptopup_fee_commodity_f.json",
+   "modified_sources": [
+    "task/design-new/job/新/dtp_pams_agent_agent_fliptopup_fee_commodity_f（新）-columnList.json",
+    "task/design-new/job/新/dtp_pams_agent_agent_fliptopup_fee_commodity_f（新）-nodeContent.json",
+    "task/job-new/新/dtp_pams_agent_agent_fliptopup_fee_commodity_f.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "bronze/B049__dtp_pams_agent_agent_fliptopup_fee_commodity_f.sql",
+    "bronze/B049__dtp_pams_agent_agent_fliptopup_fee_commodity_f.py",
+    "bronze/B049__dtp_pams_agent_agent_fliptopup_fee_commodity_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B050",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_fliptopup_fee_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/新/dtp_pams_agent_agent_fliptopup_fee_f.json",
+   "modified_sources": [
+    "task/design-new/job/新/dtp_pams_agent_agent_fliptopup_fee_f（新）-columnList.json",
+    "task/design-new/job/新/dtp_pams_agent_agent_fliptopup_fee_f（新）-nodeContent.json",
+    "task/job-new/新/dtp_pams_agent_agent_fliptopup_fee_f.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "bronze/B050__dtp_pams_agent_agent_fliptopup_fee_f.sql",
+    "bronze/B050__dtp_pams_agent_agent_fliptopup_fee_f.py",
+    "bronze/B050__dtp_pams_agent_agent_fliptopup_fee_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B051",
+   "layer": "bronze",
+   "job": "dtp_pams_agent_agent_order_invoice_mapping_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/新/dtp_pams_agent_agent_order_invoice_mapping_f.json",
+   "modified_sources": [
+    "task/design-new/job/新/dtp_pams_agent_agent_order_invoice_mapping_f（新）-columnList.json",
+    "task/design-new/job/新/dtp_pams_agent_agent_order_invoice_mapping_f（新）-nodeContent.json",
+    "task/job-new/新/dtp_pams_agent_agent_order_invoice_mapping_f.json"
+   ],
+   "datasource": null,
+   "target_datasource": null,
+   "cron": null,
+   "inputs": [],
+   "outputs": [],
+   "sap_required": true,
+   "outputs_expected": [
+    "bronze/B051__dtp_pams_agent_agent_order_invoice_mapping_f.sql",
+    "bronze/B051__dtp_pams_agent_agent_order_invoice_mapping_f.py",
+    "bronze/B051__dtp_pams_agent_agent_order_invoice_mapping_f.ipynb"
+   ],
+   "status": "partial",
+   "generated_by": null,
+   "checked_by": null,
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": "2026-11-13T01:45:04+00:00"
+  },
+  {
+   "key": "B055",
+   "layer": "bronze",
+   "job": "dtp_pams_prod_ticket_product_detail_f",
+   "kind": "datax",
+   "baseline_source": "toolkit/_baseline/job-new/不改/dtp_pams_prod_ticket_product_detail_f.json",
+   "modified_sources": [],
+   "datasource": "product",
+   "target_datasource": null,
+   "cron": "",
+   "inputs": [],
+   "outputs": [
+    "dtp_pams_prod_ticket_product_detail"
+   ],
+   "sap_required": false,
+   "outputs_expected": 1,
+   "status": "generated",
+   "generated_by": "manual-patch",
+   "checked_by": "",
+   "fix_rounds": 0,
+   "issues": [],
+   "updated_at": ""
+  }
+ ],
+ "pipelines": [
+  {
+   "key": "P00",
+   "name": "pl_L00_bronze",
+   "level": 0,
+   "layer": "bronze",
+   "members": [
+    "B001",
+    "B002",
+    "B004",
+    "B005",
+    "B006",
+    "B007",
+    "B008",
+    "B009",
+    "B010",
+    "B011",
+    "B012",
+    "B013",
+    "B014",
+    "B015",
+    "B016",
+    "B017",
+    "B018",
+    "B019",
+    "B020",
+    "B021",
+    "B022",
+    "B023",
+    "B024",
+    "B025",
+    "B026",
+    "B027",
+    "B028",
+    "B029",
+    "B030",
+    "B031",
+    "B032",
+    "B033",
+    "B035",
+    "B036",
+    "B037",
+    "B038",
+    "B039",
+    "B040",
+    "B041",
+    "B042",
+    "B043",
+    "B044",
+    "B045",
+    "B046",
+    "B047",
+    "B048",
+    "B049",
+    "B050",
+    "B051",
+    "S005"
+   ],
+   "member_jobs": [
+    "dtp_pams_agent_account_book_f",
+    "dtp_pams_agent_account_book_flow_f",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+    "dtp_pams_agent_agent_commission_calculate_attribute_f",
+    "dtp_pams_agent_agent_commission_commodity_binding_f",
+    "dtp_pams_agent_agent_commission_commodity_catalog_f",
+    "dtp_pams_agent_agent_commission_fee_commodity_f",
+    "dtp_pams_agent_agent_commission_fee_f",
+    "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+    "dtp_pams_agent_agent_commission_order_commodity_catalog_f",
+    "dtp_pams_agent_agent_commission_order_commodity_f",
+    "dtp_pams_agent_agent_commission_order_f",
+    "dtp_pams_agent_agent_commission_template_f",
+    "dtp_pams_agent_agent_dictionary_f",
+    "dtp_pams_agent_agent_sub_ta_profile_f",
+    "dtp_pams_agent_agent_sub_ta_relation_f",
+    "dtp_pams_agent_agent_ta_company_info_f",
+    "dtp_pams_agent_agent_ta_mapping_f",
+    "dtp_pams_paymt_pay_trans_order_detail_f",
+    "dtp_pams_paymt_payment_gateway_config_f",
+    "dtp_pams_paymt_payment_mpgs_trans_record_f",
+    "dtp_pams_paymt_payment_order_f",
+    "dtp_pams_paymt_payment_sub_order_f",
+    "dtp_pams_prod_prod_common_config_f",
+    "dtp_pams_prod_prod_config_booking_category_f",
+    "dtp_pams_prod_prod_content_f",
+    "dtp_pams_prod_prod_galaxy_plu_basic_f",
+    "dtp_pams_prod_prod_galaxy_sub_item_plu_f",
+    "dtp_pams_prod_prod_offer_attribute_f",
+    "dtp_pams_prod_prod_offer_detail_f",
+    "dtp_pams_prod_prod_offer_detail_group_f",
+    "dtp_pams_prod_prod_offer_profile_f",
+    "dtp_pams_trans_trans_order_customer_f",
+    "dtp_pams_trans_trans_order_delivery_f",
+    "dtp_pams_trans_trans_order_f",
+    "dtp_pams_trans_trans_order_fee_f",
+    "dtp_pams_trans_trans_order_offer_f",
+    "dtp_pams_trans_trans_order_offer_spec_f",
+    "dtp_pams_trans_trans_order_spec_f",
+    "dtp_pams_trans_trans_sub_order_product_f",
+    "dtp_pams_trans_trans_sub_order_product_fee_f",
+    "dtp_pams_trans_trans_sub_order_product_spec_f",
+    "dtp_pams_trans_trans_template_instance_f",
+    "dtp_pams_user_user_role_f",
+    "dtp_pams_user_user_user_role_f",
+    "report_fixed_commission_pams_bkp",
+    "dtp_pams_agent_agent_fliptopup_fee_commodity_f",
+    "dtp_pams_agent_agent_fliptopup_fee_f",
+    "dtp_pams_agent_agent_order_invoice_mapping_f",
+    "check_sync_status_sub_order_spec"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L00_bronze.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 0 — 50 jobs: dtp_pams_agent_account_book_f, dtp_pams_agent_account_book_flow_f, dtp_pams_agent_agent_buyer_created_tax_invoice_f …"
+  },
+  {
+   "key": "P01",
+   "name": "pl_L01_silver",
+   "level": 1,
+   "layer": "silver",
+   "members": [
+    "B003",
+    "B034",
+    "S001",
+    "S007",
+    "S008",
+    "S009",
+    "S010",
+    "S028",
+    "S029",
+    "S030",
+    "S034"
+   ],
+   "member_jobs": [
+    "dtp_pams_agent_account_withdrawal_admin_fee",
+    "dtp_pams_report_report_fixed_commission_support_f_prd",
+    "PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+    "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+    "dtp_pams_trans_trans_sub_order_product_spec_merge",
+    "pams_data_monitor_collect_data",
+    "report_buyer_created_tax_invoice_support",
+    "report_ta_ewallet_account_balance_detail_support",
+    "report_tax_invoice_support",
+    "pams_generate_finance_system_set"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L01_silver.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 1 — 11 jobs: dtp_pams_agent_account_withdrawal_admin_fee, dtp_pams_report_report_fixed_commission_support_f_prd, PAMS_ACCOUNT_BOOK_FLOW_UPDATE …"
+  },
+  {
+   "key": "P02",
+   "name": "pl_L02_silver",
+   "level": 2,
+   "layer": "silver",
+   "members": [
+    "S006",
+    "S011",
+    "S032"
+   ],
+   "member_jobs": [
+    "decode_json",
+    "pams_data_monitor_imput_result",
+    "pams_check_finance_system_set"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L02_silver.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 2 — 3 jobs: decode_json, pams_data_monitor_imput_result, pams_check_finance_system_set"
+  },
+  {
+   "key": "P03",
+   "name": "pl_L03_silver",
+   "level": 3,
+   "layer": "silver",
+   "members": [
+    "S015"
+   ],
+   "member_jobs": [
+    "pams_generate_ticket_fct_tables_1.1.1"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L03_silver.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 3 — 1 jobs: pams_generate_ticket_fct_tables_1.1.1"
+  },
+  {
+   "key": "P04",
+   "name": "pl_L04_silver",
+   "level": 4,
+   "layer": "silver",
+   "members": [
+    "S016"
+   ],
+   "member_jobs": [
+    "pams_generate_ticket_fct_tables_1.1.2"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L04_silver.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 4 — 1 jobs: pams_generate_ticket_fct_tables_1.1.2"
+  },
+  {
+   "key": "P05",
+   "name": "pl_L05_silver",
+   "level": 5,
+   "layer": "silver",
+   "members": [
+    "S012",
+    "S017"
+   ],
+   "member_jobs": [
+    "pams_generate_acctbookflow_fct_tables_1.2",
+    "pams_generate_ticket_pre_tables_2.1.1"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L05_silver.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 5 — 2 jobs: pams_generate_acctbookflow_fct_tables_1.2, pams_generate_ticket_pre_tables_2.1.1"
+  },
+  {
+   "key": "P06",
+   "name": "pl_L06_silver",
+   "level": 6,
+   "layer": "silver",
+   "members": [
+    "S018",
+    "S024",
+    "S026"
+   ],
+   "member_jobs": [
+    "pams_generate_ticket_pre_tables_2.1.2",
+    "pams_reports_balance_report_3.3.1",
+    "pams_reports_balance_ta_report_3.7"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L06_silver.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 6 — 3 jobs: pams_generate_ticket_pre_tables_2.1.2, pams_reports_balance_report_3.3.1, pams_reports_balance_ta_report_3.7"
+  },
+  {
+   "key": "P07",
+   "name": "pl_L07_gold",
+   "level": 7,
+   "layer": "gold",
+   "members": [
+    "G008",
+    "G010",
+    "G012",
+    "G014",
+    "G022",
+    "S013",
+    "S019",
+    "S020",
+    "S025",
+    "S027"
+   ],
+   "member_jobs": [
+    "pams_report_BalanceDetailReportAR_TA",
+    "pams_report_BalanceDetailReportEW_TA",
+    "pams_report_BalanceSummaryReportAR_TA",
+    "pams_report_BalanceSummaryReportEW_TA",
+    "pams_report_TaxInvoiceListingReport_TA",
+    "pams_generate_attractions_pre_tables_2.2.1",
+    "pams_report_incentive_ta_reports_3.6",
+    "pams_reports_attactions_report_3.4.1",
+    "pams_reports_balance_report_3.3.2",
+    "pams_reports_fixed_commission_3.1"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L07_gold.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 7 — 10 jobs: pams_report_BalanceDetailReportAR_TA, pams_report_BalanceDetailReportEW_TA, pams_report_BalanceSummaryReportAR_TA …"
+  },
+  {
+   "key": "P08",
+   "name": "pl_L08_gold",
+   "level": 8,
+   "layer": "gold",
+   "members": [
+    "G001",
+    "G002",
+    "G007",
+    "G009",
+    "G011",
+    "G013",
+    "G015",
+    "G016",
+    "G017",
+    "G018",
+    "G019",
+    "G020",
+    "G021",
+    "S002",
+    "S014",
+    "S021"
+   ],
+   "member_jobs": [
+    "pams_report_AttendanceIncentiveReport",
+    "pams_report_AttendanceIncentiveReport_TA",
+    "pams_report_BalanceDetailReportAR",
+    "pams_report_BalanceDetailReportEW",
+    "pams_report_BalanceSummaryReportAR",
+    "pams_report_BalanceSummaryReportEW",
+    "pams_report_BuyerCreatedTaxInvoiceReport",
+    "pams_report_DetailedTransactionReport",
+    "pams_report_FixedCommissionReport_rws",
+    "pams_report_FixedCommissionReport_ta",
+    "pams_report_SalesIncentiveReport",
+    "pams_report_SalesIncentiveReport_TA",
+    "pams_report_TaxInvoiceListingReport",
+    "check_report_table_data_compare",
+    "pams_generate_attractions_pre_tables_2.2.2",
+    "pams_reports_attactions_report_3.4.2"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L08_gold.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 8 — 16 jobs: pams_report_AttendanceIncentiveReport, pams_report_AttendanceIncentiveReport_TA, pams_report_BalanceDetailReportAR …"
+  },
+  {
+   "key": "P09",
+   "name": "pl_L09_silver",
+   "level": 9,
+   "layer": "silver",
+   "members": [
+    "G003",
+    "S022",
+    "S023"
+   ],
+   "member_jobs": [
+    "pams_report_AttractionExpiredReport",
+    "pams_reports_attracation_transaction_3.5",
+    "pams_reports_attractions_sales_3.2"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L09_silver.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 9 — 3 jobs: pams_report_AttractionExpiredReport, pams_reports_attracation_transaction_3.5, pams_reports_attractions_sales_3.2"
+  },
+  {
+   "key": "P10",
+   "name": "pl_L10_gold",
+   "level": 10,
+   "layer": "gold",
+   "members": [
+    "G004",
+    "G005",
+    "G006",
+    "S003",
+    "S004",
+    "S033"
+   ],
+   "member_jobs": [
+    "pams_report_AttractionTransactionReport",
+    "pams_report_AttractionsSalesReport_rws",
+    "pams_report_AttractionsSalesReport_ta",
+    "check_report_table_data_compare_py",
+    "check_report_table_data_compare_smartjoin_py",
+    "pams_check_psft_sap_reconcile"
+   ],
+   "outputs_expected": [
+    "pipelines/pl_L10_gold.json"
+   ],
+   "status": "pending",
+   "desc": "DAG level 10 — 6 jobs: pams_report_AttractionTransactionReport, pams_report_AttractionsSalesReport_rws, pams_report_AttractionsSalesReport_ta …"
+  },
+  {
+   "key": "PMASTER",
+   "name": "pl_pams_daily_master",
+   "level": -1,
+   "layer": "all",
+   "members": [
+    "P00",
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09",
+    "P10"
+   ],
+   "member_jobs": [],
+   "outputs_expected": [
+    "pipelines/pl_pams_daily_master.json"
+   ],
+   "status": "pending",
+   "desc": "按 L00→L10 顺序 Invoke 11 个子 pipeline"
+  }
+ ],
+ "triggers": [],
+ "status_counts": {
+  "partial": 106,
+  "generated": 1
+ }
+}

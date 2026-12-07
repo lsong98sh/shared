@@ -1,0 +1,1424 @@
+--*****************************************
+-- pams_reports_attractions_sales_3.2
+--*****************************************
+-- [SAP] 2026-11 PAMS SAP 改造（改动处均以 "-- [SAP]" 标注）：
+-- [SAP]   拆行只在本节点做：RWS（主段 + BOCA 段）和 ta_tmp2（主段 + BOCA 段）原 SELECT 原样放进 CTE，
+-- [SAP]   按 pams_booking_id 关联订单桥表 fct_order_fin_system，输出 PSFT 分支（has_psft='Y'）UNION ALL SAP 分支（has_sap='Y'）；
+-- [SAP]   两个分支列值完全相同，只有末尾 source_system 不同（'PSFT' / 'SAP'），SAP 分支不加 DISTINCT（对账口径：逐订单 P=S）。
+-- [SAP]   TA 最终表把 source_system 加进内层 SELECT 和 GROUP BY，外层在 gst_rate 之后、ds 之前输出。
+-- [SAP]   CTE 中只补别名 / 按 DDL 修正别名（原 INSERT 按位置写入，别名不影响结果），表达式、关联、过滤、分组一字不改。
+-- [SAP]   本报表不加 sap_customer_id、COA、SAP 佣金单号、flip 单号（原输出没有 PSFT id / speedTypeKey / 单据号列）。
+-- [SAP]   依赖：ALTER TABLE dws_Attractions_Sales_Report_RWS / _ta_tmp2 / _TA ADD COLUMNS (source_system STRING) 同次发布；
+-- [SAP]   新增上游依赖 pams_generate_finance_system_set（0.1）。
+-- [SAP]   如 CTE + 动态分区 INSERT 在 DataWorks 编译不通过，改成 FROM (子查询) 写法，口径不变。
+--*****************************************
+
+--report4, 4-1
+-- [SAP] 原 "insert overwrite table rws_pams_report_uat.dws_Attractions_Sales_Report_RWS partition (ds)" 移到 CTE 之后
+with rws_all as ( -- [SAP] 原 4-1 主段 + BOCA 段，原样
+select NULLIF(f1.trans_time, '')                                                      as order_date_special_define -- [SAP] 补别名（DDL 第 1 列）
+     , case
+           when a.ORDER_SOURCE_CHANNEL = 'OTA'
+               then 'Partners API'
+           when a.ORDER_SOURCE_CHANNEL = 'Pams' or a.trans_channel = 'Pams'
+               then 'Partners Portal'
+           else ''
+    end                                                                               as source
+     , a.country                                                                      as country_of_residence
+     , a.order_no                                                                     as pams_booking_id
+     , case
+           when trans_type in ('revalidation', 'return revalidation') and trans_status = 'Complete'
+               then a.comments
+           else a.RwsReferenceNo
+    end                                                                               as galaxy_order_id
+     , case
+           when a.trans_status = 'Complete'
+               then 'Confirmed'
+           when a.trans_status = 'Confirmed' and a.trans_type = 'refund'
+               then 'Pending Refund'
+           when a.trans_status = 'Confirmed' and a.trans_type in ('revalidation', 'return revalidation')
+               then 'Pending order No.'
+           else a.trans_status
+    end                                                                               as order_status
+     , NULLIF(substr(a.trans_time, 1, 10), '')                                        as order_date
+     , substr(a.trans_time, 1, 4)                                                     as order_year
+     , decode(substr(a.trans_time, 6, 2), '01', 'JAN', '02', 'FEB', '03', 'MAR', '04', 'APR', '05', 'MAY', '06', 'JUN'
+    , '07', 'JUL', '08', 'AUG', '09', 'SEP', '10', 'OCT', '11', 'NOV', '12', 'DEC')   as order_month
+     , cast(
+        trunc((datediff(to_date(substr(a.trans_time, 1, 10), 'yyyy-mm-dd'),
+                        to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd'),
+                        'dd')
+            + 1
+            + weekday(to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd'))) / 7)
+            +
+        case
+            when weekday(to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd')) = 6
+                then 0
+            else 1
+            end
+    as bigint
+       )                                                                              as order_week
+     , decode(weekday(to_date(substr(a.trans_time, 1, 10), 'yyyy-mm-dd')), 0, 'MON', 1, 'TUE', 2, 'WED', 3, 'THU', 4,
+              'FRI', 5, 'SAT', 6, 'SUN')                                              as order_day
+     , NULLIF(a.ValidFrom, '')                                                        as validity_start_date
+     , substr(a.ValidFrom, 1, 4)                                                      as validity_start_year
+     , decode(substr(a.ValidFrom, 6, 2), '01', 'Q1', '02', 'Q1', '03', 'Q1'
+    , '04', 'Q2', '05', 'Q2', '06', 'Q2'
+    , '07', 'Q3', '08', 'Q3', '09', 'Q3'
+    , '10', 'Q4', '11', 'Q4', '12', 'Q4')                                             as validity_start_quarter
+     , decode(substr(a.ValidFrom, 6, 2), '01', 'JAN', '02', 'FEB', '03', 'MAR', '04', 'APR', '05', 'MAY', '06', 'JUN'
+    , '07', 'JUL', '08', 'AUG', '09', 'SEP', '10', 'OCT', '11', 'NOV', '12', 'DEC')   as validity_start_month
+     , cast(
+        trunc((datediff(to_date(substr(a.ValidFrom, 1, 10), 'yyyy-mm-dd'),
+                        to_date(substr(a.ValidFrom, 1, 4) || '-01-01', 'yyyy-mm-dd'),
+                        'dd')
+            + 1
+            + weekday(to_date(substr(a.ValidFrom, 1, 4) || '-01-01', 'yyyy-mm-dd'))) / 7)
+            +
+        case
+            when weekday(to_date(substr(a.ValidFrom, 1, 4) || '-01-01', 'yyyy-mm-dd')) = 6
+                then 0
+            else 1
+            end
+    as bigint
+       )                                                                              as validity_start_week -- [SAP] 补别名
+     , decode(weekday(to_date(substr(a.ValidFrom, 1, 10), 'yyyy-mm-dd')), 0, 'MON', 1, 'TUE', 2, 'WED', 3, 'THU', 4,
+              'FRI', 5, 'SAT', 6, 'SUN')                                              as validity_start_day
+     , NULLIF(a.sessiontime, '')                                                      as show_time
+     , a.ta_id                                                                        as pams_customer_id
+     , a.galaxy_customer_id
+     , a.company_name                                                                 as customer_name
+     , a.category                                                                     as category_type
+     , a.DICT_NAME_category_name                                                      as category_name
+     , a.customer_group
+     , a.dict_name_customer_group_name                                                as customer_group_name
+     , a.sales_person                                                                 as account_manager
+     , a.market                                                                       as ta_market
+     , a.DICT_NAME_ta_market_name                                                     as ta_market_name
+     , a.plucode                                                                      as plu
+     , a.pludescription                                                               as plu_description
+     , a.offer_identifier                                                             as offer_code
+     , a.offer_description                                                            as item_description
+     , a.agegroup                                                                     as age_group
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * case
+          when a.sum_NumOfPaxReal > 0
+              then a.calcu_offer_qty
+          else a.sum_product_qty
+           end                                                                        as quantity_ordered
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * case
+          when a.sum_NumOfPaxReal > 0
+              then a.calcu_offer_qty
+          else a.sum_product_qty
+           end                                                                        as quantity_issued
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * case
+          when nvl(a.sum_NumOfPaxReal, 0) > 0 and a.sum_quantity_used > 0
+              then a.calcu_offer_qty
+          when nvl(a.sum_NumOfPaxReal, 0) > 0 and a.sum_quantity_used = 0
+              then 0
+          else a.sum_quantity_used
+           end                                                                        as quantity_used
+     , case
+           when a.trans_type = 'refund'
+               then 0
+           else 1
+           end
+    *
+       case
+           when nvl(a.sum_NumOfPaxReal, 0) > 0 and a.sum_quantity_used > 0
+               then 0
+           when nvl(a.sum_NumOfPaxReal, 0) > 0 and a.sum_quantity_used = 0
+               then a.calcu_offer_qty
+           else (case
+                     when a.sum_NumOfPaxReal > 0
+                         then a.calcu_offer_qty
+                     else a.sum_product_qty
+                     end
+               - a.sum_quantity_used
+               )
+           end                                                                        as ticket_balance
+     , b.quantity                                                                     as no_of_tickets_expired
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * a.product_basic_price                                                           as unit_price
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * a.sum_fee_net_amount                                                            as total_amount_inc_gst
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    *
+       (a.sum_fee_net_amount - a.sum_tax_amount)                                      as total_amount_exc_gst
+     , case
+           when a.trans_type in ('revalidation', 'return revalidation')
+               then 0
+           else (a.sum_commission_fee_amount - a.sum_commission_tax_amount)
+    end                                                                               as fixed_commission_amount_excl_gst
+     , case
+           when a.trans_type in ('revalidation', 'return revalidation')
+               then 0
+           else a.sum_commission_tax_amount
+    end                                                                               as fixed_commission_gst
+     , case
+           when a.trans_type in ('revalidation', 'return revalidation')
+               then 0
+           else a.sum_commission_fee_amount
+    end                                                                               as fixed_commission_inc_gst
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * (
+           a.sum_fee_net_amount - a.sum_tax_amount
+               - abs(a.sum_commission_fee_amount)
+           )                                                                          as net_sales_revenue
+     , a.commission_model
+     , a.park                                                                         as theme_park
+     , case
+           when a.TicketType in ('Single Express', 'Unlimited Express', 'Voucher', 'Others')
+               then 'MISC Products'
+           else a.Day_Admission
+    end                                                                               as Day_Admission
+     , case
+           when a.Package_Flag = 'Y'
+               then a.pkg_TicketType
+           else a.TicketType
+    end                                                                               as ticket_type
+     , datediff(to_date(substr(a.inure_time, 1, 10), 'yyyy-mm-dd'), to_date(substr(a.trans_time, 1, 10), 'yyyy-mm-dd'),
+                'dd')                                                                 as order_lead_time
+     , case
+           when a.payment_mode = 'eWallet'
+               then 'Prepayment'
+           else a.payment_mode end                                                       payment_mode
+     , a.delivery_mode                                                                as delivery_method
+     , NULLIF(a.payment_time, '')                                                     as payment_date
+     , nvl(to_char(to_date(a.trans_time, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm'), '190001') as trans_month
+     , a.main_ta_id
+     , getdate()                                                                      as create_time
+     , getdate()                                                                      as update_time
+     , upper(substr(a.trans_type, 1, 1)) || substr(a.trans_type, 2)                   as order_type
+     , nvl(a.ta_name, '-')                                                            as sub_customer_name
+     , nvl(a.trans_order_customer_ta_id, '-')                                         as sub_customer_id
+     , a.offer_name
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * a.calcu_offer_qty                                                               as offer_quantity_ordered
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * a.calcu_offer_qty                                                               as offer_quantity_issued
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * a.calcu_offer_unit_price                                                        as offer_unit_price
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * a.sum_tax_amount                                                                as total_amount_gst
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * case
+          when a.TicketType in ('Voucher', 'Others') and a.VoucherOnly = 'No'
+              then null
+          else
+              (
+                  a.calcu_offer_qty * a.calcu_offer_unit_price
+                      -
+                  round
+                  (
+                          nvl(c.gst_rate, -1)
+                              / (1 + nvl(c.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                              * a.calcu_offer_qty * a.calcu_offer_unit_price
+                      , 2
+                  )
+                  )
+           end                                                                        as total_offer_amount_excl_gst
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * case
+          when a.TicketType in ('Voucher', 'Others') and a.VoucherOnly = 'No'
+              then null
+          else
+              (
+                  round
+                  (
+                          nvl(c.gst_rate, -1)
+                              / (1 + nvl(c.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                              * a.calcu_offer_qty * a.calcu_offer_unit_price
+                      , 2
+                  )
+                  )
+           end                                                                        as total_offer_gst_amount
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * case
+          when a.TicketType in ('Voucher', 'Others') and a.VoucherOnly = 'No'
+              then null
+          else
+              (
+                  a.calcu_offer_qty * a.calcu_offer_unit_price
+                  )
+           end                                                                        as total_offer_amount_incl_gst
+     --20200921 根据Juewei需求修改，Fixed 场景offer commission有专门的计算逻辑，其它场景plu commission等于offer commission
+     , case
+           when a.TicketType in ('Voucher', 'Others') and a.VoucherOnly = 'No'
+               then null
+           when a.trans_type in ('revalidation', 'return revalidation')
+               then 0
+           when a.AttractionGroupType = 'Fixed'
+               and a.voucheronly = 'No' --and a.tickettype <> 'Voucher'
+               then (d.sum_commission_fee_amount - d.sum_commission_tax_amount)
+           else (a.sum_commission_fee_amount - a.sum_commission_tax_amount)
+    end                                                                               as offer_commission_amount_excl_gst
+     , case
+           when a.TicketType in ('Voucher', 'Others') and a.VoucherOnly = 'No'
+               then null
+           when a.trans_type in ('revalidation', 'return revalidation')
+               then 0
+           when a.AttractionGroupType = 'Fixed'
+               and a.voucheronly = 'No' --and a.tickettype <> 'Voucher'
+               then d.sum_commission_tax_amount
+           else a.sum_commission_tax_amount
+    end                                                                               as offer_commission_gst_amount
+     , case
+           when a.TicketType in ('Voucher', 'Others') and a.VoucherOnly = 'No'
+               then null
+           when a.trans_type in ('revalidation', 'return revalidation')
+               then 0
+           when a.AttractionGroupType = 'Fixed'
+               and a.voucheronly = 'No' --and a.tickettype <> 'Voucher'
+               then d.sum_commission_fee_amount
+           else a.sum_commission_fee_amount
+    end                                                                               as offer_commission_amount_inc_gst
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * e.sum_fee_net_amount_exclude_voucher                                            as payment_amount_by_plu
+     , a.card_type                                                                    as settlement_type
+     , a.payment_reference_id
+     , a.RwsReferenceNo                                                               as invoice_no
+     , a.create_by                                                                    as created_by
+     , a.create_by_role_name_list                                                     as user_role_for_created
+     , a.approve_by                                                                   as process_by
+     , a.approve_by_role_name_list                                                    as user_role_for_process
+     , a.ta_reference_no
+     , a.ParkName                                                                     as theme_park_name
+     , concat(cast(trunc(c.gst_rate * 100) as int), '%')                                 as gst_rate -- [SAP] 补别名
+     , a.ds
+from (select *
+      from rws_pams_report_uat.dws_Attractions_Sales_Report_rws_tmp6
+      where order_no not in ('BME220318000005', 'BME220318000008')) a
+         left join
+     (select order_no
+           , plu_code
+           , sum(nvl(quantity, 0)) as quantity
+      from rws_pams_report_uat.dws_gly_bme_report_ticket_expired
+      where to_date(ticket_expired_date, 'yyyymmdd') < getdate()
+        and ds = '20200624'
+      group by order_no
+             , plu_code) b
+     on a.rwsreferenceno = b.order_no
+         and a.plucode = b.plu_code
+         left join
+     (select order_No, max(gst_rate) / 100 gst_rate, ds
+      from rws_pams_report_uat.pams_agent_get_order_gst_rate_tmp
+      group by order_No, ds) c
+     on case
+            when a.ds <> '100031'
+                then '100031'
+            else '100031'
+            end = c.ds
+         and a.order_No = c.order_no
+         left join
+     rws_pams_report_uat.dws_Attractions_Sales_sum_tmp4 d
+     on a.order_no = d.order_no
+         and a.offer_no = d.offer_no
+         and nvl(a.fee_id, 0) = nvl(d.fee_id, 0)
+         and d.ds = '100031'
+         left join
+     rws_pams_report_uat.dws_Attractions_Sales_sum_tmp6 e
+     on a.order_no = e.order_no
+         and a.plucode = e.plucode
+         and a.ticket_price = e.ticket_price
+         and nvl(a.fee_id, 0) = nvl(e.fee_id, 0)
+         and e.ds = '100031'
+         left join (select distinct order_No, trans_time
+                    from rws_pams_report_uat.dtp_pams_trans_trans_order
+                    where ds = '100031') f1
+                   on a.order_No = f1.order_No
+
+where a.ds = '100031'
+union all
+--添加 boca fee的记录
+select NULLIF(f1.trans_time, '')
+     , case
+           when a.ORDER_SOURCE_CHANNEL = 'OTA'
+               then 'Partners API'
+           when a.ORDER_SOURCE_CHANNEL = 'Pams' or a.trans_channel = 'Pams'
+               then 'Partners Portal'
+           else ''
+    end                                                                               as source
+     , a.country                                                                      as country_of_residence
+     , a.order_no                                                                     as pams_booking_id
+     , case
+           when trans_type = 'revalidation' and trans_status = 'Complete'
+               then a.comments
+           else a.RwsReferenceNo
+    end                                                                               as galaxy_order_id
+     , case
+           when a.trans_status = 'Complete'
+               then 'Confirmed'
+           when a.trans_status = 'Confirmed' and a.trans_type = 'refund'
+               then 'Pending Refund'
+           when a.trans_status = 'Confirmed' and a.trans_type = 'revalidation'
+               then 'Pending order No.'
+           else a.trans_status
+    end                                                                               as order_status
+     , NULLIF(substr(a.trans_time, 1, 10), '')                                        as order_date
+     , substr(a.trans_time, 1, 4)                                                     as order_year
+     , decode(substr(a.trans_time, 6, 2), '01', 'JAN', '02', 'FEB', '03', 'MAR', '04', 'APR', '05', 'MAY', '06', 'JUN'
+    , '07', 'JUL', '08', 'AUG', '09', 'SEP', '10', 'OCT', '11', 'NOV', '12', 'DEC')   as order_month
+     , cast(
+        trunc((datediff(to_date(substr(a.trans_time, 1, 10), 'yyyy-mm-dd'),
+                        to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd'),
+                        'dd')
+            + 1
+            + weekday(to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd'))) / 7)
+            +
+        case
+            when weekday(to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd')) = 6
+                then 0
+            else 1
+            end
+    as bigint
+       )                                                                              as order_week
+     , decode(weekday(to_date(substr(a.trans_time, 1, 10), 'yyyy-mm-dd')), 0, 'MON', 1, 'TUE', 2, 'WED', 3, 'THU', 4,
+              'FRI', 5, 'SAT', 6, 'SUN')                                              as order_day
+     , NULLIF('', '')                                                                 as validity_start_date
+     , null                                                                           as validity_start_year
+     , ''                                                                             as validity_start_quarter
+     , ''                                                                             as validity_start_month
+     , null                                                                           as validity_start_week
+     , ''                                                                             as validity_start_day
+     , NULLIF('', '')                                                                 as show_time
+     , a.ta_id                                                                        as pams_customer_id
+     , a.galaxy_customer_id
+     , a.company_name                                                                 as customer_name
+     , a.category                                                                     as category_type
+     , a.DICT_NAME_category_name                                                      as category_name
+     , a.customer_group
+     , a.dict_name_customer_group_name                                                as customer_group_name
+     , a.sales_person                                                                 as account_manager
+     , a.market                                                                       as ta_market
+     , a.DICT_NAME_ta_market_name                                                     as ta_market_name
+     , a.coba_plu                                                                     as plu
+     , a.plu_desc                                                                     as plu_description
+     , ''                                                                             as offer_code
+     , ''                                                                             as item_description
+     , ''                                                                             as age_group
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_count)                                                           as quantity_ordered
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_count)                                                           as quantity_issued
+     , null                                                                           as quantity_used
+     , null                                                                           as ticket_balance
+     , null                                                                           as no_of_tickets_expired
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * a.delivery_unit_amount                                                          as unit_price
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_total_amount)                                                    as total_amount_inc_gst
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * (
+           sum(a.delivery_total_amount)
+               -
+           sum(
+                   round
+                   (
+                           nvl(c.gst_rate, -1)
+                               / (1 + nvl(c.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                               * a.delivery_unit_amount
+                       , 2
+                   )
+                       * a.delivery_count
+           )
+           )
+                                                                                      as total_amount_exc_gst
+     , 0                                                                              as fixed_commission_amount_excl_gst
+     , 0                                                                              as fixed_commission_gst
+     , 0                                                                              as fixed_commission_inc_gst
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * (
+           sum(a.delivery_total_amount)
+               -
+           sum(
+                   round
+                   (
+                           nvl(c.gst_rate, -1)
+                               / (1 + nvl(c.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                               * a.delivery_unit_amount
+                       , 2
+                   )
+                       * a.delivery_count
+           )
+           )                                                                          as net_sales_revenue
+     , a.commissionable_TA                                                            as commission_model
+     , ''                                                                             as theme_park
+     , 'MISC Products'                                                                as Day_Admission
+     , 'Others'                                                                       as ticket_type
+     , null                                                                           as order_lead_time
+     , case
+           when a.payment_mode = 'eWallet'
+               then 'Prepayment'
+           else a.payment_mode end                                                       payment_mode
+
+     , a.delivery_mode                                                                as delivery_method
+     , NULLIF(a.payment_time, '')                                                     as payment_date
+     , nvl(to_char(to_date(a.trans_time, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm'), '190001') as trans_month
+     , a.main_ta_id
+     , getdate()                                                                      as create_time
+     , getdate()                                                                      as update_time
+     , upper(substr(a.trans_type, 1, 1)) || substr(a.trans_type, 2)                   as order_type
+     , nvl(a.ta_name, '-')                                                            as sub_customer_name
+     , nvl(a.trans_order_customer_ta_id, '-')                                         as sub_customer_id
+     , 'BOCA'                                                                         as offer_name
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_count)                                                           as offer_quantity_ordered
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_count)                                                           as offer_quantity_issued
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * a.delivery_unit_amount                                                          as offer_unit_price
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(
+               round
+               (
+                       nvl(c.gst_rate, -1)
+                           / (1 + nvl(c.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                           * a.delivery_unit_amount
+                   , 2
+               )
+                   * a.delivery_count
+      )                                                                               as total_amount_gst
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * (
+           sum(a.delivery_total_amount)
+               -
+           sum(
+                   round
+                   (
+                           nvl(c.gst_rate, -1)
+                               / (1 + nvl(c.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                               * a.delivery_unit_amount
+                       , 2
+                   )
+                       * a.delivery_count
+           )
+           )
+                                                                                      as total_offer_amount_excl_gst
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    *
+       sum(
+               round
+               (
+                       nvl(c.gst_rate, -1)
+                           / (1 + nvl(c.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                           * a.delivery_unit_amount
+                   , 2
+               )
+                   * a.delivery_count
+       )                                                                              as total_offer_gst_amount
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_total_amount)                                                    as total_offer_amount_incl_gst
+     , 0                                                                              as offer_commission_amount_excl_gst
+     , 0                                                                              as offer_commission_gst_amount
+     , 0                                                                              as offer_commission_amount_inc_gst
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_total_amount)                                                    as payment_amount_by_plu
+     , a.card_type                                                                    as settlement_type
+     , a.payment_reference_id
+     , a.RwsReferenceNo                                                               as invoice_no
+     , ''                                                                             as created_by
+     , ''                                                                             as user_role_for_created
+     , ''                                                                             as process_by
+     , ''                                                                             as user_role_for_process
+     , ''                                                                             as ta_reference_no
+     , ''                                                                             as theme_park_name
+     , concat(cast(trunc(c.gst_rate * 100) as int), '%')                                 gst_rate
+     , a.ds
+from rws_pams_report_uat.dws_boca_fee_tmp a
+         left join
+     (select order_No, max(gst_rate) / 100 gst_rate, ds
+      from rws_pams_report_uat.pams_agent_get_order_gst_rate_tmp
+      group by order_No, ds) c
+     on case
+            when a.ds <> '100031'
+                then '100031'
+            else '100031'
+            end = c.ds
+         and a.order_No = c.order_no
+         left join
+     (select distinct order_No, trans_time
+      from rws_pams_report_uat.dtp_pams_trans_trans_order
+      where ds = '100031') f1
+     on a.order_NO = f1.order_No
+where a.coba_plu is not null
+  and a.delivery_unit_amount is not null
+  and a.delivery_count is not null
+  and a.delivery_total_amount is not null
+  and a.trans_type <> 'refund'
+  and a.ds = '100031'
+group by f1.trans_time
+       , a.ORDER_SOURCE_CHANNEL
+       , a.trans_channel
+       , a.country
+       , a.order_no
+       , a.trans_type
+       , a.trans_status
+       , a.comments
+       , a.RwsReferenceNo
+       , substr(a.trans_time, 1, 10)
+       , substr(a.trans_time, 1, 4)
+       , substr(a.trans_time, 6, 2)
+       , a.ta_id
+       , a.galaxy_customer_id
+       , a.company_name
+       , a.category
+       , a.commissionable_TA
+       , a.DICT_NAME_category_name
+       , a.customer_group
+       , a.dict_name_customer_group_name
+       , a.coba_plu
+       , a.sales_person
+       , a.market
+       , a.DICT_NAME_ta_market_name
+       , a.card_type
+       , a.plu_desc
+       , a.payment_reference_id
+       , a.delivery_unit_amount
+       , case
+             when a.payment_mode = 'eWallet'
+                 then 'Prepayment'
+             else a.payment_mode end
+
+       , a.delivery_mode
+       , a.payment_time
+       , to_char(to_date(a.trans_time, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm')
+       , a.main_ta_id
+       , a.ta_name
+       , a.trans_order_customer_ta_id
+       , concat(cast(trunc(c.gst_rate * 100) as int), '%')
+       , a.ds
+) -- [SAP] rws_all 结束（原语句结尾的分号移到下方 INSERT 末尾）
+, rws_sys as ( -- [SAP] 按 pams_booking_id（= order_no）关联订单桥表；桥表一个 reference_no 一行，不扇出；不 coalesce 兜底
+    select r.*
+         , o.has_psft
+         , o.has_sap
+    from rws_all r
+             left join rws_pams_report_uat.fct_order_fin_system o
+                       on o.reference_no = r.pams_booking_id
+                           and o.ds = '100031'
+)
+-- [SAP] 原 INSERT 目标不变；按 DDL 顺序列出 82 列 + source_system + ds（按位置写入）
+insert
+overwrite table rws_pams_report_uat.dws_Attractions_Sales_Report_RWS partition (ds)
+-- [SAP] PSFT 分支：原 82 列原值 + 'PSFT'
+select r.order_date_special_define, r.source, r.country_of_residence, r.pams_booking_id, r.galaxy_order_id
+     , r.order_status, r.order_date, r.order_year, r.order_month, r.order_week, r.order_day
+     , r.validity_start_date, r.validity_start_year, r.validity_start_quarter, r.validity_start_month
+     , r.validity_start_week, r.validity_start_day, r.show_time
+     , r.pams_customer_id, r.galaxy_customer_id, r.customer_name, r.category_type, r.category_name
+     , r.customer_group, r.customer_group_name, r.account_manager, r.ta_market, r.ta_market_name
+     , r.plu, r.plu_description, r.offer_code, r.item_description, r.age_group
+     , r.quantity_ordered, r.quantity_issued, r.quantity_used, r.ticket_balance, r.no_of_tickets_expired
+     , r.unit_price, r.total_amount_inc_gst, r.total_amount_exc_gst
+     , r.fixed_commission_amount_excl_gst, r.fixed_commission_gst, r.fixed_commission_inc_gst, r.net_sales_revenue
+     , r.commission_model, r.theme_park, r.day_admission, r.ticket_type, r.order_lead_time
+     , r.payment_mode, r.delivery_method, r.payment_date, r.trans_month, r.main_ta_id
+     , r.create_time, r.update_time, r.order_type, r.sub_customer_name, r.sub_customer_id, r.offer_name
+     , r.offer_quantity_ordered, r.offer_quantity_issued, r.offer_unit_price, r.total_amount_gst
+     , r.total_offer_amount_excl_gst, r.total_offer_gst_amount, r.total_offer_amount_incl_gst
+     , r.offer_commission_amount_excl_gst, r.offer_commission_gst_amount, r.offer_commission_amount_inc_gst
+     , r.payment_amount_by_plu, r.settlement_type, r.payment_reference_id, r.invoice_no
+     , r.created_by, r.user_role_for_created, r.process_by, r.user_role_for_process
+     , r.ta_reference_no, r.theme_park_name, r.gst_rate
+     , 'PSFT'                                                                         as source_system -- [SAP] 新列，ds 之前
+     , r.ds
+from rws_sys r
+where r.has_psft = 'Y' -- [SAP] 行归属只看订单桥表
+union all
+-- [SAP] SAP 分支：与 PSFT 分支列值完全相同（复用同一份分组结果），只有 source_system='SAP'；不加 DISTINCT
+select r.order_date_special_define, r.source, r.country_of_residence, r.pams_booking_id, r.galaxy_order_id
+     , r.order_status, r.order_date, r.order_year, r.order_month, r.order_week, r.order_day
+     , r.validity_start_date, r.validity_start_year, r.validity_start_quarter, r.validity_start_month
+     , r.validity_start_week, r.validity_start_day, r.show_time
+     , r.pams_customer_id, r.galaxy_customer_id, r.customer_name, r.category_type, r.category_name
+     , r.customer_group, r.customer_group_name, r.account_manager, r.ta_market, r.ta_market_name
+     , r.plu, r.plu_description, r.offer_code, r.item_description, r.age_group
+     , r.quantity_ordered, r.quantity_issued, r.quantity_used, r.ticket_balance, r.no_of_tickets_expired
+     , r.unit_price, r.total_amount_inc_gst, r.total_amount_exc_gst
+     , r.fixed_commission_amount_excl_gst, r.fixed_commission_gst, r.fixed_commission_inc_gst, r.net_sales_revenue
+     , r.commission_model, r.theme_park, r.day_admission, r.ticket_type, r.order_lead_time
+     , r.payment_mode, r.delivery_method, r.payment_date, r.trans_month, r.main_ta_id
+     , r.create_time, r.update_time, r.order_type, r.sub_customer_name, r.sub_customer_id, r.offer_name
+     , r.offer_quantity_ordered, r.offer_quantity_issued, r.offer_unit_price, r.total_amount_gst
+     , r.total_offer_amount_excl_gst, r.total_offer_gst_amount, r.total_offer_amount_incl_gst
+     , r.offer_commission_amount_excl_gst, r.offer_commission_gst_amount, r.offer_commission_amount_inc_gst
+     , r.payment_amount_by_plu, r.settlement_type, r.payment_reference_id, r.invoice_no
+     , r.created_by, r.user_role_for_created, r.process_by, r.user_role_for_process
+     , r.ta_reference_no, r.theme_park_name, r.gst_rate
+     , 'SAP'                                                                          as source_system -- [SAP] 新列，ds 之前
+     , r.ds
+from rws_sys r
+where r.has_sap = 'Y' -- [SAP] 行归属只看订单桥表
+;
+--report 4-1 end
+
+--report4, 4-2
+-- [SAP] 原 "insert overwrite table rws_pams_report_uat.dws_Attractions_Sales_Report_ta_tmp2 partition (ds)" 移到 CTE 之后
+with ta_all as ( -- [SAP] 原 4-2 ta_tmp2 主段 + BOCA 段，原样
+select f1.trans_time                                                                  as order_date_special_define -- [SAP] 补别名（ta_tmp2 DDL 第 1 列）
+     , case
+           when a.ORDER_SOURCE_CHANNEL = 'OTA'
+               then 'Partners API'
+           when a.ORDER_SOURCE_CHANNEL = 'Pams' or a.trans_channel = 'Pams'
+               then 'Partners Portal'
+           else ''
+    end                                                                               as source
+     , a.country                                                                      as country_of_residence
+     , a.order_no                                                                     as pams_booking_id
+     , case
+           when trans_type in ('revalidation', 'return revalidation') and trans_status = 'Complete'
+               then a.comments
+           else a.RwsReferenceNo
+    end                                                                               as galaxy_order_id
+     , case
+           when a.trans_status = 'Complete'
+               then 'Confirmed'
+           when a.trans_status = 'Confirmed' and a.trans_type = 'refund'
+               then 'Pending Refund'
+           when a.trans_status = 'Confirmed' and a.trans_type in ('revalidation', 'return revalidation')
+               then 'Pending order No.'
+           else a.trans_status
+    end                                                                               as order_status
+     , substr(a.trans_time, 1, 10)                                                    as order_date
+     , substr(a.trans_time, 1, 4)                                                     as order_year
+     , decode(substr(a.trans_time, 6, 2), '01', 'JAN', '02', 'FEB', '03', 'MAR', '04', 'APR', '05', 'MAY', '06', 'JUN'
+    , '07', 'JUL', '08', 'AUG', '09', 'SEP', '10', 'OCT', '11', 'NOV', '12', 'DEC')   as order_month
+     , cast(
+        trunc((datediff(to_date(substr(a.trans_time, 1, 10), 'yyyy-mm-dd'),
+                        to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd'),
+                        'dd')
+            + 1
+            + weekday(to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd'))) / 7)
+            +
+        case
+            when weekday(to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd')) = 6
+                then 0
+            else 1
+            end
+    as bigint
+       )                                                                              as order_week
+     , decode(weekday(to_date(substr(a.trans_time, 1, 10), 'yyyy-mm-dd')), 0, 'MON', 1, 'TUE', 2, 'WED', 3, 'THU', 4,
+              'FRI', 5, 'SAT', 6, 'SUN')                                              as order_day
+     , a.ValidFrom                                                                    as validity_start_date
+     , substr(a.ValidFrom, 1, 4)                                                      as validity_start_year
+     , decode(substr(a.ValidFrom, 6, 2), '01', 'Q1', '02', 'Q1', '03', 'Q1'
+    , '04', 'Q2', '05', 'Q2', '06', 'Q2'
+    , '07', 'Q3', '08', 'Q3', '09', 'Q3'
+    , '10', 'Q4', '11', 'Q4', '12', 'Q4')                                             as validity_start_quarter
+     , decode(substr(a.ValidFrom, 6, 2), '01', 'JAN', '02', 'FEB', '03', 'MAR', '04', 'APR', '05', 'MAY', '06', 'JUN'
+    , '07', 'JUL', '08', 'AUG', '09', 'SEP', '10', 'OCT', '11', 'NOV', '12', 'DEC')   as validity_start_month
+     , cast(
+        trunc((datediff(to_date(substr(a.ValidFrom, 1, 10), 'yyyy-mm-dd'),
+                        to_date(substr(a.ValidFrom, 1, 4) || '-01-01', 'yyyy-mm-dd'),
+                        'dd')
+            + 1
+            + weekday(to_date(substr(a.ValidFrom, 1, 4) || '-01-01', 'yyyy-mm-dd'))) / 7)
+            +
+        case
+            when weekday(to_date(substr(a.ValidFrom, 1, 4) || '-01-01', 'yyyy-mm-dd')) = 6
+                then 0
+            else 1
+            end
+    as bigint
+       )                                                                              as validity_start_week
+     , decode(weekday(to_date(substr(a.ValidFrom, 1, 10), 'yyyy-mm-dd')), 0, 'MON', 1, 'TUE', 2, 'WED', 3, 'THU', 4,
+              'FRI', 5, 'SAT', 6, 'SUN')                                              as validity_start_day
+     , a.sessiontime                                                                  as show_time
+     , a.offer_identifier                                                             as offer_code
+     , a.agegroup                                                                     as age_group
+     , a.park                                                                         as theme_park
+     , ''                                                                             as Day_Admission
+     , ''                                                                             as ticket_type
+     , case
+           when a.payment_mode = 'eWallet'
+               then 'Prepayment'
+           else a.payment_mode end                                                       payment_mode
+
+     , a.delivery_mode                                                                as delivery_method
+     , a.payment_time                                                                 as payment_date
+     , nvl(to_char(to_date(a.trans_time, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm'), '190001') as trans_month
+     , a.main_ta_id
+     , getdate()                                                                      as create_time
+     , getdate()                                                                      as update_time
+     , a.trans_type                                                                   as order_type
+     , a.ta_name                                                                      as sub_customer_name
+     , a.trans_order_customer_ta_id                                                   as sub_customer_id
+     , a.offer_name
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * a.calcu_offer_qty                                                               as offer_quantity_ordered
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * a.calcu_offer_qty                                                               as offer_quantity_issued
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    * a.calcu_offer_unit_price                                                        as offer_unit_price
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    *
+       (
+           a.calcu_offer_qty * a.calcu_offer_unit_price
+               -
+           round
+           (
+                   nvl(e.gst_rate, -1)
+                       / (1 + nvl(e.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                       * a.calcu_offer_qty * a.calcu_offer_unit_price
+               , 2
+           )
+           )                                                                          as total_offer_amount_excl_gst
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    *
+       (
+           round
+           (
+                   nvl(e.gst_rate, -1)
+                       / (1 + nvl(e.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                       * a.calcu_offer_qty * a.calcu_offer_unit_price
+               , 2
+           )
+           )                                                                          as total_offer_gst_amount
+     , case
+           when a.trans_type in ('refund', 'return revalidation')
+               then -1
+           else 1
+           end
+    *
+       (
+           a.calcu_offer_qty * a.calcu_offer_unit_price
+           )                                                                          as total_offer_amount_incl_gst
+     , case
+           when a.trans_type in ('revalidation', 'return revalidation')
+               then 0
+           when a.AttractionGroupType = 'Fixed'
+               and a.voucheronly = 'No' --and a.tickettype <> 'Voucher'
+               then (b.sum_commission_fee_amount - b.sum_commission_tax_amount)
+           else (a.sum_commission_fee_amount - a.sum_commission_tax_amount)
+    end                                                                               as offer_commission_amount_excl_gst
+     , case
+           when a.trans_type in ('revalidation', 'return revalidation')
+               then 0
+           when a.AttractionGroupType = 'Fixed'
+               and a.voucheronly = 'No' --and a.tickettype <> 'Voucher'
+               then b.sum_commission_tax_amount
+           else a.sum_commission_tax_amount
+    end                                                                               as offer_commission_gst_amount -- [SAP] 原别名 offer_comision_gst，按 ta_tmp2 DDL 改名（按位置写入，结果不变）
+     , case
+           when a.trans_type in ('revalidation', 'return revalidation')
+               then 0
+           when a.AttractionGroupType = 'Fixed'
+               and a.voucheronly = 'No' --and a.tickettype <> 'Voucher'
+               then b.sum_commission_fee_amount
+           else a.sum_commission_fee_amount
+    end                                                                               as offer_commission_amount_inc_gst
+     , a.card_type                                                                    as settlement_type
+     , a.payment_reference_id
+     , a.RwsReferenceNo                                                               as invoice_no
+     , a.create_by                                                                    as created_by -- [SAP] 补别名（ta_tmp2 DDL 列名）
+     , a.create_by_role_name_list                                                     as user_role_for_created
+     , a.approve_by                                                                   as process_by
+     , a.approve_by_role_name_list                                                    as user_role_for_process
+     , a.ta_reference_no
+     , a.ParkName                                                                     as theme_park_name
+     , a.company_name                                                                 as customer_name
+     , a.ta_id                                                                        as pams_customer_id
+     , concat(cast(trunc(e.gst_rate * 100) as int), '%')                                 gst_rate
+     , a.product_No
+     , a.ds
+from (select *
+      from rws_pams_report_uat.dws_Attractions_Sales_Report_TA_tmp
+      where order_no not in ('BME220318000005', 'BME220318000008')) a
+         left join
+     rws_pams_report_uat.dws_Attractions_Sales_sum_tmp4 b
+     on a.order_no = b.order_no
+         and a.offer_no = b.offer_no
+         and nvl(a.fee_id, 0) = nvl(b.fee_id, 0)
+         and b.ds = '100031'
+         left join
+     rws_pams_report_uat.dws_Attractions_Sales_sum_tmp5 c
+     on a.order_no = c.order_no
+         and nvl(a.fee_id, 0) = nvl(c.fee_id, 0)
+         and c.ds = '100031'
+         left join
+     rws_pams_report_uat.dws_Attractions_Sales_sum_tmp8 d
+     on a.order_no = d.order_no
+         and a.offer_no = d.offer_no
+         and nvl(a.agegroup, 0) = nvl(d.agegroup, 0)
+         and nvl(a.park, 0) = nvl(d.park, 0)
+         and nvl(a.fee_id, 0) = nvl(d.fee_id, 0)
+         and d.ds = '100031'
+         left join
+     (select order_No, max(gst_rate) / 100 gst_rate, ds
+      from rws_pams_report_uat.pams_agent_get_order_gst_rate_tmp
+      group by order_No, ds) e
+     on case
+            when a.ds <> '100031'
+                then '100031'
+            else '100031'
+            end = e.ds
+         and a.order_No = e.order_no
+         left join (select distinct order_No, trans_time
+                    from rws_pams_report_uat.dtp_pams_trans_trans_order
+                    where ds = '100031') f1
+                   on a.order_No = f1.order_No
+
+where a.ds = '100031'
+union all
+--添加 boca fee的记录
+select f1.trans_time
+     , case
+           when a.ORDER_SOURCE_CHANNEL = 'OTA'
+               then 'Partners API'
+           when a.ORDER_SOURCE_CHANNEL = 'Pams' or a.trans_channel = 'Pams'
+               then 'Partners Portal'
+           else ''
+    end                                                                               as source
+     , a.country                                                                      as country_of_residence
+     , a.order_no                                                                     as pams_booking_id
+     , case
+           when trans_type = 'revalidation' and trans_status = 'Complete'
+               then a.comments
+           else a.RwsReferenceNo
+    end                                                                               as galaxy_order_id
+     , case
+           when a.trans_status = 'Complete'
+               then 'Confirmed'
+           when a.trans_status = 'Confirmed' and a.trans_type = 'refund'
+               then 'Pending Refund'
+           when a.trans_status = 'Confirmed' and a.trans_type = 'revalidation'
+               then 'Pending order No.'
+           else a.trans_status
+    end                                                                               as order_status
+     , substr(a.trans_time, 1, 10)                                                    as order_date
+     , substr(a.trans_time, 1, 4)                                                     as order_year
+     , decode(substr(a.trans_time, 6, 2), '01', 'JAN', '02', 'FEB', '03', 'MAR', '04', 'APR', '05', 'MAY', '06', 'JUN'
+    , '07', 'JUL', '08', 'AUG', '09', 'SEP', '10', 'OCT', '11', 'NOV', '12', 'DEC')   as order_month
+     , cast(
+        trunc((datediff(to_date(substr(a.trans_time, 1, 10), 'yyyy-mm-dd'),
+                        to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd'),
+                        'dd')
+            + 1
+            + weekday(to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd'))) / 7)
+            +
+        case
+            when weekday(to_date(substr(a.trans_time, 1, 4) || '-01-01', 'yyyy-mm-dd')) = 6
+                then 0
+            else 1
+            end
+    as bigint
+       )                                                                              as order_week
+     , decode(weekday(to_date(substr(a.trans_time, 1, 10), 'yyyy-mm-dd')), 0, 'MON', 1, 'TUE', 2, 'WED', 3, 'THU', 4,
+              'FRI', 5, 'SAT', 6, 'SUN')                                              as order_day
+     , ''                                                                             as validity_start_date
+     , null                                                                           as validity_start_year
+     , ''                                                                             as validity_start_quarter
+     , ''                                                                             as validity_start_month
+     , null                                                                           as validity_start_week
+     , ''                                                                             as validity_start_day
+     , ''                                                                             as show_time
+     , ''                                                                             as offer_code
+     , ''                                                                             as age_group
+     , ''                                                                             as theme_park
+     , ''                                                                             as Day_Admission
+     , ''                                                                             as ticket_type
+     , case
+           when a.payment_mode = 'eWallet'
+               then 'Prepayment'
+           else a.payment_mode end                                                       payment_mode
+     , a.delivery_mode                                                                as delivery_method
+     , a.payment_time                                                                 as payment_date
+     , nvl(to_char(to_date(a.trans_time, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm'), '190001') as trans_month
+     , a.main_ta_id
+     , getdate()                                                                      as create_time
+     , getdate()                                                                      as update_time
+     , a.trans_type                                                                   as order_type
+     , a.ta_name                                                                      as sub_customer_name
+     , a.trans_order_customer_ta_id                                                   as sub_customer_id
+     , 'BOCA'                                                                         as offer_name
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_count)                                                           as offer_quantity_ordered
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_count)                                                           as offer_quantity_issued
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * a.delivery_unit_amount                                                          as offer_unit_price
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * (
+           sum(a.delivery_total_amount)
+               -
+           sum(
+                   round
+                   (
+                           nvl(c.gst_rate, -1)
+                               / (1 + nvl(c.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                               * a.delivery_unit_amount
+                       , 2
+                   )
+                       * a.delivery_count
+           )
+           )
+                                                                                      as total_offer_amount_excl_gst
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    *
+       sum(
+               round
+               (
+                       nvl(c.gst_rate, -1)
+                           / (1 + nvl(c.gst_rate, -1)) -- BME-2504 force division by 0 if gst_rate is not configured
+                           * a.delivery_unit_amount
+                   , 2
+               )
+                   * a.delivery_count
+       )                                                                              as total_offer_gst_amount
+     , case
+           when a.trans_type = 'refund'
+               then -1
+           else 1
+           end
+    * sum(a.delivery_total_amount)                                                    as total_offer_amount_incl_gst
+     , 0                                                                              as offer_commission_amount_excl_gst
+     , 0                                                                              as offer_commission_gst_amount
+     , 0                                                                              as offer_commission_amount_inc_gst
+     , a.card_type                                                                    as settlement_type
+     , a.payment_reference_id
+     , a.RwsReferenceNo                                                               as invoice_no
+     , ''                                                                             as create_by
+     , ''                                                                             as user_role_for_created
+     , ''                                                                             as process_by
+     , ''                                                                             as user_role_for_process
+     , ''                                                                             as ta_reference_no
+     , ''                                                                             as theme_park_name
+     , a.company_name                                                                 as customer_name
+     , a.ta_id                                                                        as pams_customer_id
+     , concat(cast(trunc(c.gst_rate * 100) as int), '%')                                 gst_rate
+     , null                                                                              product_no
+     , a.ds
+from rws_pams_report_uat.dws_boca_fee_tmp a
+         left join
+     (select order_No, max(gst_rate) / 100 gst_rate, ds
+      from rws_pams_report_uat.pams_agent_get_order_gst_rate_tmp
+      group by order_No, ds) c
+     on case
+            when a.ds <> '100031'
+                then '100031'
+            else '100031'
+            end = c.ds
+         and a.order_No = c.order_No
+         left join (select distinct order_No, trans_time
+                    from rws_pams_report_uat.dtp_pams_trans_trans_order
+                    where ds = '100031') f1
+                   on a.order_No = f1.order_No
+where a.coba_plu is not null
+  and a.delivery_unit_amount is not null
+  and a.delivery_count is not null
+  and a.delivery_total_amount is not null
+  and a.trans_type <> 'refund'
+  and a.ds = '100031'
+group by f1.trans_time
+       , a.ORDER_SOURCE_CHANNEL
+       , a.trans_channel
+       , a.country
+       , a.order_no
+       , a.trans_type
+       , a.trans_status
+       , a.comments
+       , a.RwsReferenceNo
+       , substr(a.trans_time, 1, 10)
+       , substr(a.trans_time, 1, 4)
+       , substr(a.trans_time, 6, 2)
+       , case
+             when a.payment_mode = 'eWallet'
+                 then 'Prepayment'
+             else a.payment_mode end
+       , a.delivery_mode
+       , a.payment_time
+       , to_char(to_date(a.trans_time, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm')
+       , a.main_ta_id
+       , a.ta_name
+       , a.card_type
+       , a.payment_reference_id
+       , a.trans_order_customer_ta_id
+       , a.company_name
+       , a.ta_id
+       , a.delivery_unit_amount
+       , concat(cast(trunc(c.gst_rate * 100) as int), '%')
+       , a.ds
+) -- [SAP] ta_all 结束（原语句结尾的分号移到下方 INSERT 末尾）
+, ta_sys as ( -- [SAP] 按 pams_booking_id（= order_no）关联订单桥表；不扇出；不 coalesce 兜底
+    select t.*
+         , o.has_psft
+         , o.has_sap
+    from ta_all t
+             left join rws_pams_report_uat.fct_order_fin_system o
+                       on o.reference_no = t.pams_booking_id
+                           and o.ds = '100031'
+)
+-- [SAP] 原 INSERT 目标不变；按 ta_tmp2 DDL 顺序列出 56 列 + source_system + ds（按位置写入）
+insert
+overwrite table rws_pams_report_uat.dws_Attractions_Sales_Report_ta_tmp2 partition (ds)
+-- [SAP] PSFT 分支：原 56 列原值 + 'PSFT'
+select r.order_date_special_define, r.source, r.country_of_residence, r.pams_booking_id, r.galaxy_order_id
+     , r.order_status, r.order_date, r.order_year, r.order_month, r.order_week, r.order_day
+     , r.validity_start_date, r.validity_start_year, r.validity_start_quarter, r.validity_start_month
+     , r.validity_start_week, r.validity_start_day, r.show_time
+     , r.offer_code, r.age_group, r.theme_park, r.day_admission, r.ticket_type
+     , r.payment_mode, r.delivery_method, r.payment_date, r.trans_month, r.main_ta_id
+     , r.create_time, r.update_time, r.order_type, r.sub_customer_name, r.sub_customer_id, r.offer_name
+     , r.offer_quantity_ordered, r.offer_quantity_issued, r.offer_unit_price
+     , r.total_offer_amount_excl_gst, r.total_offer_gst_amount, r.total_offer_amount_incl_gst
+     , r.offer_commission_amount_excl_gst, r.offer_commission_gst_amount, r.offer_commission_amount_inc_gst
+     , r.settlement_type, r.payment_reference_id, r.invoice_no
+     , r.created_by, r.user_role_for_created, r.process_by, r.user_role_for_process
+     , r.ta_reference_no, r.theme_park_name, r.customer_name, r.pams_customer_id, r.gst_rate, r.product_no
+     , 'PSFT'                                                                         as source_system -- [SAP] 新列，product_no 之后、ds 之前
+     , r.ds
+from ta_sys r
+where r.has_psft = 'Y' -- [SAP] 行归属只看订单桥表
+union all
+-- [SAP] SAP 分支：与 PSFT 分支列值完全相同，只有 source_system='SAP'；不加 DISTINCT
+select r.order_date_special_define, r.source, r.country_of_residence, r.pams_booking_id, r.galaxy_order_id
+     , r.order_status, r.order_date, r.order_year, r.order_month, r.order_week, r.order_day
+     , r.validity_start_date, r.validity_start_year, r.validity_start_quarter, r.validity_start_month
+     , r.validity_start_week, r.validity_start_day, r.show_time
+     , r.offer_code, r.age_group, r.theme_park, r.day_admission, r.ticket_type
+     , r.payment_mode, r.delivery_method, r.payment_date, r.trans_month, r.main_ta_id
+     , r.create_time, r.update_time, r.order_type, r.sub_customer_name, r.sub_customer_id, r.offer_name
+     , r.offer_quantity_ordered, r.offer_quantity_issued, r.offer_unit_price
+     , r.total_offer_amount_excl_gst, r.total_offer_gst_amount, r.total_offer_amount_incl_gst
+     , r.offer_commission_amount_excl_gst, r.offer_commission_gst_amount, r.offer_commission_amount_inc_gst
+     , r.settlement_type, r.payment_reference_id, r.invoice_no
+     , r.created_by, r.user_role_for_created, r.process_by, r.user_role_for_process
+     , r.ta_reference_no, r.theme_park_name, r.customer_name, r.pams_customer_id, r.gst_rate, r.product_no
+     , 'SAP'                                                                          as source_system -- [SAP] 新列，product_no 之后、ds 之前
+     , r.ds
+from ta_sys r
+where r.has_sap = 'Y' -- [SAP] 行归属只看订单桥表
+;
+
+insert
+overwrite table rws_pams_report_uat.dws_Attractions_Sales_Report_TA partition (ds)
+select NULLIF(order_date_special_define, ''),
+       source,
+       country_of_residence,
+       pams_booking_id,
+       galaxy_order_id,
+       order_status,
+       NULLIF(order_date, ''),
+       order_year,
+       order_month,
+       order_week,
+       order_day,
+       NULLIF(validity_start_date, ''),
+       validity_start_year,
+       validity_start_quarter,
+       validity_start_month,
+       validity_start_week,
+       validity_start_day,
+       NULLIF(show_time, ''),
+       offer_code,
+       age_group,
+       theme_park,
+       day_admission,
+       ticket_type,
+       payment_mode,
+       delivery_method,
+       NULLIF(payment_date, ''),
+       trans_month,
+       main_ta_id,
+       NULLIF(create_time, ''),
+       NULLIF(update_time, ''),
+       order_type,
+       sub_customer_name,
+       sub_customer_id,
+       offer_name,
+       offer_quantity_ordered,
+       offer_quantity_issued,
+       offer_unit_price,
+       total_offer_amount_excl_gst,
+       total_offer_gst_amount,
+       total_offer_amount_incl_gst,
+       offer_commission_amount_excl_gst,
+       offer_commission_gst_amount,
+       offer_commission_amount_inc_gst,
+       settlement_type,
+       payment_reference_id,
+       invoice_no,
+       created_by,
+       user_role_for_created,
+       process_by,
+       user_role_for_process,
+       ta_reference_no,
+       substr(theme_park_name, 1, 127) theme_park_name,
+       customer_name,
+       pams_customer_id,
+       gst_rate,
+       source_system, -- [SAP] 新列：gst_rate 之后、ds 之前
+       ds
+from (select order_date_special_define,
+             source,
+             country_of_residence,
+             pams_booking_id,
+             galaxy_order_id,
+             order_status,
+             order_date,
+             order_year,
+             order_month,
+             order_week,
+             order_day,
+             validity_start_date,
+             validity_start_year,
+             validity_start_quarter,
+             validity_start_month,
+             validity_start_week,
+             validity_start_day,
+             show_time,
+             offer_code,
+             replace(wm_concat('|', age_group), '|', '')   age_group,
+             wm_concat(',', theme_park)                    theme_park,
+             day_admission,
+             ticket_type,
+             payment_mode,
+             delivery_method,
+             payment_date,
+             trans_month,
+             main_ta_id,
+             create_time,
+             update_time,
+             order_type,
+             sub_customer_name,
+             sub_customer_id,
+             offer_name,
+             offer_quantity_ordered,
+             offer_quantity_issued,
+             offer_unit_price,
+             total_offer_amount_excl_gst,
+             total_offer_gst_amount,
+             total_offer_amount_incl_gst,
+             sum(nvl(offer_commission_amount_excl_gst, 0)) offer_commission_amount_excl_gst,
+             sum(nvl(offer_commission_gst_amount, 0))      offer_commission_gst_amount,
+             sum(nvl(offer_commission_amount_inc_gst, 0))  offer_commission_amount_inc_gst,
+             settlement_type,
+             payment_reference_id,
+             invoice_no,
+             created_by,
+             user_role_for_created,
+             process_by,
+             user_role_for_process,
+             ta_reference_no,
+             wm_concat(',', theme_park_name)               theme_park_name,
+             customer_name,
+             pams_customer_id,
+             gst_rate,
+             product_No,
+             source_system, -- [SAP] 带出 ta_tmp2 的 source_system
+             ds
+      from rws_pams_report_uat.dws_Attractions_Sales_Report_ta_tmp2
+      where ds = 100031
+      group by order_date_special_define,
+               source,
+               country_of_residence,
+               pams_booking_id,
+               galaxy_order_id,
+               order_status,
+               order_date,
+               order_year,
+               order_month,
+               order_week,
+               order_day,
+               validity_start_date,
+               validity_start_year,
+               validity_start_quarter,
+               validity_start_month,
+               validity_start_week,
+               validity_start_day,
+               show_time,
+               offer_code,
+               -- theme_park,
+               day_admission,
+               ticket_type,
+               payment_mode,
+               delivery_method,
+               payment_date,
+               trans_month,
+               main_ta_id,
+               create_time,
+               update_time,
+               order_type,
+               sub_customer_name,
+               sub_customer_id,
+               offer_name,
+               offer_quantity_ordered,
+               offer_quantity_issued,
+               offer_unit_price,
+               total_offer_amount_excl_gst,
+               total_offer_gst_amount,
+               total_offer_amount_incl_gst,
+               settlement_type,
+               payment_reference_id,
+               invoice_no,
+               created_by,
+               user_role_for_created,
+               process_by,
+               user_role_for_process,
+               ta_reference_no,
+               --theme_park_name,
+               customer_name,
+               pams_customer_id,
+               gst_rate,
+               product_No,
+               source_system, -- [SAP] 进 GROUP BY：wm_concat 与佣金 sum 只在同一系统内合并，PSFT 结果不变
+               ds) a1;

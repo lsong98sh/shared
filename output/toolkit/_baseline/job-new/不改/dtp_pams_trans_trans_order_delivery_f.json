@@ -1,0 +1,104 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "id",
+                    "order_no",
+                    "offer_id",
+                    "trans_month",
+                    "delivery_mode",
+                    "collection_date",
+                    "country",
+                    "reference_no",
+                    "first_name",
+                    "last_name",
+                    "contact_no",
+                    "coba_plu",
+                    "delivery_unit_amount",
+                    "delivery_count",
+                    "delivery_total_amount",
+                    "delivery_order_no",
+                    "create_time",
+                    "update_time",
+                    "email"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_TRANSACTION",
+                        "table": [
+                            "trans_order_delivery"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "id",
+                    "order_no",
+                    "offer_id",
+                    "trans_month",
+                    "delivery_mode",
+                    "collection_date",
+                    "country",
+                    "reference_no",
+                    "first_name",
+                    "last_name",
+                    "contact_no",
+                    "coba_plu",
+                    "delivery_unit_amount",
+                    "delivery_count",
+                    "delivery_total_amount",
+                    "delivery_order_no",
+                    "create_time",
+                    "update_time",
+                    "email"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_trans_trans_order_delivery",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

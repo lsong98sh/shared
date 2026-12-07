@@ -1,0 +1,647 @@
+--@exclude_output=rws_pams_report_uat.dws_pams_data_monitor_imput_result
+--@exclude_output=rws_pams_report_uat.tmp_fin_check_result
+--@exclude_output=rws_pams_report_uat.tmp_fin_check_flow
+--@exclude_output=rws_pams_report_uat.tmp_fin_check_switch
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_account_book
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_ta_mapping
+--@exclude_input=rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping
+--@exclude_input=rws_pams_report_uat.fct_agent_buyer_created_tax_invoice_di
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_ta_company_info
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee_commodity
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee
+--@exclude_input=rws_pams_report_uat.dws_boca_fee_tmp
+--@exclude_input=rws_pams_report_uat.dws_fixed_commission_rws_tmp6
+--@exclude_input=rws_pams_report_uat.fct_trans_sub_order_product_di
+--@exclude_input=rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date
+--@exclude_input=rws_pams_report_uat.fct_acct_book_flow_di
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_account_book_flow
+--MaxCompute_SQL
+--********************************************************************--
+--所属主题: PAMS 财务报表 / PSFT-SAP 拆行改造 第 0 步公共基础
+--功能描述: 0.2 pams_check_finance_system_set（桥表检查，只告警，不阻断导出）
+--          结果写入 dws_pams_data_monitor_imput_result（不加列），issue_item_id 分配见 ../../字段变更清单.md 0.5：
+--            3 逐日对比（日桥表、订单桥表与前一天留存比较，按 fin_system_rule 计数）        OK / WARN
+--            4 不变量 (a)-(h)                                                                OK / ERROR
+--            5 完整性（has_* 为 NULL、订单桥表缺单、键唯一、日桥表覆盖、AR_CREDIT 无 FLIPTOPUP_*）OK / ERROR
+--            6 SAP 单号（缺佣金 / flip 单号，排除 PENDING_；extra_no_cnt>0；同单既有销售单又有贷项单）；
+--              flip 流水与 agent_fliptopup_fee(_commodity) 的存在性核对（6.7 / 6.8）                     OK / WARN
+--            7 BCI（processing 超 1 天、source_system 与 filename 都为空、SAP 单号与 PSFT filename 重号等）OK / WARN / ERROR
+--            9 ta_mapping 一致性（流水 / account_book 的 SAP id 与 agent_ta_mapping.sap_* 不一致）    OK / WARN
+--          每个子检查一行：issue_description = '<检查编号> <说明> cnt=<计数>'，计数为 0 时 status='OK'；
+--          只计数的信息行（如规则分布、豁免计数）status 恒为 'OK'。明细用 md 中的排查 SQL 现查。
+--上游    : pams_generate_finance_system_set、pams_generate_acctbookflow_fct_tables_1.2、pams_generate_ticket_pre_tables_2.1.1、
+--          dtp_pams_agent_agent_ta_mapping_f、dtp_pams_agent_agent_fliptopup_fee_f、dtp_pams_agent_agent_fliptopup_fee_commodity_f、
+--          pams_data_monitor_imput_result（防止其 insert overwrite partition(ds=${bizdate}) 冲掉本节点写入的行，见 md 第 1 节）
+--调度    : 0 0 0 * * ?（由上游驱动）
+--创建者  : design-peng
+--创建日期: 2026-11-04
+--修改日期	修改人	修改内容
+--20261104	design-peng	新建（SAP 改造第 0 步）
+--********************************************************************--
+
+-- =====================================================================
+-- 0. 检查用流水基表：桥表 + ods 流水的写入时间 / 金额 / 账户，附生产切换时间与路由上线后的第一条标记流水
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_fin_check_switch;
+-- 生产切换点：PROD_SWITCH override 的 start_time（ts），以及切换前最后一条流水的 id（sw_fid）。
+-- 时间线一律按 account_book_flow_id：PAMS_ACCOUNT_BOOK_FLOW_UPDATE 会改写少量历史流水的 create_time，
+-- 所以“切换之后”定义为 account_book_flow_id > sw_fid（切换前写入的最大 flow id），而不是 create_time >= ts。
+-- 没有 ACTIVE 的 PROD_SWITCH 时 ts / sw_fid 为 NULL，全部流水视为 PSFT primary。
+create table rws_pams_report_uat.tmp_fin_check_switch lifecycle 3 as
+select /*+ mapjoin(b, c) */
+       a.k
+     , a.ts
+     , b.sw_fid
+     , c.first_marker_id
+from (select 1 as k, min(start_time) as ts
+      from rws_pams_report_uat.dim_report_finance_system_override
+      where status = 'ACTIVE'
+        and override_tag = 'PROD_SWITCH') a
+         left join (select /*+ mapjoin(o) */ 1 as k, max(x.account_book_flow_id) as sw_fid
+                    from rws_pams_report_uat.dtp_pams_agent_account_book_flow x
+                             join (select min(start_time) as ts
+                                   from rws_pams_report_uat.dim_report_finance_system_override
+                                   where status = 'ACTIVE'
+                                     and override_tag = 'PROD_SWITCH') o
+                                  on substr(cast(x.create_time as string), 1, 19) < o.ts
+                    where x.ds = '100031') b
+                   on a.k = b.k
+         left join (select 1 as k, min(y.account_book_flow_id) as first_marker_id
+                    from rws_pams_report_uat.fct_acct_book_flow_fin_system y
+                    where y.ds = '100031'
+                      and nullif(trim(y.finance_system), '') is not null
+                      and y.account_book_type in ('E_WALLET', 'AR_CREDIT')) c
+                   on a.k = c.k;
+
+drop table if exists rws_pams_report_uat.tmp_fin_check_flow;
+create table rws_pams_report_uat.tmp_fin_check_flow lifecycle 3 as
+select /*+ mapjoin(sw) */
+       f.account_book_flow_id
+     , f.account_book_id
+     , f.account_book_type
+     , f.tran_type
+     , f.transaction_id
+     , f.reference_no
+     , f.biz_date
+     , f.finance_system
+     , f.fin_system_rule
+     , f.has_psft
+     , f.has_sap
+     , f.psft_id
+     , f.sap_id
+     , f.psft_id_is_pending
+     , f.sap_id_is_pending
+     , f.cc_conflict
+     , a.account_id
+     , a.charge
+     , substr(cast(a.create_time as string), 1, 19)                                 as ctime
+     , sw.ts                                                                         -- 生产切换时间，没有时为 NULL
+     , sw.first_marker_id                                                            -- 路由上线后的第一条新路径流水
+     , case when sw.sw_fid is not null and f.account_book_flow_id > sw.sw_fid
+            then 'Y' else 'N' end                                                    as after_switch
+     , case when sw.sw_fid is not null and f.account_book_flow_id > sw.sw_fid
+            then 'SAP' else 'PSFT' end                                               as primary_sys
+from (select x.*, 1 as k
+      from rws_pams_report_uat.fct_acct_book_flow_fin_system x
+      where x.ds = '100031') f
+         left join rws_pams_report_uat.dtp_pams_agent_account_book_flow a
+                   on f.account_book_flow_id = a.account_book_flow_id
+                       and a.ds = '100031'
+         left join rws_pams_report_uat.tmp_fin_check_switch sw   -- 1 行，mapjoin 广播，不会把流水打到同一个 reducer
+                   on f.k = sw.k;
+
+-- =====================================================================
+-- 1. 计算全部检查项：iid（issue_item_id）、item（说明）、cnt（计数）、lvl（cnt>0 时的状态）
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_fin_check_result;
+create table rws_pams_report_uat.tmp_fin_check_result lifecycle 3 as
+select iid, item, cnt, lvl
+from (
+    -- -----------------------------------------------------------------
+    -- issue 3：逐日对比（今天的桥表 vs 昨天的留存 ds=${bizdate}-1，覆盖所有日期）
+    -- -----------------------------------------------------------------
+    select '3' as iid, '(3.0) baseline day_hist rows (yesterday)' as item, count(1) as cnt, 'OK' as lvl
+    from rws_pams_report_uat.dws_finance_system_day_hist
+    where ds = to_char(dateadd(to_date('${bizdate}', 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+    union all
+    select '3', '(3.1) day system set changed vs yesterday (all rules)', count(1), 'WARN'
+    from rws_pams_report_uat.fct_acct_book_day_fin_system t
+             join rws_pams_report_uat.dws_finance_system_day_hist h
+                  on t.biz_date = h.biz_date
+                      and h.ds = to_char(dateadd(to_date('${bizdate}', 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+    where t.ds = '100031'
+      and (t.has_psft <> h.has_psft or t.has_sap <> h.has_sap)
+    union all
+    select '3', concat('(3.1) day system set changed, today rule=', t.fin_system_rule), count(1), 'WARN'
+    from rws_pams_report_uat.fct_acct_book_day_fin_system t
+             join rws_pams_report_uat.dws_finance_system_day_hist h
+                  on t.biz_date = h.biz_date
+                      and h.ds = to_char(dateadd(to_date('${bizdate}', 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+    where t.ds = '100031'
+      and (t.has_psft <> h.has_psft or t.has_sap <> h.has_sap)
+    group by t.fin_system_rule
+    union all
+    -- 当天切换：bizdate 当天与前一天的系统集合不同（正常切换也会出现，WARN 提示人工确认）
+    select '3', '(3.2) day switch: bizdate set differs from previous day', count(1), 'WARN'
+    from rws_pams_report_uat.fct_acct_book_day_fin_system t
+             join rws_pams_report_uat.fct_acct_book_day_fin_system p
+                  on p.biz_date = to_char(dateadd(to_date(t.biz_date, 'yyyy-mm-dd'), -1, 'dd'), 'yyyy-mm-dd')
+                      and p.ds = '100031'
+    where t.ds = '100031'
+      and t.biz_date = to_char(to_date('${bizdate}', 'yyyymmdd'), 'yyyy-mm-dd')
+      and (t.has_psft <> p.has_psft or t.has_sap <> p.has_sap)
+    union all
+    select '3', '(3.3) order system set changed vs yesterday (all rules)', count(1), 'WARN'
+    from rws_pams_report_uat.fct_order_fin_system t
+             join rws_pams_report_uat.dws_finance_system_order_hist h
+                  on t.reference_no = h.reference_no
+                      and h.ds = to_char(dateadd(to_date('${bizdate}', 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+    where t.ds = '100031'
+      and (t.has_psft <> h.has_psft or t.has_sap <> h.has_sap)
+    union all
+    select '3', concat('(3.3) order system set changed, today rule=', t.fin_system_rule), count(1), 'WARN'
+    from rws_pams_report_uat.fct_order_fin_system t
+             join rws_pams_report_uat.dws_finance_system_order_hist h
+                  on t.reference_no = h.reference_no
+                      and h.ds = to_char(dateadd(to_date('${bizdate}', 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+    where t.ds = '100031'
+      and (t.has_psft <> h.has_psft or t.has_sap <> h.has_sap)
+    group by t.fin_system_rule
+    union all
+    select '3', '(3.4) order disappeared vs yesterday', count(1), 'WARN'
+    from rws_pams_report_uat.dws_finance_system_order_hist h
+             left join (select reference_no from rws_pams_report_uat.fct_order_fin_system where ds = '100031') t
+                       on h.reference_no = t.reference_no
+    where h.ds = to_char(dateadd(to_date('${bizdate}', 'yyyymmdd'), -1, 'dd'), 'yyyymmdd')
+      and t.reference_no is null
+    union all
+    -- 规则分布（信息行，上线顺序第 2 步“空跑看分布”）
+    select '3', concat('(3.9) flow rule dist ', fin_system_rule, ' P=', has_psft, ' S=', has_sap), count(1), 'OK'
+    from rws_pams_report_uat.fct_acct_book_flow_fin_system
+    where ds = '100031'
+    group by fin_system_rule, has_psft, has_sap
+    union all
+    select '3', concat('(3.9) order rule dist ', fin_system_rule, ' P=', has_psft, ' S=', has_sap), count(1), 'OK'
+    from rws_pams_report_uat.fct_order_fin_system
+    where ds = '100031'
+    group by fin_system_rule, has_psft, has_sap
+    union all
+    select '3', concat('(3.9) day rule dist ', fin_system_rule, ' P=', has_psft, ' S=', has_sap), count(1), 'OK'
+    from rws_pams_report_uat.fct_acct_book_day_fin_system
+    where ds = '100031'
+    group by fin_system_rule, has_psft, has_sap
+
+    -- -----------------------------------------------------------------
+    -- issue 4：不变量
+    -- -----------------------------------------------------------------
+    union all
+    select '4', '(a) MARKER flow with both PSFT and SAP id empty', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where fin_system_rule = 'MARKER' and psft_id is null and sap_id is null
+    union all
+    -- primary 系统按生产切换时间推断：切换前 PSFT、切换后 SAP；线下充值（ERP 发起）除外
+    select '4', '(b) MARKER flow missing primary system id (excl. OFFLINE_TOPUP)', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where fin_system_rule = 'MARKER'
+      and tran_type <> 'OFFLINE_TOPUP'
+      and ((primary_sys = 'PSFT' and psft_id is null) or (primary_sys = 'SAP' and sap_id is null))
+    union all
+    select '4', '(c) FLIPTOPUP_* flow with has_psft=Y', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where tran_type in ('FLIPTOPUP_KICK_BACK', 'FLIPTOPUP_RETURN') and has_psft = 'Y'
+    union all
+    select '4', '(d) flow with has_psft=N and has_sap=N', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where has_psft = 'N' and has_sap = 'N'
+    union all
+    select '4', '(e) credit card flow neighbour markers disagree (cc_conflict)', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where cc_conflict = 'Y'
+    union all
+    -- 只告警 primary 系统的旧占位（> 3 天）；shadow 系统的占位是正常现象，不告警
+    select '4', '(f) primary system PENDING_ placeholder older than 3 days', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where fin_system_rule = 'MARKER'
+      and ((primary_sys = 'PSFT' and psft_id_is_pending = 'Y') or (primary_sys = 'SAP' and sap_id_is_pending = 'Y'))
+      and datediff(to_date('${bizdate}', 'yyyymmdd'), to_date(substr(ctime, 1, 10), 'yyyy-mm-dd'), 'dd') > 3
+    union all
+    -- 切换之后 = account_book_flow_id > 切换前最后一条流水的 id（见第 0 段）；切换之后不再有任何豁免（含 AR_CREDIT LEGACY OFFLINE_TOPUP）
+    select '4', '(g1) LEGACY non-credit-card flow written after PROD_SWITCH', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where after_switch = 'Y'
+      and fin_system_rule = 'LEGACY'
+      and account_book_type <> 'CREDIT_CARD'
+    union all
+    -- (g) 的时间点统一用生产切换时间（契约 0.4：PROD_SWITCH 的 start_time 就是检查 (g) 的切换时间）；
+    -- PSFT 仍为 primary 的并行期，redress / REFUND_REVERSAL 仍是合法的 PSFT 修数，只在 (g5) 计数
+    select '4', '(g2) new redress / REFUND_REVERSAL flow (PSFT_FIX) written after PROD_SWITCH', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where after_switch = 'Y'
+      and fin_system_rule = 'PSFT_FIX'
+    union all
+    select '4', '(g5) info: PSFT_FIX flow after routing go-live while PSFT primary', count(1), 'OK'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where fin_system_rule = 'PSFT_FIX'
+      and first_marker_id is not null and account_book_flow_id > first_marker_id
+      and primary_sys = 'PSFT'
+    union all
+    select '4', '(g3) exempt: AR_CREDIT LEGACY OFFLINE_TOPUP while PSFT primary (count only)', count(1), 'OK'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where fin_system_rule = 'LEGACY'
+      and account_book_type = 'AR_CREDIT' and tran_type = 'OFFLINE_TOPUP'
+      and first_marker_id is not null and account_book_flow_id > first_marker_id
+      and primary_sys = 'PSFT'
+    union all
+    -- 信息行（只计数，不告警）：PSFT 为 primary 期间旧路径写入的其他 LEGACY 流水（INTERNAL_AR_OFFLINE_PAYMENT、GST-ext job 等），
+    -- 方案 (g) 只对切换之后的 LEGACY 报错，这里只给上线前空跑看分布用
+    select '4', '(g4) info: other LEGACY non-credit-card flow after routing go-live while PSFT primary', count(1), 'OK'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where fin_system_rule = 'LEGACY'
+      and account_book_type <> 'CREDIT_CARD'
+      and not (account_book_type = 'AR_CREDIT' and tran_type = 'OFFLINE_TOPUP')
+      and first_marker_id is not null and account_book_flow_id > first_marker_id
+      and primary_sys = 'PSFT'
+    union all
+    select '4', '(h) credit card flow carrying a finance id', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where account_book_type = 'CREDIT_CARD'
+      and (psft_id is not null or sap_id is not null)
+
+    -- -----------------------------------------------------------------
+    -- issue 5：完整性
+    -- -----------------------------------------------------------------
+    union all
+    select '5', '(5.1) fct_acct_book_flow_di flow with has_psft/has_sap NULL', count(distinct account_book_flow_id), 'ERROR'
+    from rws_pams_report_uat.fct_acct_book_flow_di
+    where ds = '100031' and (has_psft is null or has_sap is null)
+    union all
+    select '5', '(5.2) fct_acct_book_flow_di_update_transaction_date flow with has_psft/has_sap NULL',
+           count(distinct account_book_flow_id), 'ERROR'
+    from rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date
+    where ds = '100031' and (has_psft is null or has_sap is null)
+    union all
+    select '5', '(5.3) fct_trans_sub_order_product_di order_no missing in order bridge', count(distinct a.order_no), 'ERROR'
+    from rws_pams_report_uat.fct_trans_sub_order_product_di a
+             left join (select reference_no from rws_pams_report_uat.fct_order_fin_system where ds = '100031') o
+                       on a.order_no = o.reference_no
+    where nullif(trim(a.order_no), '') is not null and o.reference_no is null
+    union all
+    select '5', '(5.4) dws_fixed_commission_rws_tmp6 order_no missing in order bridge', count(distinct a.order_no), 'ERROR'
+    from rws_pams_report_uat.dws_fixed_commission_rws_tmp6 a
+             left join (select reference_no from rws_pams_report_uat.fct_order_fin_system where ds = '100031') o
+                       on a.order_no = o.reference_no
+    where nullif(trim(a.order_no), '') is not null and o.reference_no is null
+    union all
+    select '5', '(5.5) dws_boca_fee_tmp order_no missing in order bridge', count(distinct a.order_no), 'ERROR'
+    from rws_pams_report_uat.dws_boca_fee_tmp a
+             left join (select reference_no from rws_pams_report_uat.fct_order_fin_system where ds = '100031') o
+                       on a.order_no = o.reference_no
+    where nullif(trim(a.order_no), '') is not null and o.reference_no is null
+    union all
+    select '5', '(5.6) order bridge duplicated reference_no', count(1) - count(distinct reference_no), 'ERROR'
+    from rws_pams_report_uat.fct_order_fin_system
+    where ds = '100031'
+    union all
+    select '5', '(5.7) flow bridge duplicated account_book_flow_id', count(1) - count(distinct account_book_flow_id), 'ERROR'
+    from rws_pams_report_uat.fct_acct_book_flow_fin_system
+    where ds = '100031'
+    union all
+    select '5', '(5.8) day bridge duplicated biz_date', count(1) - count(distinct biz_date), 'ERROR'
+    from rws_pams_report_uat.fct_acct_book_day_fin_system
+    where ds = '100031'
+    union all
+    -- 汇总报表（3.3.1 / 3.7）的输入日期都要能在日桥表找到
+    -- EW Summary（3.3.1 report 6 / 3.7）读 _update_transaction_date；AR Summary（report 5）读 fct_acct_book_flow_di
+    select '5', '(5.9) EW summary input date missing in day bridge', count(distinct a.d), 'ERROR'
+    from (select substr(cast(status_time as string), 1, 10) as d
+          from rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date
+          where ds = '100031' and account_book_type = 'E_WALLET' and status_time is not null) a
+             left join (select biz_date from rws_pams_report_uat.fct_acct_book_day_fin_system where ds = '100031') d
+                       on a.d = d.biz_date
+    where d.biz_date is null
+    union all
+    select '5', '(5.9) AR summary input date missing in day bridge', count(distinct a.d), 'ERROR'
+    from (select substr(cast(status_time as string), 1, 10) as d
+          from rws_pams_report_uat.fct_acct_book_flow_di
+          where ds = '100031' and account_book_type = 'AR_CREDIT' and status_time is not null) a
+             left join (select biz_date from rws_pams_report_uat.fct_acct_book_day_fin_system where ds = '100031') d
+                       on a.d = d.biz_date
+    where d.biz_date is null
+    union all
+    select '5', '(5.10) FLIPTOPUP_* flow on AR_CREDIT', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_fin_check_flow
+    where account_book_type = 'AR_CREDIT' and tran_type in ('FLIPTOPUP_KICK_BACK', 'FLIPTOPUP_RETURN')
+
+    -- -----------------------------------------------------------------
+    -- issue 6：SAP 单号（排除 sap_id 为 PENDING_：shadow 未绑定时 FinanceSalesSyncService 不写 mapping）
+    --          只看 biz_date <= bizdate 的流水（02:30 的 SapGenerateBciFileV3 之后才有单号）
+    -- -----------------------------------------------------------------
+    union all
+    select '6', '(6.1) has_sap=Y COMMISSION_KICK_BACK missing SAP commission invoice (sale)', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_fin_check_flow f
+             left join (select * from rws_pams_report_uat.fct_order_sap_invoice_no where ds = '100031') si
+                       on f.reference_no = si.order_no
+    where f.has_sap = 'Y' and f.sap_id_is_pending = 'N'
+      and f.tran_type = 'COMMISSION_KICK_BACK'
+      and f.biz_date <= to_char(to_date('${bizdate}', 'yyyymmdd'), 'yyyy-mm-dd')
+      and si.sap_commission_invoice_no_sale is null
+    union all
+    select '6', '(6.2) has_sap=Y COMMISSION_RETURN missing SAP commission invoice (cn)', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_fin_check_flow f
+             left join (select * from rws_pams_report_uat.fct_order_sap_invoice_no where ds = '100031') si
+                       on f.reference_no = si.order_no
+    where f.has_sap = 'Y' and f.sap_id_is_pending = 'N'
+      and f.tran_type = 'COMMISSION_RETURN'
+      and f.biz_date <= to_char(to_date('${bizdate}', 'yyyymmdd'), 'yyyy-mm-dd')
+      and si.sap_commission_invoice_no_cn is null
+    union all
+    select '6', '(6.3) has_sap=Y E_WALLET FLIPTOPUP_KICK_BACK (charge<>0) missing PTU', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_fin_check_flow f
+             left join (select * from rws_pams_report_uat.fct_order_sap_invoice_no where ds = '100031') si
+                       on f.reference_no = si.order_no
+    where f.has_sap = 'Y' and f.sap_id_is_pending = 'N'
+      and f.account_book_type = 'E_WALLET' and f.tran_type = 'FLIPTOPUP_KICK_BACK'
+      and nvl(f.charge, 0) <> 0
+      and f.biz_date <= to_char(to_date('${bizdate}', 'yyyymmdd'), 'yyyy-mm-dd')
+      and si.sap_fliptopup_invoice_no_sale is null
+    union all
+    select '6', '(6.4) has_sap=Y E_WALLET FLIPTOPUP_RETURN (charge<>0) missing PTN', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_fin_check_flow f
+             left join (select * from rws_pams_report_uat.fct_order_sap_invoice_no where ds = '100031') si
+                       on f.reference_no = si.order_no
+    where f.has_sap = 'Y' and f.sap_id_is_pending = 'N'
+      and f.account_book_type = 'E_WALLET' and f.tran_type = 'FLIPTOPUP_RETURN'
+      and nvl(f.charge, 0) <> 0
+      and f.biz_date <= to_char(to_date('${bizdate}', 'yyyymmdd'), 'yyyy-mm-dd')
+      and si.sap_fliptopup_invoice_no_cn is null
+    union all
+    select '6', '(6.5) order with extra distinct SAP invoice no (extra_no_cnt>0, MIN taken)', count(1), 'WARN'
+    from rws_pams_report_uat.fct_order_sap_invoice_no
+    where ds = '100031' and extra_no_cnt > 0
+    union all
+    select '6', '(6.6) order_no with both sale and credit-note SAP invoice', count(1), 'WARN'
+    from rws_pams_report_uat.fct_order_sap_invoice_no
+    where ds = '100031'
+      and ((sap_commission_invoice_no_sale is not null and sap_commission_invoice_no_cn is not null)
+        or (sap_fliptopup_invoice_no_sale is not null and sap_fliptopup_invoice_no_cn is not null))
+    union all
+    -- flip 流水与费用表（agent_fliptopup_fee，CommissionCalculationServiceImpl.java:172、:374 与 flip 流水同时写）：
+    -- has_sap=Y 的 E_WALLET flip 流水必须能在费用表找到同一 order_no；金额 / GST 的逐单核对在 pams_check_psft_sap_reconcile（11.6）
+    select '6', '(6.7) has_sap=Y E_WALLET FLIPTOPUP_* flow without agent_fliptopup_fee row', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_fin_check_flow f
+             left join (select distinct order_no
+                        from rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee
+                        where ds = '100031' and nullif(trim(order_no), '') is not null) e
+                       on f.reference_no = e.order_no
+    where f.has_sap = 'Y' and f.account_book_type = 'E_WALLET'
+      and f.tran_type in ('FLIPTOPUP_KICK_BACK', 'FLIPTOPUP_RETURN')
+      and nvl(f.charge, 0) <> 0
+      and e.order_no is null
+    union all
+    select '6', '(6.8) agent_fliptopup_fee row without agent_fliptopup_fee_commodity rows', count(1), 'WARN'
+    from (select distinct fee_id
+          from rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee
+          where ds = '100031' and nullif(trim(fee_id), '') is not null) e
+             left join (select distinct fee_id
+                        from rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee_commodity
+                        where ds = '100031') c
+                       on e.fee_id = c.fee_id
+    where c.fee_id is null
+
+    -- -----------------------------------------------------------------
+    -- issue 7：BCI（ods 发票表 ds='100031'；SAP 发票按自带 source_system 归属，规则 12）
+    -- -----------------------------------------------------------------
+    union all
+    select '7', '(7.1) SAP invoice still processing for >= 1 day', count(1), 'WARN'
+    from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+    where ds = '100031'
+      and source_system = 'SAP' and status = 'processing'
+      and datediff(to_date('${bizdate}', 'yyyymmdd'), to_date(substr(created_time, 1, 10), 'yyyy-mm-dd'), 'dd') >= 1
+    union all
+    select '7', '(7.2) invoice with source_system and filename both empty', count(1), 'ERROR'
+    from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+    where ds = '100031'
+      and nullif(trim(source_system), '') is null
+      and nullif(trim(filename), '') is null
+    union all
+    select '7', '(7.3) SAP commission_invoice_no / relation_no equals a PSFT filename', count(1), 'ERROR'
+    from (select distinct nullif(trim(x.no), '') as no
+          from (select commission_invoice_no as no
+                from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+                where ds = '100031' and source_system = 'SAP'
+                union all
+                select relation_no as no
+                from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+                where ds = '100031' and source_system = 'SAP') x) s
+             join (select distinct filename
+                   from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+                   where ds = '100031' and nvl(source_system, 'PSFT') = 'PSFT'
+                     and nullif(trim(filename), '') is not null) p
+                  on s.no = p.filename
+    union all
+    -- 按单号前缀推出的 GST 身份（PFC/PFN = GST 注册，PCC/PCN = 非注册）与 TA 的 gst_reg_no 不一致
+    select '7', '(7.4) SAP invoice gst_indicator by prefix <> by gst_reg_no', count(1), 'WARN'
+    from (select b.ta_id
+               , case when substr(b.commission_invoice_no, 1, 3) in ('PFC', 'PFN') then 'Y' else 'N' end as gst_by_prefix
+          from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice b
+          where b.ds = '100031' and b.source_system = 'SAP' and b.status = 'complete'
+            and nvl(b.type, 'normal') = 'normal'
+            and substr(b.commission_invoice_no, 1, 3) in ('PFC', 'PFN', 'PCC', 'PCN')) i
+             left join (select ta_id, max(nullif(trim(gst_reg_no), '')) as gst_reg_no
+                        from rws_pams_report_uat.dtp_pams_agent_agent_ta_company_info
+                        where ds = '100031'
+                        group by ta_id) c
+                       on i.ta_id = c.ta_id
+    where i.gst_by_prefix <> case when c.gst_reg_no is null then 'N' else 'Y' end
+    union all
+    select '7', '(7.5) SAP BCI row sap_customer_id not ending with Z100/Z200 (excl. PENDING_)', count(1), 'WARN'
+    from rws_pams_report_uat.fct_agent_buyer_created_tax_invoice_di
+    where ds = '100031' and source_system = 'SAP'
+      and nvl(substr(sap_customer_id, 1, 8), '') <> 'PENDING_'
+      and (sap_customer_id is null or substr(sap_customer_id, -4) not in ('Z100', 'Z200'))
+    union all
+    select '7', '(7.6) SAP BCI row with PENDING_ sap_customer_id (count only)', count(1), 'OK'
+    from rws_pams_report_uat.fct_agent_buyer_created_tax_invoice_di
+    where ds = '100031' and source_system = 'SAP'
+      and substr(sap_customer_id, 1, 8) = 'PENDING_'
+    union all
+    select '7', '(7.7) SAP invoice whose order has both Galaxy and Vgs channel', count(1), 'WARN'
+    from (select distinct b.id, m.order_no
+          from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice b
+                   join rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping m
+                        on trim(b.commission_invoice_no) = trim(m.invoice_no)
+                            and m.ds = '100031'
+          where b.ds = '100031' and b.source_system = 'SAP') i
+             join (select order_no
+                   from rws_pams_report_uat.dtp_pams_trans_trans_sub_order_product
+                   where ds = '100031' and product_chanel in ('Galaxy', 'Vgs')
+                   group by order_no
+                   having count(distinct product_chanel) > 1) p
+                  on i.order_no = p.order_no
+    union all
+    -- BCI 发票自己的单号与 fct_order_sap_invoice_no 的单值不一致（同订单同方向）
+    select '7', '(7.8) SAP invoice no differs from fct_order_sap_invoice_no', count(1), 'WARN'
+    from (select distinct b.id
+               , nullif(trim(b.commission_invoice_no), '') as cno   -- 空串按 NULL，避免 '' 被当成有单号
+               , nullif(trim(b.fliptopup_invoice_no), '')  as fno
+               , m.order_no
+          from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice b
+                   join rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping m
+                        on trim(b.commission_invoice_no) = trim(m.invoice_no)
+                            and m.invoice_type = 'COMMISSION'
+                            and m.ds = '100031'
+          where b.ds = '100031' and b.source_system = 'SAP' and b.status = 'complete'
+            and nvl(b.type, 'normal') = 'normal') i
+             left join (select * from rws_pams_report_uat.fct_order_sap_invoice_no where ds = '100031') si
+                       on i.order_no = si.order_no
+    where nvl(i.cno, '#') <> nvl(case when substr(i.cno, 1, 3) in ('PFN', 'PCN') then si.sap_commission_invoice_no_cn
+                                      else si.sap_commission_invoice_no_sale end, '#')
+       or (i.fno is not null
+        and i.fno <> nvl(case when substr(i.fno, 1, 3) = 'PTN' then si.sap_fliptopup_invoice_no_cn
+                              else si.sap_fliptopup_invoice_no_sale end, '#'))
+    union all
+    -- 贷项单只按 order_no + 方向 + account_book_id 匹配、不加日期条件，同订单同账户多条 RETURN 会匹配歧义
+    select '7', '(7.9) order with multiple has_sap=Y COMMISSION_RETURN on same account_book', count(1), 'WARN'
+    from (select reference_no, account_book_id
+          from rws_pams_report_uat.tmp_fin_check_flow
+          where has_sap = 'Y' and tran_type = 'COMMISSION_RETURN'
+          group by reference_no, account_book_id
+          having count(1) > 1) x
+
+    union all
+    -- mapping 无唯一键：一个 COMMISSION 单号挂在多个 order_no 上，按单号反查订单（1.2 BCI SAP 段）会有歧义
+    select '7', '(7.10) mapping COMMISSION invoice_no linked to more than one order_no', count(1), 'WARN'
+    from (select trim(invoice_no) as invoice_no
+          from rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping
+          where ds = '100031' and invoice_type = 'COMMISSION' and nullif(trim(invoice_no), '') is not null
+          group by trim(invoice_no)
+          having count(distinct order_no) > 1) x
+    union all
+    select '7', '(7.11) complete SAP invoice not linked to any order_no in mapping', count(1), 'WARN'
+    from (select id, trim(commission_invoice_no) as cno
+          from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+          where ds = '100031' and source_system = 'SAP' and status = 'complete' and nvl(type, 'normal') = 'normal') b
+             left join (select distinct trim(invoice_no) as invoice_no
+                        from rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping
+                        where ds = '100031' and invoice_type = 'COMMISSION') m
+                       on b.cno = m.invoice_no
+    where m.invoice_no is null
+    union all
+    -- 同一 ta_id 有多条有效 ta_mapping 且 Galaxy 客户号不同：BCI 的 galaxy_customer_id 取值不确定
+    select '7', '(7.12) ta_id with several active ta_mapping rows and different galaxy ids', count(1), 'WARN'
+    from (select ta_id
+          from rws_pams_report_uat.dtp_pams_agent_agent_ta_mapping
+          where ds = '100031' and status in (0, 1)
+          group by ta_id
+          having count(distinct nvl(galaxy_ewallet, '#')) > 1 or count(distinct nvl(galaxy_ar_credit, '#')) > 1) x
+    union all
+    -- 1.2 SAP 段金额必须来自发票：|charge| = |invoice_fee_amount|，未税 + 税额 = 含税，PCC/PCN 税额为 0，贷项（PFN/PCN）为负
+    select '7', '(7.13) fct BCI SAP row amount inconsistent with invoice_fee_amount', count(1), 'WARN'
+    from rws_pams_report_uat.fct_agent_buyer_created_tax_invoice_di
+    where ds = '100031' and source_system = 'SAP'
+      and (abs(nvl(charge, 0)) <> abs(nvl(invoice_fee_amount, 0))
+        or nvl(bef_gst_amount, 0) + nvl(gst_amount, 0) <> nvl(charge, 0)
+        or (commission_invoice_no rlike '^(PCC|PCN)' and nvl(gst_amount, 0) <> 0)
+        or (commission_invoice_no rlike '^(PFN|PCN)' and nvl(charge, 0) > 0)
+        or (commission_invoice_no rlike '^(PFC|PCC)' and nvl(charge, 0) < 0))
+    union all
+    -- SAP 发票的 commission_invoice_no 前缀必须是 4 种之一；fliptopup_invoice_no 前缀必须是 PTU / PTN，且方向与佣金单一致
+    select '7', '(7.14) SAP invoice with unexpected invoice no prefix or flip direction mismatch', count(1), 'WARN'
+    from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+    where ds = '100031' and source_system = 'SAP' and status = 'complete' and nvl(type, 'normal') = 'normal'
+      and (nvl(substr(trim(commission_invoice_no), 1, 3), '#') not in ('PFC', 'PFN', 'PCC', 'PCN')
+        -- 不用 BOOLEAN <> BOOLEAN 比较（兼容性不确定），展开成两个方向各自判断
+        or (nullif(trim(fliptopup_invoice_no), '') is not null
+            and (substr(trim(fliptopup_invoice_no), 1, 3) not in ('PTU', 'PTN')
+              or (substr(trim(fliptopup_invoice_no), 1, 3) = 'PTN'
+                  and nvl(substr(trim(commission_invoice_no), 1, 3), '#') not in ('PFN', 'PCN'))
+              or (substr(trim(fliptopup_invoice_no), 1, 3) = 'PTU'
+                  and nvl(substr(trim(commission_invoice_no), 1, 3), '#') in ('PFN', 'PCN')))))
+    union all
+    -- 任何 SAP 单号都不得含 '/'（一单一方向一个单号，绝不拼接）
+    select '7', '(7.15) SAP invoice no containing a slash (concatenated)', count(1), 'ERROR'
+    from (select invoice_no as no
+          from rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping
+          where ds = '100031'
+          union all
+          select commission_invoice_no
+          from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+          where ds = '100031' and source_system = 'SAP'
+          union all
+          select fliptopup_invoice_no
+          from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+          where ds = '100031' and source_system = 'SAP') x
+    where instr(nvl(x.no, ''), '/') > 0
+
+    -- -----------------------------------------------------------------
+    -- issue 9：ta_mapping 一致性（只核对；报表上的 SAP id 一律取流水 / account_book / 桥表）
+    -- -----------------------------------------------------------------
+    union all
+    select '9', '(9.1) flow SAP id differs from agent_ta_mapping.sap_* (accounts)', count(distinct f.account_book_id), 'WARN'
+    from rws_pams_report_uat.tmp_fin_check_flow f
+             join (select account_id
+                        , max(nullif(trim(sap_ewallet_id), ''))    as sap_ewallet_id
+                        , max(nullif(trim(sap_ar_account_id), '')) as sap_ar_account_id
+                   from rws_pams_report_uat.dtp_pams_agent_agent_ta_mapping
+                   where ds = '100031' and status in (0, 1)
+                   group by account_id) m
+                  on f.account_id = m.account_id
+    where f.has_sap = 'Y' and f.sap_id is not null and f.sap_id_is_pending = 'N'
+      and ((f.account_book_type = 'E_WALLET' and m.sap_ewallet_id is not null and f.sap_id <> m.sap_ewallet_id)
+        or (f.account_book_type = 'AR_CREDIT' and m.sap_ar_account_id is not null and f.sap_id <> m.sap_ar_account_id))
+    union all
+    select '9', '(9.2) flow has SAP id but agent_ta_mapping.sap_* empty (accounts)', count(distinct f.account_book_id), 'WARN'
+    from rws_pams_report_uat.tmp_fin_check_flow f
+             join (select account_id
+                        , max(nullif(trim(sap_ewallet_id), ''))    as sap_ewallet_id
+                        , max(nullif(trim(sap_ar_account_id), '')) as sap_ar_account_id
+                   from rws_pams_report_uat.dtp_pams_agent_agent_ta_mapping
+                   where ds = '100031' and status in (0, 1)
+                   group by account_id) m
+                  on f.account_id = m.account_id
+    where f.has_sap = 'Y' and f.sap_id is not null and f.sap_id_is_pending = 'N'
+      and ((f.account_book_type = 'E_WALLET' and m.sap_ewallet_id is null)
+        or (f.account_book_type = 'AR_CREDIT' and m.sap_ar_account_id is null))
+    union all
+    select '9', '(9.3) account_book SAP id differs from agent_ta_mapping.sap_* (accounts)', count(distinct b.account_book_id), 'WARN'
+    from (select account_book_id, account_id, account_book_type
+               , nullif(trim(sap_source_account_book_id), '') as sap_id
+          from rws_pams_report_uat.dtp_pams_agent_account_book
+          where ds = '100031') b
+             join (select account_id
+                        , max(nullif(trim(sap_ewallet_id), ''))    as sap_ewallet_id
+                        , max(nullif(trim(sap_ar_account_id), '')) as sap_ar_account_id
+                   from rws_pams_report_uat.dtp_pams_agent_agent_ta_mapping
+                   where ds = '100031' and status in (0, 1)
+                   group by account_id) m
+                  on b.account_id = m.account_id
+    where b.sap_id is not null and substr(b.sap_id, 1, 8) <> 'PENDING_'
+      and ((b.account_book_type = 'E_WALLET' and nvl(m.sap_ewallet_id, '#') <> b.sap_id)
+        or (b.account_book_type = 'AR_CREDIT' and nvl(m.sap_ar_account_id, '#') <> b.sap_id))
+) r;
+
+-- =====================================================================
+-- 2. 写入 dws_pams_data_monitor_imput_result（只告警，不阻断）
+--    幂等写法：整分区 insert overwrite = 本分区里其他节点写的行原样保留（issue 1/2/10 由 pams_data_monitor_imput_result 写，
+--    8/11 由 pams_check_psft_sap_reconcile 写）+ 本节点 issue 3/4/5/6/7/9 的新结果；重跑不会重复累加。
+--    本节点排在 pams_data_monitor_imput_result 之后（它第一段是 insert overwrite partition(ds)，会清空本分区），
+--    pams_check_psft_sap_reconcile 排在本节点之后，三者串行写同一分区，没有并发写冲突。
+-- =====================================================================
+insert overwrite table rws_pams_report_uat.dws_pams_data_monitor_imput_result partition (ds = '${bizdate}')
+select run_time
+     , data_time
+     , issue_item_id
+     , issue_description
+     , status
+from rws_pams_report_uat.dws_pams_data_monitor_imput_result
+where ds = '${bizdate}'
+  and issue_item_id not in ('3', '4', '5', '6', '7', '9')
+union all
+select cast(getdate() as string)                              as run_time
+     , '${bizdate}'                                           as data_time
+     , iid                                                    as issue_item_id
+     , concat(item, ' cnt=', cast(nvl(cnt, 0) as string))     as issue_description
+     , case when nvl(cnt, 0) > 0 then lvl else 'OK' end       as status
+from rws_pams_report_uat.tmp_fin_check_result;

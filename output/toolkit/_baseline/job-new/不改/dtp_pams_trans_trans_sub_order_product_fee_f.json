@@ -1,0 +1,102 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "subs_order_prod_fee_id",
+                    "sub_order_prod_id",
+                    "order_no",
+                    "sub_order_no",
+                    "offer_id",
+                    "product_no",
+                    "fee_type",
+                    "fee_amount",
+                    "fee_currency",
+                    "fee_discount_rate",
+                    "fee_discount_amount",
+                    "tax_rate",
+                    "tax_amount",
+                    "trans_month",
+                    "create_time",
+                    "fee_voucher_amount",
+                    "fee_net_amount",
+                    "voucher_code"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_TRANSACTION",
+                        "table": [
+                            "trans_sub_order_product_fee"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "subs_order_prod_fee_id",
+                    "sub_order_prod_id",
+                    "order_no",
+                    "sub_order_no",
+                    "offer_id",
+                    "product_no",
+                    "fee_type",
+                    "fee_amount",
+                    "fee_currency",
+                    "fee_discount_rate",
+                    "fee_discount_amount",
+                    "tax_rate",
+                    "tax_amount",
+                    "trans_month",
+                    "create_time",
+                    "fee_voucher_amount",
+                    "fee_net_amount",
+                    "voucher_code"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_trans_trans_sub_order_product_fee",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

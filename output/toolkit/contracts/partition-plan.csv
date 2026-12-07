@@ -1,0 +1,52 @@
+﻿key,job,source_schema,source_table,primary_keys,strategy,partition_column,num_partitions,risk,verify_types
+B001,dtp_pams_agent_account_book_f,rwsdb_sit_agent,account_book,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B002,dtp_pams_agent_account_book_flow_f,rwsdb_sit_agent,account_book_flow,ACCOUNT_BOOK_FLOW_ID,numeric_pk,ACCOUNT_BOOK_FLOW_ID,8,,yes
+B003,dtp_pams_agent_account_withdrawal_admin_fee,rwsdb_sit_agent,account_withdrawal_admin_fee,ID,numeric_pk,ID,8,,yes
+B004,dtp_pams_agent_agent_buyer_created_tax_invoice_f,rwsdb_sit_agent,agent_buyer_created_tax_invoice,id,numeric_pk,id,8,,yes
+B005,dtp_pams_agent_agent_commission_calculate_attribute_f,rwsdb_sit_agent,agent_commission_calculate_attribute,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B006,dtp_pams_agent_agent_commission_commodity_binding_f,rwsdb_sit_agent,agent_commission_commodity_binding,ID,numeric_pk,ID,8,,yes
+B007,dtp_pams_agent_agent_commission_commodity_catalog_f,rwsdb_sit_agent,agent_commission_commodity_catalog,ID,numeric_pk,ID,8,,yes
+B008,dtp_pams_agent_agent_commission_fee_commodity_f,rwsdb_sit_agent,agent_commission_fee_commodity,ID,numeric_pk,ID,8,,yes
+B009,dtp_pams_agent_agent_commission_fee_f,rwsdb_sit_agent,agent_commission_fee,ID,numeric_pk,ID,12,,yes
+B010,dtp_pams_agent_agent_commission_order_commodity_attribute_f,rwsdb_sit_agent,agent_commission_order_commodity_attribute,ID,numeric_pk,ID,8,,yes
+B011,dtp_pams_agent_agent_commission_order_commodity_catalog_f,rwsdb_sit_agent,agent_commission_order_commodity_catalog,ID,numeric_pk,ID,8,,yes
+B012,dtp_pams_agent_agent_commission_order_commodity_f,rwsdb_sit_agent,agent_commission_order_commodity,ID,numeric_pk,ID,8,,yes
+B013,dtp_pams_agent_agent_commission_order_f,rwsdb_sit_agent,agent_commission_order,ID,numeric_pk,ID,8,,yes
+B014,dtp_pams_agent_agent_commission_template_f,rwsdb_sit_agent,agent_commission_template,ID,numeric_pk,ID,8,,yes
+B015,dtp_pams_agent_agent_dictionary_f,rwsdb_sit_agent,agent_dictionary,ID,numeric_pk,ID,8,,yes
+B016,dtp_pams_agent_agent_sub_ta_profile_f,rwsdb_sit_agent,agent_sub_ta_profile,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B017,dtp_pams_agent_agent_sub_ta_relation_f,rwsdb_sit_agent,agent_sub_ta_relation,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B018,dtp_pams_agent_agent_ta_company_info_f,rwsdb_sit_agent,agent_ta_company_info,ID,numeric_pk,ID,8,,yes
+B019,dtp_pams_agent_agent_ta_mapping_f,rwsdb_sit_agent,agent_ta_mapping,ID,numeric_pk,ID,8,,yes
+B020,dtp_pams_paymt_pay_trans_order_detail_f,rwsdb_sit_paymt,pay_trans_order_detail,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B021,dtp_pams_paymt_payment_gateway_config_f,rwsdb_sit_paymt,payment_gateway_config,ID,numeric_pk,ID,8,,yes
+B022,dtp_pams_paymt_payment_mpgs_trans_record_f,rwsdb_sit_paymt,payment_mpgs_trans_record,ID|MONTH,composite_pk,ID,12,"复合主键 ['ID', 'MONTH']；按首列切分，需确认首列是整型且是索引前导列",yes
+B023,dtp_pams_paymt_payment_order_f,rwsdb_sit_paymt,payment_order,ID|MONTH,composite_pk,ID,12,"复合主键 ['ID', 'MONTH']；按首列切分，需确认首列是整型且是索引前导列",yes
+B024,dtp_pams_paymt_payment_sub_order_f,rwsdb_sit_paymt,payment_sub_order,ID|MONTH,composite_pk,ID,8,"复合主键 ['ID', 'MONTH']；按首列切分，需确认首列是整型且是索引前导列",yes
+B025,dtp_pams_prod_prod_common_config_f,rwsdb_sit_prod,prod_common_config,ID,numeric_pk,ID,8,,yes
+B026,dtp_pams_prod_prod_config_booking_category_f,rwsdb_sit_prod,prod_config_booking_category,ID,numeric_pk,ID,8,,yes
+B027,dtp_pams_prod_prod_content_f,rwsdb_sit_prod,prod_content,ID,numeric_pk,ID,8,,yes
+B028,dtp_pams_prod_prod_galaxy_plu_basic_f,rwsdb_sit_prod,prod_galaxy_plu_basic,ID,numeric_pk,ID,8,,yes
+B029,dtp_pams_prod_prod_galaxy_sub_item_plu_f,rwsdb_sit_prod,prod_galaxy_sub_item_plu,ID,numeric_pk,ID,8,,yes
+B030,dtp_pams_prod_prod_offer_attribute_f,rwsdb_sit_prod,prod_offer_attribute,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B031,dtp_pams_prod_prod_offer_detail_f,rwsdb_sit_prod,prod_offer_detail,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B032,dtp_pams_prod_prod_offer_detail_group_f,rwsdb_sit_prod,prod_offer_detail_group,ID,numeric_pk,ID,8,,yes
+B033,dtp_pams_prod_prod_offer_profile_f,rwsdb_sit_prod,prod_offer_profile,ID,numeric_pk,ID,12,,yes
+B034,dtp_pams_report_report_fixed_commission_support_f_prd,rwsdb_sit_report,report_fixed_commission_support,id|transaction_month,composite_pk,id,8,"复合主键 ['id', 'transaction_month']；按首列切分，需确认首列是整型且是索引前导列",yes
+B035,dtp_pams_trans_trans_order_customer_f,rwsdb_sit_trans,trans_order_customer,order_cust_id|trans_month,composite_pk,order_cust_id,8,"复合主键 ['order_cust_id', 'trans_month']；按首列切分，需确认首列是整型且是索引前导列",yes
+B036,dtp_pams_trans_trans_order_delivery_f,rwsdb_sit_trans,trans_order_delivery,id|trans_month,composite_pk,id,8,"复合主键 ['id', 'trans_month']；按首列切分，需确认首列是整型且是索引前导列",yes
+B037,dtp_pams_trans_trans_order_f,rwsdb_sit_trans,trans_order,order_no|trans_month,composite_string_first,order_no,1,"复合主键 ['order_no', 'trans_month'] 的首列 order_no 是字符串，无法范围切分；可考虑按 trans_month 切分（须确认有索引），否则保持单连接",yes
+B038,dtp_pams_trans_trans_order_fee_f,rwsdb_sit_trans,trans_order_fee,order_fee_id|trans_month,composite_pk,order_fee_id,8,"复合主键 ['order_fee_id', 'trans_month']；按首列切分，需确认首列是整型且是索引前导列",yes
+B039,dtp_pams_trans_trans_order_offer_f,rwsdb_sit_trans,trans_order_offer,offer_id|trans_month,composite_pk,offer_id,8,"复合主键 ['offer_id', 'trans_month']；按首列切分，需确认首列是整型且是索引前导列",yes
+B040,dtp_pams_trans_trans_order_offer_spec_f,rwsdb_sit_trans,trans_order_offer_spec,order_offer_spec_id,numeric_pk,order_offer_spec_id,8,,yes
+B041,dtp_pams_trans_trans_order_spec_f,rwsdb_sit_trans,trans_order_spec,id|trans_month,composite_pk,id,8,"复合主键 ['id', 'trans_month']；按首列切分，需确认首列是整型且是索引前导列",yes
+B042,dtp_pams_trans_trans_sub_order_product_f,rwsdb_sit_trans,trans_sub_order_product,sub_order_prod_id|trans_month,composite_pk,sub_order_prod_id,8,"复合主键 ['sub_order_prod_id', 'trans_month']；按首列切分，需确认首列是整型且是索引前导列",yes
+B043,dtp_pams_trans_trans_sub_order_product_fee_f,rwsdb_sit_trans,trans_sub_order_product_fee,subs_order_prod_fee_id|trans_month,composite_pk,subs_order_prod_fee_id,8,"复合主键 ['subs_order_prod_fee_id', 'trans_month']；按首列切分，需确认首列是整型且是索引前导列",yes
+B044,dtp_pams_trans_trans_sub_order_product_spec_f,rwsdb_sit_trans,trans_sub_order_product_spec,sub_order_prod_spec_id|trans_month,composite_pk,sub_order_prod_spec_id,16,"复合主键 ['sub_order_prod_spec_id', 'trans_month']；按首列切分，需确认首列是整型且是索引前导列",yes
+B045,dtp_pams_trans_trans_template_instance_f,rwsdb_sit_trans,trans_template_instance,instance_id,numeric_pk,instance_id,16,,yes
+B046,dtp_pams_user_user_role_f,rwsdb_sit_user,user_role,ID,numeric_pk,ID,8,,yes
+B047,dtp_pams_user_user_user_role_f,rwsdb_sit_user,user_user_role,(none),no_pk,,1,无主键，无法分片；保持单连接读取,no
+B048,report_fixed_commission_pams_bkp,rwsdb_sit_report,report_fixed_commission,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B049,dtp_pams_agent_agent_fliptopup_fee_commodity_f,rwsdb_sit_agent,agent_fliptopup_fee_commodity,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B050,dtp_pams_agent_agent_fliptopup_fee_f,rwsdb_sit_agent,agent_fliptopup_fee,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes
+B051,dtp_pams_agent_agent_order_invoice_mapping_f,rwsdb_sit_agent,agent_order_invoice_mapping,MISSING,no_pk_info,,,仓库里没有该表主键，需到源库确认（information_schema.STATISTICS）,yes

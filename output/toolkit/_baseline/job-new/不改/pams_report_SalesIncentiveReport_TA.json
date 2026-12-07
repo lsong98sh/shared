@@ -1,0 +1,112 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "source",
+                    "country_of_residence",
+                    "offer_code",
+                    "pams_booking_id",
+                    "galaxy_order_id",
+                    "theme_park",
+                    "visit_year",
+                    "visit_month",
+                    "visit_start_date",
+                    "show_time",
+                    "order_open_year",
+                    "order_open_month",
+                    "order_int_month",
+                    "order_open_date",
+                    "order_status",
+                    "age_group",
+                    "main_ta_id",
+                    "create_time",
+                    "update_time",
+                    "offer_name",
+                    "incentive_scheme_name",
+                    "order_type",
+                    "offer_quantity_ordered",
+                    "theme_park_name",
+                    "customer_name",
+                    "customer_id"
+                ],
+                "tableComment": "",
+                "table": "dws_sales_incentive_report_ta"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "postSql": [],
+                "datasource": "PAMS_REPORT",
+                "envType": 1,
+                "column": [
+                    "source",
+                    "country_of_residence",
+                    "offer_code",
+                    "pams_booking_id",
+                    "galaxy_order_id",
+                    "theme_park",
+                    "visit_year",
+                    "visit_month",
+                    "visit_start_date",
+                    "show_time",
+                    "order_open_year",
+                    "order_open_month",
+                    "order_int_month",
+                    "order_open_date",
+                    "order_status",
+                    "age_group",
+                    "main_ta_id",
+                    "create_time",
+                    "update_time",
+                    "offer_name",
+                    "incentive_scheme_name",
+                    "order_type",
+                    "offer_quantity_ordered",
+                    "theme_park_name",
+                    "customer_name",
+                    "customer_id"
+                ],
+                "tableComment": "",
+                "writeMode": "replace",
+                "batchSize": 256,
+                "encoding": "UTF-8",
+                "table": "report_sales_incentive_ta",
+                "preSql": [
+                    "truncate table report_sales_incentive_ta;"
+                ]
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

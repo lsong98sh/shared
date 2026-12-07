@@ -1,0 +1,29 @@
+{
+  "system": "BME",
+  "execute_on": "BME Azure UAT MySQL Flexible Server 8.4 empty target schemas only",
+  "mysql_version": "8.4",
+  "phase": "before-full-load",
+  "risk": "Non-idempotent CREATE DATABASE/CREATE TABLE; fails when the database or table already exists",
+  "approval": "User authorized offline splitting and delivery; no database execution performed",
+  "rollback": "No automatic rollback or DROP; target recovery requires separately reviewed scope",
+  "source_file": "BME-PAM-UAT-MySQL84-pre-full-load-schema-20261103.sql",
+  "source_sha256": "dda06d4834712776125e824b5be2b474535840f5ccaeeef7a00cd1b42462e4fe",
+  "sql_file": "BME-UAT-MySQL84-pre-full-load-schema-20261113.sql",
+  "sql_sha256": "c3e9e16ffb1830bed7c069b8de7e03b0b01a24174122ad8cda3610c583c20bb2",
+  "database_count": 8,
+  "table_count": 394,
+  "tables_by_database": {
+    "bmeportalreact": 54,
+    "bmereportuat": 89,
+    "formdb": 5,
+    "paymentdb": 16,
+    "productdb_new": 148,
+    "rwsdb_uat_payment_link": 4,
+    "schedulerdb": 8,
+    "transactiondb_new": 70
+  },
+  "includes": "CREATE DATABASE, CREATE TABLE, original session-setting guards, inline keys present in the original table definitions",
+  "excludes": "Deferred index/foreign-key ALTER scripts, data, functions, procedures, views, triggers, grants, account creation and status/verification queries",
+  "validation": "Database blocks preserved byte-for-byte; ownership checked against original BME/PAM packages; table counts checked against consolidated manifest; complete disjoint coverage verified",
+  "mysql84_execution": "not_run"
+}

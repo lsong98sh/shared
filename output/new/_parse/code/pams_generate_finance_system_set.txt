@@ -1,0 +1,652 @@
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping
+--@exclude_input=rws_pams_report_uat.dtp_pams_trans_trans_order
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_account_book_flow
+--MaxCompute_SQL
+--********************************************************************--
+--MaxCompute_SQL
+--********************************************************************--
+--所属主题: PAMS 财务报表 / PSFT-SAP 拆行改造 第 0 步公共基础
+--功能描述: 0.1 pams_generate_finance_system_set
+--          一次性判断每条流水、每个订单、每一天属于哪些财务系统（PSFT / SAP），产出：
+--            fct_acct_book_flow_fin_system   流水桥表（一条流水一行，规则 0-7）
+--            fct_order_fin_system            订单桥表（一个 reference_no 一行，规则 10）
+--            fct_acct_book_day_fin_system    日桥表（一个交易日一行，全局，规则 14）
+--            fct_order_sap_invoice_no        订单 SAP 单号表（一个 order_no 一行；每个类型、每个方向只取一个单号，绝不拼接）
+--            dws_finance_system_day_hist     日桥表每日留存（ds=${bizdate}）
+--            dws_finance_system_order_hist   订单桥表每日留存（ds=${bizdate}）
+--          桥表全部全量覆盖 ds='100031'；报表只按 has_psft / has_sap 过滤或关联桥表，不再自行判断归属。
+--          配套说明见 pams_generate_finance_system_set.md；列契约见 ../../字段变更清单.md 第 2 节。
+--上游    : PAMS_ACCOUNT_BOOK_FLOW_UPDATE、dtp_pams_agent_account_book_f、dtp_pams_trans_trans_order_f、
+--          dtp_pams_agent_agent_buyer_created_tax_invoice_merge（04:00 那次）、dtp_pams_agent_agent_order_invoice_mapping_f
+--调度    : 0 5 4 * * ?
+--创建者  : design-peng
+--创建日期: 2026-11-04
+--修改日期	修改人	修改内容
+--20261104	design-peng	新建（SAP 改造第 0 步）
+--********************************************************************--
+-- 实现要点（MaxCompute 不能在同一层 SELECT 复用别名，所以分层写；每层只引用上一层的列）：
+-- 1. id 统一 NULLIF(TRIM(col),'')（AccountProfileServiceImpl.java:237-239 会写空串）；PENDING_ 占位算“有值”。
+-- 2. finance_system 的值不决定归属，只用“是否为空”判断这条流水是不是新路径写入（为空 = 路由上线前的 PSFT 历史）。
+-- 3. 时间线一律按 account_book_flow_id 排序（PAMS_ACCOUNT_BOOK_FLOW_UPDATE 会改写 create_time / status_time）。
+-- 4. 只有规则 6（MARKER）的流水能作为“标记流水”；flip、redress、冲正类不能当标记。
+-- 5. override（dim_report_finance_system_override）先于一切规则；只有 status='ACTIVE' 且 system_set 为 P/S/PS 的行参与匹配，
+--    同时命中多条按 priority desc、override_id desc 取一条。override_tag='PROD_SWITCH' 的切换记录 system_set 写 NULL，
+--    只供 0.2 检查 (g) 取切换时间，不参与匹配。
+-- 6. 规则 0-14 的落点：0-7 在流水桥表（规则 4 的规则代码为 LEGACY）；10 在订单桥表；14 在日桥表；
+--    8（提现手续费）、9（佣金 fee / commodity 等非流水表）不单独出行，消费方按 account_book_flow_id 关联流水桥表 /
+--    按 order_no 关联订单桥表；11（flip 费用表、order_invoice_mapping，只 S）体现为本节点第 7 段只从 mapping 取 SAP 单号；
+--    12（BCI 自带 source_system）在 1.2 / 3.3.2 按发票自身值；13（support、写死修数行）在报表节点输出字面值 'PSFT'。
+--    11-13 不读桥表、也不进桥表，这是方案的设计（报表不得自行判断归属，这三类是方案明文规定的例外来源）。
+--********************************************************************--
+
+set odps.sql.type.system.odps2=true;
+
+-- =====================================================================
+-- 0. DDL（全部 IF NOT EXISTS；override 表的正式 DDL / DML 另行版本化，这里只保证本节点可独立编译）
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS rws_pams_report_uat.dim_report_finance_system_override
+(
+    override_id          BIGINT COMMENT '主键，手工递增',
+    scope                STRING COMMENT 'FLOW / DAY / ALL',
+    account_book_type    STRING COMMENT 'scope=FLOW 按类匹配时用，可空（空 = 不限）',
+    tran_type            STRING COMMENT 'scope=FLOW 按类匹配时用，可空（空 = 不限）',
+    account_book_flow_id BIGINT COMMENT 'scope=FLOW 按单条匹配时用，可空',
+    system_set           STRING COMMENT 'P / S / PS；PROD_SWITCH 记录为 NULL（不参与匹配）',
+    start_time           STRING COMMENT 'yyyy-mm-dd hh:mi:ss，含',
+    end_time             STRING COMMENT 'yyyy-mm-dd hh:mi:ss，不含；NULL 表示一直有效',
+    status               STRING COMMENT 'ACTIVE / INACTIVE',
+    priority             BIGINT COMMENT '同时命中多条时取最大',
+    override_tag         STRING COMMENT 'PROD_SWITCH / PSFT_RETIRE / CASE',
+    remarks              STRING COMMENT '原因、审批单号',
+    created_by           STRING,
+    created_time         STRING
+);
+
+CREATE TABLE IF NOT EXISTS rws_pams_report_uat.fct_acct_book_flow_fin_system
+(
+    account_book_flow_id BIGINT,
+    account_book_id      BIGINT,
+    account_book_type    STRING,
+    tran_type            STRING,
+    transaction_id       STRING,
+    reference_no         STRING,
+    biz_date             STRING,
+    finance_system       STRING,
+    fin_system_rule      STRING,
+    has_psft             STRING,
+    has_sap              STRING,
+    psft_id              STRING,
+    sap_id               STRING,
+    psft_id_is_pending   STRING,
+    sap_id_is_pending    STRING,
+    cc_conflict          STRING,
+    override_id          BIGINT
+)
+PARTITIONED BY (ds STRING);
+
+CREATE TABLE IF NOT EXISTS rws_pams_report_uat.fct_order_fin_system
+(
+    reference_no                  STRING,
+    order_trans_date              STRING,
+    has_psft                      STRING,
+    has_sap                       STRING,
+    fin_system_rule               STRING,
+    source_flow_rule              STRING,
+    source_flow_id                BIGINT,
+    source_flow_account_book_type STRING,
+    psft_id                       STRING,
+    sap_id                        STRING,
+    sap_id_is_pending             STRING
+)
+PARTITIONED BY (ds STRING);
+
+CREATE TABLE IF NOT EXISTS rws_pams_report_uat.fct_acct_book_day_fin_system
+(
+    biz_date            STRING,
+    has_psft            STRING,
+    has_sap             STRING,
+    last_marker_flow_id BIGINT,
+    fin_system_rule     STRING
+)
+PARTITIONED BY (ds STRING);
+
+CREATE TABLE IF NOT EXISTS rws_pams_report_uat.fct_order_sap_invoice_no
+(
+    order_no                       STRING,
+    sap_commission_invoice_no_sale STRING,
+    sap_commission_invoice_no_cn   STRING,
+    sap_fliptopup_invoice_no_sale  STRING,
+    sap_fliptopup_invoice_no_cn    STRING,
+    extra_no_cnt                   BIGINT
+)
+PARTITIONED BY (ds STRING);
+
+CREATE TABLE IF NOT EXISTS rws_pams_report_uat.dws_finance_system_day_hist
+(
+    biz_date            STRING,
+    has_psft            STRING,
+    has_sap             STRING,
+    last_marker_flow_id BIGINT,
+    fin_system_rule     STRING
+)
+PARTITIONED BY (ds STRING);
+
+CREATE TABLE IF NOT EXISTS rws_pams_report_uat.dws_finance_system_order_hist
+(
+    reference_no                  STRING,
+    order_trans_date              STRING,
+    has_psft                      STRING,
+    has_sap                       STRING,
+    fin_system_rule               STRING,
+    source_flow_rule              STRING,
+    source_flow_id                BIGINT,
+    source_flow_account_book_type STRING,
+    psft_id                       STRING,
+    sap_id                        STRING,
+    sap_id_is_pending             STRING
+)
+PARTITIONED BY (ds STRING);
+
+-- =====================================================================
+-- 1. 流水 stage 1：规范化（NULLIF(TRIM)），取 PAMS_ACCOUNT_BOOK_FLOW_UPDATE 之后的快照
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_fin_system_flow_s1;
+create table rws_pams_report_uat.tmp_fin_system_flow_s1 lifecycle 3 as
+select a.account_book_flow_id                              as flow_id
+     , a.account_book_id
+     , a.account_book_type                                 as bt
+     , a.tran_type                                         as tt
+     , a.transaction_id                                    as txn
+     , a.reference_no                                      as ref_raw
+     , nullif(trim(a.reference_no), '')                    as ref
+     , a.finance_system                                    as fs_raw
+     , nullif(trim(a.finance_system), '')                  as fs
+     , nullif(trim(a.source_account_book_id), '')          as pid
+     , nullif(trim(a.sap_source_account_book_id), '')      as sid
+     , substr(cast(a.status_time as string), 1, 10)        as biz_date   -- 日桥表口径：UPDATE 之后的 STATUS_TIME
+     , substr(cast(a.create_time as string), 1, 19)        as ctime      -- 只用于 override 时间窗
+from rws_pams_report_uat.dtp_pams_agent_account_book_flow a
+where a.ds = '100031';
+
+-- =====================================================================
+-- 2. 流水 stage 2：规则 1-7 的基础规则（不含 override 与信用卡继承），以及 id 拼出的系统集合
+--    规则顺序：FLIP(1) → PSFT_FIX(2,3) → LEGACY 临时冲正(4) → CC(5) → MARKER(6) → LEGACY(7)
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_fin_system_flow_s2;
+create table rws_pams_report_uat.tmp_fin_system_flow_s2 lifecycle 3 as
+select t.*
+     -- MARKER 规则只认 id 列：source_account_book_id 不为空出 P，sap_source_account_book_id 不为空出 S（PENDING_ 也算）
+     , case when t.base_rule = 'MARKER' then t.id_sys end    as mark_sys
+from (select s.*
+           , nullif(concat(case when s.pid is not null then 'P' else '' end,
+                           case when s.sid is not null then 'S' else '' end), '') as id_sys
+           , case
+                 -- 规则 1：flip 只 S（AccountBookServiceImpl.java:696-734；fillFlowPlaceholders 并行期也会填 PSFT 列，按 tran_type 判断）
+                 when s.tt in ('FLIPTOPUP_KICK_BACK', 'FLIPTOPUP_RETURN')
+                     then 'FLIP'
+                 -- 规则 2：redress 三类（_REDRESSED、_REVERSAL、txn 以 RA 结尾的 COMMISSION_KICK_BACK 副本）只 P
+                 -- 规则 3：REFUND_REVERSAL 只 P（两个 job 均已过期）
+                 when s.tt in ('COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_KICK_BACK_REVERSAL', 'REFUND_REVERSAL')
+                     or (s.tt = 'COMMISSION_KICK_BACK' and s.txn like '%RA')
+                     then 'PSFT_FIX'
+                 -- 规则 4：临时冲正“充值转提现”（txn+R 的线下提现；finance_system 为空），只 P，规则代码 LEGACY
+                 when s.tt = 'OFFLINE_E_WALLET_WITHDRAWAL' and s.txn like '%R' and s.fs is null
+                     then 'LEGACY'
+                 -- 规则 5：信用卡流水本来就没有 finance id，系统集合在 stage 4 继承
+                 when s.bt = 'CREDIT_CARD'
+                     then 'CC'
+                 -- 规则 6：新路径写入（finance_system 不为空）的 E_WALLET / AR_CREDIT 流水
+                 when s.fs is not null and s.bt in ('E_WALLET', 'AR_CREDIT')
+                     then 'MARKER'
+                 -- 规则 7：其余全部（finance_system 为空的历史、旧路径、GST-ext job、重建的 ONLINE_TOPUP）只 P
+                 else 'LEGACY'
+             end                                                                   as base_rule
+           , case when s.tt = 'COMMISSION_KICK_BACK' and s.txn like '%RA' then 1 else 0 end as is_ra
+      from rws_pams_report_uat.tmp_fin_system_flow_s1 s) t;
+
+-- =====================================================================
+-- 3. 流水 stage 3：全局时间线上前一条 / 后一条标记流水（信用卡第 ② 步与 cc_conflict）
+--    全局窗口（无 partition，单 reducer），流水量下可接受，上线前实测耗时
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_fin_system_flow_s3;
+create table rws_pams_report_uat.tmp_fin_system_flow_s3 lifecycle 3 as
+select s.*
+     , last_value(s.mark_sys, true) over (order by s.flow_id
+                                          rows between unbounded preceding and 1 preceding)  as prev_mark
+     , first_value(s.mark_sys, true) over (order by s.flow_id
+                                           rows between 1 following and unbounded following) as next_mark
+from rws_pams_report_uat.tmp_fin_system_flow_s2 s;
+
+-- =====================================================================
+-- 4. 流水桥表 fct_acct_book_flow_fin_system（规则 0-7）
+-- =====================================================================
+with
+-- 信用卡第 ① 步：同 reference_no、同方向佣金流水的标记（BOOKING_ORDER 对 COMMISSION_KICK_BACK 含 _REDRESSED 原流水，
+-- REFUND 对 COMMISSION_RETURN）。“标记”= 新路径（finance_system 不为空）E_WALLET / AR_CREDIT 流水按 id 列拼出的系统集合；
+-- 原流水优先于 RA 副本，再按 flow id 取最早一条。历史佣金流水 finance_system 为空，没有标记，自然落到第 ② / ③ 步。
+cc_comm as (
+    select c.ref
+         , c.dir
+         , c.id_sys as comm_sys
+    from (select x.ref
+               , x.dir
+               , x.id_sys
+               , row_number() over (partition by x.ref, x.dir order by x.is_ra asc, x.flow_id asc) as rn
+          from (select ref
+                     , case when tt = 'COMMISSION_RETURN' then 'REFUND' else 'BOOKING_ORDER' end as dir
+                     , id_sys
+                     , is_ra
+                     , flow_id
+                from rws_pams_report_uat.tmp_fin_system_flow_s2
+                where tt in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN')
+                  and fs is not null
+                  and bt in ('E_WALLET', 'AR_CREDIT')
+                  and id_sys is not null
+                  and ref is not null) x) c
+    where c.rn = 1
+),
+-- 规则 0：override。FLOW 按 account_book_flow_id 单条匹配（不看时间窗），或按 account_book_type + tran_type + 时间窗按类匹配；
+-- ALL 按时间窗匹配全部流水。时间窗按流水写入时间 create_time（路由在写入时生效），[start_time, end_time)。
+ov as (
+    select override_id, scope, account_book_type, tran_type, account_book_flow_id, system_set, start_time, end_time, priority
+    from rws_pams_report_uat.dim_report_finance_system_override
+    where status = 'ACTIVE'
+      and scope in ('FLOW', 'ALL')
+      and system_set in ('P', 'S', 'PS')
+),
+ov_hit as (
+    select h.flow_id
+         , h.override_id
+         , h.system_set
+    from (select /*+ mapjoin(o) */
+                 f.flow_id
+               , o.override_id
+               , o.system_set
+               , row_number() over (partition by f.flow_id order by o.priority desc, o.override_id desc) as rn
+          from rws_pams_report_uat.tmp_fin_system_flow_s1 f
+                   join ov o
+                        on (o.scope = 'FLOW' and o.account_book_flow_id is not null
+                            and o.account_book_flow_id = f.flow_id)
+                            or (o.scope = 'FLOW' and o.account_book_flow_id is null
+                                and (o.account_book_type is null or o.account_book_type = f.bt)
+                                and (o.tran_type is null or o.tran_type = f.tt)
+                                and f.ctime >= o.start_time
+                                and (o.end_time is null or f.ctime < o.end_time))
+                            or (o.scope = 'ALL'
+                                and f.ctime >= o.start_time
+                                and (o.end_time is null or f.ctime < o.end_time))) h
+    where h.rn = 1
+),
+-- 规则判定层：只引用上一层列
+r1 as (
+    select s.flow_id
+         , s.account_book_id
+         , s.bt
+         , s.tt
+         , s.txn
+         , s.ref_raw
+         , s.biz_date
+         , s.fs_raw
+         , s.pid
+         , s.sid
+         , h.override_id
+         , case
+               when h.override_id is not null then 'OVERRIDE'
+               when s.base_rule = 'CC' then
+                   case
+                       when c.comm_sys is not null then 'CC_COMMISSION'     -- ① 同单同方向佣金流水
+                       when s.prev_mark is not null then 'CC_NEIGHBOUR'     -- ② 按 flow id 往前最近的标记流水
+                       else 'CC_DEFAULT_PSFT'                               -- ③ 之前从未有过标记
+                   end
+               else s.base_rule
+           end                                                    as fin_system_rule
+         , case
+               when h.override_id is not null then h.system_set
+               when s.base_rule = 'FLIP' then 'S'
+               when s.base_rule in ('PSFT_FIX', 'LEGACY') then 'P'
+               when s.base_rule = 'MARKER' then s.id_sys             -- 两列都为空时为 NULL → N/N，由 0.2 (a)(d) 报 ERROR
+               when s.base_rule = 'CC' then coalesce(c.comm_sys, s.prev_mark, 'P')
+           end                                                    as sys
+         , case
+               when h.override_id is null and s.base_rule = 'CC' and c.comm_sys is null
+                   and s.prev_mark is not null and s.next_mark is not null and s.next_mark <> s.prev_mark
+                   then 'Y'
+               else 'N'
+           end                                                    as cc_conflict
+    from rws_pams_report_uat.tmp_fin_system_flow_s3 s
+             left join cc_comm c
+                       on s.ref = c.ref
+                           and s.tt = c.dir   -- 只有 BOOKING_ORDER / REFUND 能关联上；非信用卡流水关联上也不使用（只在 base_rule='CC' 时取 comm_sys）
+             left join ov_hit h
+                       on s.flow_id = h.flow_id
+)
+insert overwrite table rws_pams_report_uat.fct_acct_book_flow_fin_system partition (ds = '100031')
+select r.flow_id                                                          as account_book_flow_id
+     , r.account_book_id
+     , r.bt                                                               as account_book_type
+     , r.tt                                                               as tran_type
+     , r.txn                                                              as transaction_id
+     , r.ref_raw                                                          as reference_no
+     , r.biz_date
+     , r.fs_raw                                                           as finance_system
+     , r.fin_system_rule
+     , case when r.sys like '%P%' then 'Y' else 'N' end                   as has_psft
+     , case when r.sys like '%S%' then 'Y' else 'N' end                   as has_sap
+     , r.pid                                                              as psft_id   -- 原值，不按 has_psft 门控（门控由消费方做）
+     , r.sid                                                              as sap_id    -- 原值，带 Z100 / Z200 段，不门控
+     , case when substr(r.pid, 1, 8) = 'PENDING_' then 'Y' else 'N' end   as psft_id_is_pending
+     , case when substr(r.sid, 1, 8) = 'PENDING_' then 'Y' else 'N' end   as sap_id_is_pending
+     , r.cc_conflict
+     , r.override_id
+from r1 r;
+
+-- =====================================================================
+-- 5. 日桥表 fct_acct_book_day_fin_system（规则 14）
+--    从最早流水日到 max(bizdate, 最大流水日) 的连续日历；同一天取 flow id 最大的 MARKER 流水的系统集合；
+--    没有标记的日期沿用前一天；之前从没有标记的日期取 P；最后叠加 DAY / ALL 级 override。
+-- =====================================================================
+with
+rng as (
+    select min(biz_date)                                                                       as start_date
+         , greatest(max(biz_date), to_char(to_date('${bizdate}', 'yyyymmdd'), 'yyyy-mm-dd'))   as end_date
+    from rws_pams_report_uat.tmp_fin_system_flow_s1
+    where biz_date rlike '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+),
+rng_n as (
+    select start_date
+         , datediff(to_date(end_date, 'yyyy-mm-dd'), to_date(start_date, 'yyyy-mm-dd'), 'dd') as n_days
+    from rng
+),
+cal as (
+    select to_char(dateadd(to_date(r.start_date, 'yyyy-mm-dd'), t.pos, 'dd'), 'yyyy-mm-dd') as biz_date
+    from rng_n r
+        lateral view posexplode(split(space(cast(r.n_days as int)), ' ', false)) t as pos, val
+),
+day_mark as (
+    select m.biz_date
+         , m.flow_id  as day_marker_id
+         , m.mark_sys as day_sys
+    from (select biz_date
+               , flow_id
+               , mark_sys
+               , row_number() over (partition by biz_date order by flow_id desc) as rn
+          from rws_pams_report_uat.tmp_fin_system_flow_s2
+          where mark_sys is not null
+            and biz_date rlike '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') m
+    where m.rn = 1
+),
+d1 as (
+    select c.biz_date
+         , m.day_sys
+         , m.day_marker_id
+    from cal c
+             left join day_mark m
+                       on c.biz_date = m.biz_date
+),
+d2 as (
+    select biz_date
+         , day_sys
+         , last_value(day_sys, true) over (order by biz_date rows between unbounded preceding and current row)       as carry_sys
+         , last_value(day_marker_id, true) over (order by biz_date rows between unbounded preceding and current row) as carry_id
+    from d1
+),
+ovd as (
+    select override_id, system_set, start_time, end_time, priority
+    from rws_pams_report_uat.dim_report_finance_system_override
+    where status = 'ACTIVE'
+      and scope in ('DAY', 'ALL')
+      and system_set in ('P', 'S', 'PS')
+),
+ovd_hit as (
+    select h.biz_date
+         , h.override_id
+         , h.system_set
+    from (select /*+ mapjoin(o) */
+                 d.biz_date
+               , o.override_id
+               , o.system_set
+               , row_number() over (partition by d.biz_date order by o.priority desc, o.override_id desc) as rn
+          from d1 d
+                   join ovd o
+                        on d.biz_date >= substr(o.start_time, 1, 10)
+                            and (o.end_time is null or d.biz_date < substr(o.end_time, 1, 10))) h
+    where h.rn = 1
+),
+d3 as (
+    select d.biz_date
+         , d.carry_id
+         , case
+               when h.override_id is not null then 'OVERRIDE'
+               when d.day_sys is not null then 'DAY_MARKER'
+               when d.carry_sys is not null then 'DAY_CARRY'
+               else 'DAY_DEFAULT_PSFT'
+           end                                                  as fin_system_rule
+         , case
+               when h.override_id is not null then h.system_set
+               else coalesce(d.carry_sys, 'P')
+           end                                                  as sys
+    from d2 d
+             left join ovd_hit h
+                       on d.biz_date = h.biz_date
+)
+insert overwrite table rws_pams_report_uat.fct_acct_book_day_fin_system partition (ds = '100031')
+select biz_date
+     , case when sys like '%P%' then 'Y' else 'N' end as has_psft
+     , case when sys like '%S%' then 'Y' else 'N' end as has_sap
+     , carry_id                                       as last_marker_flow_id
+     , fin_system_rule
+from d3;
+
+-- =====================================================================
+-- 6. 订单桥表 fct_order_fin_system（规则 10，覆盖全部订单，一个 reference_no 一行）
+--    主表：按 order_no 去重的 trans_order（同一 order_no 取 max(trans_time)），再 UNION 只在流水中出现的 reference_no。
+--    ① 订单的原始佣金流水（_REDRESSED 原流水 / 非 RA 的 KICK_BACK 优先，其次 RETURN；RA 副本不参与）
+--    ② 订单自己的 BOOKING_ORDER / REFUND（规则 5、6 的结果）
+--    ③ 没有任何流水：ALL 级 override 按订单交易时间命中则 OVERRIDE；否则按 substr(trans_time,1,10) 取日桥表
+--    ④ 日桥表也取不到：P
+-- =====================================================================
+with
+ord as (
+    select o.reference_no
+         , max(o.trans_time) as trans_time
+    from (select order_no                 as reference_no
+               , nullif(trans_time, '')   as trans_time
+          from rws_pams_report_uat.dtp_pams_trans_trans_order
+          where ds = '100031'
+            and nullif(trim(order_no), '') is not null) o
+    group by o.reference_no
+),
+flow_ref as (
+    select f.reference_no
+         , min(f.biz_date) as min_biz_date
+    from rws_pams_report_uat.fct_acct_book_flow_fin_system f
+    where f.ds = '100031'
+      and nullif(trim(f.reference_no), '') is not null
+    group by f.reference_no
+),
+keys as (
+    select o.reference_no
+         , o.trans_time
+         , substr(o.trans_time, 1, 10) as order_trans_date
+    from ord o
+    union all
+    -- 只在流水中出现的 reference_no（无 trans_order 行）：交易日取其流水的最早 biz_date
+    select r.reference_no
+         , cast(null as string)        as trans_time
+         , r.min_biz_date              as order_trans_date
+    from flow_ref r
+             left join ord o
+                       on r.reference_no = o.reference_no
+    where o.reference_no is null
+),
+cand as (
+    select c.reference_no
+         , c.account_book_flow_id
+         , c.account_book_type
+         , c.fin_system_rule
+         , c.has_psft
+         , c.has_sap
+         , c.psft_id
+         , c.sap_id
+         , c.sap_id_is_pending
+    from (select f.reference_no
+               , f.account_book_flow_id
+               , f.account_book_type
+               , f.fin_system_rule
+               , f.has_psft
+               , f.has_sap
+               , f.psft_id
+               , f.sap_id
+               , f.sap_id_is_pending
+               , row_number() over (partition by f.reference_no
+                   order by case
+                                when f.tran_type = 'COMMISSION_KICK_BACK_REDRESSED' then 1
+                                when f.tran_type = 'COMMISSION_KICK_BACK' and nvl(f.transaction_id, '') not like '%RA' then 1
+                                when f.tran_type = 'COMMISSION_RETURN' then 2
+                                when f.tran_type = 'BOOKING_ORDER' then 3
+                                else 4                                                -- REFUND
+                                end asc
+                       , f.account_book_flow_id asc) as rn
+          from rws_pams_report_uat.fct_acct_book_flow_fin_system f
+          where f.ds = '100031'
+            and nullif(trim(f.reference_no), '') is not null
+            and f.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'BOOKING_ORDER', 'REFUND')
+            -- 规则 10 ①：不取 RA 副本（txn 以 RA 结尾的 COMMISSION_KICK_BACK，复制了原流水的 SAP id）；
+            -- 有 RA 副本就一定有 _REDRESSED 原流水，原流水排第 1
+            and not (f.tran_type = 'COMMISSION_KICK_BACK' and nvl(f.transaction_id, '') like '%RA')) c
+    where c.rn = 1
+),
+ovo as (
+    select override_id, system_set, start_time, end_time, priority
+    from rws_pams_report_uat.dim_report_finance_system_override
+    where status = 'ACTIVE'
+      and scope = 'ALL'
+      and system_set in ('P', 'S', 'PS')
+),
+ovo_hit as (
+    select h.reference_no
+         , h.override_id
+         , h.system_set
+    from (select /*+ mapjoin(o) */
+                 k.reference_no
+               , o.override_id
+               , o.system_set
+               , row_number() over (partition by k.reference_no order by o.priority desc, o.override_id desc) as rn
+          from keys k
+                   join ovo o
+                        on k.trans_time >= o.start_time
+                            and (o.end_time is null or k.trans_time < o.end_time)) h
+    where h.rn = 1
+),
+o1 as (
+    select k.reference_no
+         , k.order_trans_date
+         , c.account_book_flow_id                                    as source_flow_id
+         , c.account_book_type                                       as source_flow_account_book_type
+         , c.fin_system_rule                                         as flow_rule
+         , c.psft_id
+         , c.sap_id
+         , c.sap_id_is_pending
+         , case
+               when c.account_book_flow_id is not null then 'ORDER_FLOW'
+               when h.override_id is not null then 'OVERRIDE'
+               when d.biz_date is not null then 'ORDER_NOFLOW_DAY'
+               else 'ORDER_DEFAULT_PSFT'
+           end                                                       as fin_system_rule
+         , case
+               when c.account_book_flow_id is not null then c.has_psft
+               when h.override_id is not null then case when h.system_set like '%P%' then 'Y' else 'N' end
+               when d.biz_date is not null then d.has_psft
+               else 'Y'
+           end                                                       as has_psft
+         , case
+               when c.account_book_flow_id is not null then c.has_sap
+               when h.override_id is not null then case when h.system_set like '%S%' then 'Y' else 'N' end
+               when d.biz_date is not null then d.has_sap
+               else 'N'
+           end                                                       as has_sap
+    from keys k
+             left join cand c
+                       on k.reference_no = c.reference_no
+             left join ovo_hit h
+                       on k.reference_no = h.reference_no
+             left join (select biz_date, has_psft, has_sap
+                        from rws_pams_report_uat.fct_acct_book_day_fin_system
+                        where ds = '100031') d
+                       on k.order_trans_date = d.biz_date
+)
+insert overwrite table rws_pams_report_uat.fct_order_fin_system partition (ds = '100031')
+select reference_no
+     , order_trans_date
+     , has_psft
+     , has_sap
+     , fin_system_rule
+     , case when fin_system_rule = 'ORDER_FLOW' then flow_rule end   as source_flow_rule
+     , source_flow_id
+     , source_flow_account_book_type
+     , psft_id
+     , sap_id
+     , nvl(sap_id_is_pending, 'N')                                  as sap_id_is_pending
+from o1;
+
+-- =====================================================================
+-- 7. 订单 SAP 单号表 fct_order_sap_invoice_no
+--    mapping 没有唯一键：先对 (order_no, invoice_type, invoice_no) 去重，再按前缀分方向
+--    （PFN / PCN / PTN 为 CN，PFC / PCC / PTU 为 SALE；SapBciPccDataHandleService.java:362-371）。
+--    每个订单、每个类型、每个方向只取一个单号：去重后仍有多个不同值时取 MIN 保证结果确定，extra_no_cnt>0 由 0.2 告警。
+--    绝不用 '/' 或任何方式拼接。
+-- =====================================================================
+insert overwrite table rws_pams_report_uat.fct_order_sap_invoice_no partition (ds = '100031')
+select m.order_no
+     , min(case when m.invoice_type = 'COMMISSION' and m.dir = 'SALE' then m.invoice_no end) as sap_commission_invoice_no_sale
+     , min(case when m.invoice_type = 'COMMISSION' and m.dir = 'CN' then m.invoice_no end)   as sap_commission_invoice_no_cn
+     , min(case when m.invoice_type = 'FLIP_TOPUP' and m.dir = 'SALE' then m.invoice_no end) as sap_fliptopup_invoice_no_sale
+     , min(case when m.invoice_type = 'FLIP_TOPUP' and m.dir = 'CN' then m.invoice_no end)   as sap_fliptopup_invoice_no_cn
+     , count(1) - count(distinct concat(m.invoice_type, '|', m.dir))                         as extra_no_cnt
+from (select distinct x.order_no
+                    , x.invoice_type
+                    , x.invoice_no
+                    , case when substr(x.invoice_no, 1, 3) in ('PFN', 'PCN', 'PTN') then 'CN' else 'SALE' end as dir
+      from (select order_no
+                 , invoice_type
+                 , trim(invoice_no) as invoice_no
+            from rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping
+            where ds = '100031'
+              and nullif(trim(order_no), '') is not null
+              and nullif(trim(invoice_no), '') is not null
+              and invoice_type in ('COMMISSION', 'FLIP_TOPUP')) x) m
+group by m.order_no;
+
+-- =====================================================================
+-- 8. 每日留存（ds=${bizdate}），给 0.2 pams_check_finance_system_set 做逐日对比（issue 3）
+--    0.2 用当天桥表（ds='100031'）对比 ds=${bizdate}-1 的副本；保留 400 天
+-- =====================================================================
+insert overwrite table rws_pams_report_uat.dws_finance_system_day_hist partition (ds = '${bizdate}')
+select biz_date
+     , has_psft
+     , has_sap
+     , last_marker_flow_id
+     , fin_system_rule
+from rws_pams_report_uat.fct_acct_book_day_fin_system
+where ds = '100031';
+
+insert overwrite table rws_pams_report_uat.dws_finance_system_order_hist partition (ds = '${bizdate}')
+select reference_no
+     , order_trans_date
+     , has_psft
+     , has_sap
+     , fin_system_rule
+     , source_flow_rule
+     , source_flow_id
+     , source_flow_account_book_type
+     , psft_id
+     , sap_id
+     , sap_id_is_pending
+from rws_pams_report_uat.fct_order_fin_system
+where ds = '100031';
+
+ALTER TABLE rws_pams_report_uat.dws_finance_system_day_hist
+    DROP IF EXISTS PARTITION (ds < replace(cast(DATE_SUB(to_date('${bizdate}', 'yyyyMMdd'), 400) as string), '-', ''));
+ALTER TABLE rws_pams_report_uat.dws_finance_system_order_hist
+    DROP IF EXISTS PARTITION (ds < replace(cast(DATE_SUB(to_date('${bizdate}', 'yyyyMMdd'), 400) as string), '-', ''));

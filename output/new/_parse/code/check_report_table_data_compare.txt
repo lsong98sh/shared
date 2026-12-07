@@ -1,0 +1,5 @@
+select gst_rate, count(*) as count_rows, max(invoice_date) as max_date, min(invoice_date) as min_date\r
+from dtp_pams_agent_agent_buyer_created_tax_invoice\r
+where ds <> -1\r
+  and nvl(source_system, 'PSFT') = 'PSFT' -- [SAP] 只看 PSFT 发票（ods 新增 source_system，SAP 发票的 BCI 检查另由 0.2 issue 7 负责，issue 7 不含 gst_rate 分布）\r
+group by gst_rate;\r

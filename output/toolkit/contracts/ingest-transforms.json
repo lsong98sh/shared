@@ -1,0 +1,17 @@
+{
+  "B004": {
+    "filter": "coalesce(`status`, '-1') <> 'stop'",
+    "note": "原 S007 的 status/type 过滤，移到入湖；MERGE 后 DELETE 掉已不符合条件的旧行"
+  },
+  "B022": {
+    "filter": "`id` <> 355049",
+    "note": "原 S008 的静态排除，移到入湖",
+    "delete_after_merge": true
+  },
+  "B037": {
+    "overrides": {
+      "trans_time": "case when `order_no` in ('BME220101001351') then '2022-01-27 14:00:00' when `order_no` in ('BME220727002731') then '2022-07-28 14:00:00' when `order_no` in ('BME220810002547') then '2022-08-11 14:00:00' when `order_no` in ('BME220812002866') then '2022-08-13 14:00:00' when `order_no` in ('220815001722') then '2022-08-16 14:00:00' when `order_no` in ('BME220815001723') then '2022-08-16 14:00:00' else `trans_time` end"
+    },
+    "note": "原 S001 第 3 段的硬编码 trans_time 订正（无 join），移到入湖"
+  }
+}

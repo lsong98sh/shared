@@ -1,0 +1,1309 @@
+--@exclude_output=rws_pams_report_uat.tmp_rec_taxable_ti
+--@exclude_output=rws_pams_report_uat.tmp_rec_taxable_bci
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_reconcile
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge
+--@exclude_output=rws_pams_report_uat.dws_pams_data_monitor_imput_result
+--@exclude_output=rws_pams_report_uat.tmp_rec_result
+--@exclude_output=rws_pams_report_uat.tmp_rec_flip
+--@exclude_output=rws_pams_report_uat.tmp_rec_bci
+--@exclude_output=rws_pams_report_uat.tmp_rec_order_comm
+--@exclude_output=rws_pams_report_uat.tmp_rec_fc
+--@exclude_output=rws_pams_report_uat.tmp_rec_fc_row
+--@exclude_output=rws_pams_report_uat.tmp_rec_as
+--@exclude_output=rws_pams_report_uat.tmp_rec_sum_cmp
+--@exclude_output=rws_pams_report_uat.tmp_rec_sum_sum
+--@exclude_output=rws_pams_report_uat.tmp_rec_sum_tbl
+--@exclude_output=rws_pams_report_uat.tmp_rec_sum_flow
+--@exclude_output=rws_pams_report_uat.tmp_rec_ti_flip
+--@exclude_output=rws_pams_report_uat.tmp_rec_ti_flip_exp
+--@exclude_output=rws_pams_report_uat.tmp_rec_detail_sum
+--@exclude_output=rws_pams_report_uat.tmp_rec_detail_cmp
+--@exclude_output=rws_pams_report_uat.tmp_rec_detail_agg
+--@exclude_output=rws_pams_report_uat.tmp_rec_detail_raw
+--@exclude_output=rws_pams_report_uat.tmp_rec_flow
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee_commodity
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping
+--@exclude_input=rws_pams_report_uat.dws_pams_transaction_date_for_balance_summary_report
+--@exclude_input=rws_pams_report_uat.dws_attractions_sales_report_ta_tmp2
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+--@exclude_input=rws_pams_report_uat.dws_buyer_created_tax_invoice_listing_report
+--@exclude_input=rws_pams_report_uat.dws_fixed_commission_report_ta
+--@exclude_input=rws_pams_report_uat.dws_fixed_commission_report_rws
+--@exclude_input=rws_pams_report_uat.dws_attractions_sales_report_ta
+--@exclude_input=rws_pams_report_uat.dws_attractions_sales_report_rws
+--@exclude_input=rws_pams_report_uat.dws_ta_account_balance_summary_report_for_ewallet_ta
+--@exclude_input=rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ar_account
+--@exclude_input=rws_pams_report_uat.dws_ta_account_balance_summary_report_for_ewallet
+--@exclude_input=rws_pams_report_uat.dws_ta_account_balance_summary_report_for_araccount_ta
+--@exclude_input=rws_pams_report_uat.dws_ta_account_balance_summary_report_for_araccount
+--@exclude_input=rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date
+--@exclude_input=rws_pams_report_uat.fct_acct_book_flow_di
+--@exclude_input=rws_pams_report_uat.dws_tax_invoice_listing_report_ta
+--@exclude_input=rws_pams_report_uat.dws_tax_invoice_listing_report
+--@exclude_input=rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ewallet_ta
+--@exclude_input=rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ewallet
+--@exclude_input=rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ar_account_ta
+--@exclude_input=rws_pams_report_uat.dws_detailed_transaction_report
+--@exclude_input=rws_pams_report_uat.dtp_pams_agent_account_book_flow
+-- UAT / 2026-11-20：在 11/12 DECIMAL 修复版上增加 11.5g–11.5j 应税 SAP 发票逐分对账。
+-- 73处精度类型转换改为裸DECIMAL + ROUND(...,2)，保留NULL、聚合位置和告警阈值。
+-- 所有显式项目名已改为rws_pams_report_uat；节点计算引擎也必须选择该UAT项目。
+--MaxCompute_SQL
+--********************************************************************--
+--所属主题: PAMS 财务报表 / PSFT-SAP 拆行改造 检查节点
+--功能描述: pams_check_psft_sap_reconcile（PSFT / SAP 对账 + 输出预检，只告警，不阻断导出）
+--          结果写入 dws_pams_data_monitor_imput_result（不加列），issue_item_id 见 ../../字段变更清单.md 0.5：
+--            8  输出预检：SAP 分支按 account_book_flow_id 计数>1、SAP 单号 / 客户号 / COA 超 MySQL 列宽、
+--               只属于 SAP 的行在 MySQL NOT NULL 列为 NULL、source_system 非法、静态改日期表命中 has_sap='Y'   OK / WARN / ERROR
+--            11 对账：
+--               11.1 带 account_book_flow_id 的报表（DT、AR/EW Detail RWS+TA、TI RWS+TA）逐 flow 核对应有 P/S 与实际行、
+--                    两个系统都有时金额相等（EW/DT/AR 的应有 S 行排除 FLIP，TI 包含 FLIP）
+--               11.2 AR / EW Summary（RWS+TA）按 (transaction_date, account_book_id) 核对：
+--                    汇总 − 按同口径从流水重算 = 0（S 用全部合格流水且只在日桥表 has_sap='Y' 的日期；P 用 has_psft='Y' 的流水），
+--                    同一 book-day 上没有单边流水时 P 与 S 相等，S 的期初 = 前一个 S 日的期末
+--               11.3 Attractions Sales（RWS+TA）逐订单 P=S
+--               11.4 Fixed Commission（RWS+TA）S≤P，差额只能来自 PSFT 专属扇出（中性列投影集合相等）
+--               11.3c / 11.4c AS、FC 按订单核对 SAP 佣金，以 PSFT 的差异集合为基线
+--               11.5 BCI 逐张 SAP 发票与 invoice_fee_amount 核对（允许 0.01）、有 SAP 佣金流水但没有 SAP 发票的订单、
+--                    保留了 SAP id 的 RA 副本（agent SAP BCI 的 TA 查询 AccountBookFlowMapper.java:303-313 会带上，单独核对）
+--               11.6 flip 流水与 agent_fliptopup_fee(_commodity) 核对、flip 9% GST
+--          每个子检查一行：issue_description = '<编号> <说明> cnt=<计数>'，计数为 0 时 status='OK'；只计数的信息行 status 恒为 'OK'。
+--          明细用 md 中的排查 SQL 现查（tmp_rec_* 中间表保留 3 天）。
+--上游    : pams_reports_fixed_commission_3.1、pams_reports_attractions_sales_3.2、pams_reports_balance_report_3.3.2、
+--          pams_reports_balance_ta_report_3.7、dtp_pams_agent_agent_fliptopup_fee_f、dtp_pams_agent_agent_fliptopup_fee_commodity_f、
+--          pams_check_finance_system_set（三个节点串行写同一个 ds 分区，见 md 第 1 节）、dtp_pams_agent_agent_reconcile_f
+--          （3.3.1 由 3.3.2 传递依赖覆盖；不是任何导出任务的上游，与导出并行）
+--调度    : 0 0 0 * * ?（由上游驱动）
+--创建者  : design-peng
+--创建日期: 2026-11-05
+--修改日期  修改人  修改内容
+--20261105  design-peng  新建（SAP 改造第 0 步检查与告警）
+--********************************************************************--
+-- 写法约定（方案“检查与告警 / 验证写法”）：
+-- 1. 行归属只看 0.1 桥表 has_psft / has_sap（BCI 除外：按发票自带 source_system，规则 12）。
+-- 2. 金额及原有数量转换使用 ROUND(CAST(expr AS DECIMAL), 2)，显式按两位小数四舍五入，保留原聚合位置。
+--    原误差阈值不变；集合金额键先同样舍入再转STRING，保留NULL占位；不比create_time / update_time。
+-- 3. PSFT 宽表一条流水多行（现有缺陷，不修）：明细类按 (报表, flow, 系统) 先对金额列 DISTINCT 再求和，SAP 分支本来就是 DISTINCT。
+-- 4. MaxCompute 不能在同一层 SELECT 复用别名，所以分层写；每层只引用上一层的列。
+--********************************************************************--
+
+set odps.sql.type.system.odps2=true;
+-- 保留原有通用2.0类型开关；金额使用旧版DECIMAL，两个开关分别控制。
+set odps.sql.decimal.odps2=false;
+
+-- =====================================================================
+-- 0. 流水桥表 + ods 流水金额（对账用）
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_rec_flow;
+create table rws_pams_report_uat.tmp_rec_flow lifecycle 3 as
+select f.account_book_flow_id                       as fid
+     , f.account_book_id                            as book
+     , f.account_book_type                          as bt
+     , f.tran_type                                  as tt
+     , f.transaction_id                             as txn
+     , f.reference_no                               as ref
+     , f.biz_date
+     , f.fin_system_rule                            as rule
+     , f.has_psft
+     , f.has_sap
+     , f.sap_id
+     , f.sap_id_is_pending
+     , round(cast(a.charge as decimal), 2)             as charge
+     , round(cast(a.gst_amount as decimal), 2)         as gst_amount
+from rws_pams_report_uat.fct_acct_book_flow_fin_system f
+         left join rws_pams_report_uat.dtp_pams_agent_account_book_flow a
+                   on f.account_book_flow_id = a.account_book_flow_id
+                       and a.ds = '100031'
+where f.ds = '100031';
+
+-- =====================================================================
+-- 1. 明细类报表统一形态：rpt / fid / sys / 三个金额列（统一为旧版DECIMAL并四舍五入到两位小数）
+--    DT          : invoice_amount_inc_gst, gst_amount, fixed_comm_inc_gst
+--    AR/EW Detail: invoice_amount_inc_gst, commission_amount_inc_gst, closing_balance
+--    TI          : invoice_amount_exc_gst, gst_amount, invoice_amount_inc_gst
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_rec_detail_raw;
+create table rws_pams_report_uat.tmp_rec_detail_raw lifecycle 3 as
+select 'DT'                                                   as rpt
+     , account_book_flow_id                                   as fid
+     , source_system                                          as sys
+     , round(cast(invoice_amount_inc_gst as decimal), 2)         as a1
+     , round(cast(gst_amount as decimal), 2)                     as a2
+     , round(cast(fixed_comm_inc_gst as decimal), 2)             as a3
+from rws_pams_report_uat.dws_detailed_transaction_report
+where ds = '100031'
+union all
+select 'AR_RWS'
+     , account_book_flow_id
+     , source_system
+     , round(cast(invoice_amount_inc_gst as decimal), 2)
+     , round(cast(commission_amount_inc_gst as decimal), 2)
+     , round(cast(closing_balance as decimal), 2)
+from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ar_account
+where ds = '100031'
+union all
+select 'AR_TA'
+     , account_book_flow_id
+     , source_system
+     , round(cast(invoice_amount_inc_gst as decimal), 2)
+     , round(cast(commission_amount_inc_gst as decimal), 2)
+     , round(cast(closing_balance as decimal), 2)
+from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ar_account_ta
+where ds = '100031'
+union all
+select 'EW_RWS'
+     , account_book_flow_id
+     , source_system
+     , round(cast(invoice_amount_inc_gst as decimal), 2)
+     , round(cast(commission_amount_inc_gst as decimal), 2)
+     , round(cast(closing_balance as decimal), 2)
+from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ewallet
+where ds = '100031'
+union all
+select 'EW_TA'
+     , account_book_flow_id
+     , source_system
+     , round(cast(invoice_amount_inc_gst as decimal), 2)
+     , round(cast(commission_amount_inc_gst as decimal), 2)
+     , round(cast(closing_balance as decimal), 2)
+from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ewallet_ta
+where ds = '100031'
+union all
+select 'TI_RWS'
+     , account_book_flow_id
+     , source_system
+     , round(cast(invoice_amount_exc_gst as decimal), 2)
+     , round(cast(gst_amount as decimal), 2)
+     , round(cast(invoice_amount_inc_gst as decimal), 2)
+from rws_pams_report_uat.dws_tax_invoice_listing_report
+where ds = '100031'
+union all
+select 'TI_TA'
+     , account_book_flow_id
+     , source_system
+     , round(cast(invoice_amount_exc_gst as decimal), 2)
+     , round(cast(gst_amount as decimal), 2)
+     , round(cast(invoice_amount_inc_gst as decimal), 2)
+from rws_pams_report_uat.dws_tax_invoice_listing_report_ta
+where ds = '100031';
+
+-- (报表, flow, 系统) 粒度：原始行数 + 金额 DISTINCT 后求和
+drop table if exists rws_pams_report_uat.tmp_rec_detail_agg;
+create table rws_pams_report_uat.tmp_rec_detail_agg lifecycle 3 as
+select r.rpt
+     , r.fid
+     , r.sys
+     , r.raw_cnt
+     , d.s1
+     , d.s2
+     , d.s3
+from (select rpt, fid, sys, count(1) as raw_cnt
+      from rws_pams_report_uat.tmp_rec_detail_raw
+      where fid is not null
+      group by rpt, fid, sys) r
+         join (select x.rpt, x.fid, x.sys
+                    , sum(nvl(x.a1, 0)) as s1
+                    , sum(nvl(x.a2, 0)) as s2
+                    , sum(nvl(x.a3, 0)) as s3
+               from (select distinct rpt, fid, sys, a1, a2, a3
+                     from rws_pams_report_uat.tmp_rec_detail_raw
+                     where fid is not null) x
+               group by x.rpt, x.fid, x.sys) d
+              on r.rpt = d.rpt and r.fid = d.fid and nvl(r.sys, '#') = nvl(d.sys, '#');
+
+-- (报表, flow) 粒度：P / S 并排 + 桥表应有集合
+drop table if exists rws_pams_report_uat.tmp_rec_detail_cmp;
+create table rws_pams_report_uat.tmp_rec_detail_cmp lifecycle 3 as
+select x.rpt
+     , x.fid
+     , x.p_raw
+     , x.s_raw
+     , x.bad_sys_raw
+     , x.p_s1, x.p_s2, x.p_s3
+     , x.s_s1, x.s_s2, x.s_s3
+     , case when b.fid is null then 'N' else 'Y' end as in_bridge
+     , b.has_psft
+     , b.has_sap
+     , b.rule
+     , b.tt
+from (select rpt
+           , fid
+           , sum(case when sys = 'PSFT' then raw_cnt else 0 end)                         as p_raw
+           , sum(case when sys = 'SAP' then raw_cnt else 0 end)                          as s_raw
+           , sum(case when sys = 'PSFT' or sys = 'SAP' then 0 else raw_cnt end)          as bad_sys_raw
+           , sum(case when sys = 'PSFT' then s1 end)                                     as p_s1
+           , sum(case when sys = 'PSFT' then s2 end)                                     as p_s2
+           , sum(case when sys = 'PSFT' then s3 end)                                     as p_s3
+           , sum(case when sys = 'SAP' then s1 end)                                      as s_s1
+           , sum(case when sys = 'SAP' then s2 end)                                      as s_s2
+           , sum(case when sys = 'SAP' then s3 end)                                      as s_s3
+      from rws_pams_report_uat.tmp_rec_detail_agg
+      group by rpt, fid) x
+         left join rws_pams_report_uat.tmp_rec_flow b
+                   on x.fid = b.fid;
+
+-- 每张明细报表一行计数（报表列表固定，没有数据的报表也出 0）
+drop table if exists rws_pams_report_uat.tmp_rec_detail_sum;
+create table rws_pams_report_uat.tmp_rec_detail_sum lifecycle 3 as
+select l.rpt
+     , nvl(c.c_s_unexpected, 0)  as c_s_unexpected
+     , nvl(c.c_p_unexpected, 0)  as c_p_unexpected
+     , nvl(c.c_p_nobridge, 0)    as c_p_nobridge
+     , nvl(c.c_s_missing, 0)     as c_s_missing
+     , nvl(c.c_p_missing, 0)     as c_p_missing
+     , nvl(c.c_amt_diff, 0)      as c_amt_diff
+     , nvl(c.c_s_flip, 0)        as c_s_flip
+     , nvl(c.c_s_multi, 0)       as c_s_multi
+     , nvl(c.c_bad_sys, 0)       as c_bad_sys
+from (select 'DT' as rpt union all select 'AR_RWS' union all select 'AR_TA' union all select 'EW_RWS'
+      union all select 'EW_TA' union all select 'TI_RWS' union all select 'TI_TA') l
+         left join (select rpt
+                         -- S 行的流水不在桥表或 has_sap<>'Y'
+                         , sum(case when s_raw > 0 and (in_bridge = 'N' or has_sap <> 'Y') then 1 else 0 end) as c_s_unexpected
+                         -- P 行的流水在桥表里但 has_psft<>'Y'（不在桥表的 P 行是 support / Globaltix / spec_fix 等 PSFT_STATIC，单独计数）
+                         , sum(case when p_raw > 0 and in_bridge = 'Y' and has_psft <> 'Y' then 1 else 0 end)  as c_p_unexpected
+                         , sum(case when p_raw > 0 and in_bridge = 'N' then 1 else 0 end)                       as c_p_nobridge
+                         -- 应有 S 行而没有：P 分支出了这条流水、桥表 has_sap='Y'，S 分支同一 CTE 却没有出（EW/DT/AR 排除 FLIP）
+                         , sum(case when p_raw > 0 and has_sap = 'Y' and s_raw = 0
+                                         and not (rpt in ('DT', 'AR_RWS', 'AR_TA', 'EW_RWS', 'EW_TA') and rule = 'FLIP')
+                                    then 1 else 0 end)                                                          as c_s_missing
+                         -- 应有 P 行而没有：S 分支出了这条流水、桥表 has_psft='Y'，P 分支却没有出（P 零偏差的反向核对）
+                         , sum(case when s_raw > 0 and has_psft = 'Y' and p_raw = 0 then 1 else 0 end)        as c_p_missing
+                         -- 两个系统都有：DISTINCT 金额之和相等
+                         , sum(case when p_raw > 0 and s_raw > 0
+                                         and (abs(nvl(p_s1, 0) - nvl(s_s1, 0)) > 0.01
+                                           or abs(nvl(p_s2, 0) - nvl(s_s2, 0)) > 0.01
+                                           or abs(nvl(p_s3, 0) - nvl(s_s3, 0)) > 0.01)
+                                    then 1 else 0 end)                                                          as c_amt_diff
+                         -- EW / DT / AR 的 SAP 分支不应出 FLIPTOPUP_* 流水（展示开关默认排除）
+                         , sum(case when s_raw > 0 and rule = 'FLIP'
+                                         and rpt in ('DT', 'AR_RWS', 'AR_TA', 'EW_RWS', 'EW_TA')
+                                    then 1 else 0 end)                                                          as c_s_flip
+                         , sum(case when s_raw > 1 then 1 else 0 end)                                           as c_s_multi
+                         , sum(case when bad_sys_raw > 0 then 1 else 0 end)                                     as c_bad_sys
+                    from rws_pams_report_uat.tmp_rec_detail_cmp
+                    group by rpt) c
+                   on l.rpt = c.rpt;
+
+-- TI 的应有 S 行包含 FLIP：has_sap='Y' 的 E_WALLET flip 流水（charge<>0，宽表中 status='A'）在 TI SAP 行里找不到
+drop table if exists rws_pams_report_uat.tmp_rec_ti_flip_exp;
+create table rws_pams_report_uat.tmp_rec_ti_flip_exp lifecycle 3 as
+select l.rpt
+     , f.fid
+from (select distinct 'K' as k, b.fid
+      from rws_pams_report_uat.tmp_rec_flow b
+               join (select distinct account_book_flow_id
+                     from rws_pams_report_uat.fct_acct_book_flow_di
+                     where ds = '100031' and status = 'A') w
+                    on b.fid = w.account_book_flow_id
+      where b.rule = 'FLIP' and b.has_sap = 'Y' and b.bt = 'E_WALLET'
+        and nvl(b.charge, 0) <> 0) f
+         join (select 'K' as k, 'TI_RWS' as rpt union all select 'K', 'TI_TA') l
+              on f.k = l.k;   -- 两行常量表按常量键关联，等价于把期望集合复制给 TI_RWS / TI_TA
+
+drop table if exists rws_pams_report_uat.tmp_rec_ti_flip;
+create table rws_pams_report_uat.tmp_rec_ti_flip lifecycle 3 as
+select l.rpt
+     , nvl(c.flip_expected, 0) as flip_expected
+     , nvl(c.flip_missing, 0)  as flip_missing
+from (select 'TI_RWS' as rpt union all select 'TI_TA') l
+         left join (select e.rpt
+                         , count(1)                                         as flip_expected
+                         , sum(case when t.fid is null then 1 else 0 end)  as flip_missing
+                    from rws_pams_report_uat.tmp_rec_ti_flip_exp e
+                             left join (select distinct rpt, fid
+                                        from rws_pams_report_uat.tmp_rec_detail_agg
+                                        where sys = 'SAP' and rpt in ('TI_RWS', 'TI_TA')) t
+                                       on e.rpt = t.rpt and e.fid = t.fid
+                    group by e.rpt) c
+                   on l.rpt = c.rpt;
+
+-- =====================================================================
+-- 2. AR / EW Summary：按同口径从宽表流水重算（与 3.3.1 / 3.7 的 a / b / c 子查询公式逐字相同）
+--    AR（RWS + TA）读 fct_acct_book_flow_di；EW（RWS + TA）读 fct_acct_book_flow_di_update_transaction_date
+--    utilized：AR 与 EW TA 用基础公式；EW RWS 另含两种提现（3.3.1 report 6；TA 版漏算是现有缺陷，不修，3.7:164-169）
+--    S 口径：全部合格流水（含 has_sap='N'），排除 fin_system_rule='FLIP'；P 口径：has_psft='Y' 的合格流水
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_rec_sum_flow;
+create table rws_pams_report_uat.tmp_rec_sum_flow lifecycle 3 as
+select w.sys
+     , w.kind
+     , w.book
+     , w.d
+     , count(1)                                                                                         as n_flow
+     , sum(case when w.tt in ('ONLINE_TOPUP', 'OFFLINE_TOPUP') then w.charge else 0 end)              as pay
+     , sum(case
+               when w.tt in ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED') then w.charge
+               when w.tt in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL') then w.charge * -1
+               else 0 end)                                                                              as util_base
+     , sum(case when w.tt in ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL') then w.charge * -1
+                else 0 end)                                                                             as util_wd
+     , max(case when w.r1 = 1 then w.pre_balance end)                                                   as op
+     , max(case when w.r2 = 1 then w.cur_balance end)                                                   as cl
+     -- 单边流水（只 P 或只 S）：P / S 汇总在这个 book-day 上允许不同
+     , sum(case when w.has_psft = 'Y' and w.has_sap = 'Y' then 0 else 1 end)                            as one_sided
+from (select v.*
+           , row_number() over (partition by v.sys, v.kind, v.book, v.d order by v.st asc, v.fid asc)   as r1
+           , row_number() over (partition by v.sys, v.kind, v.book, v.d order by v.st desc, v.fid desc) as r2
+      from (select 'SAP' as sys, u.*
+            from (select 'AR'                                           as kind
+                       , a.account_book_flow_id                         as fid
+                       , a.account_book_id                              as book
+                       , a.STATUS_TIME                                  as st
+                       , substr(a.STATUS_TIME, 1, 10)                   as d
+                       , a.TRAN_TYPE                                    as tt
+                       , round(cast(a.charge as decimal), 2)               as charge
+                       , round(cast(a.PRE_BALANCE as decimal), 2)          as pre_balance
+                       , round(cast(a.CUR_BALANCE as decimal), 2)          as cur_balance
+                       , a.has_psft
+                       , a.has_sap
+                       , a.fin_system_rule
+                  from rws_pams_report_uat.fct_acct_book_flow_di a
+                  where a.ds = '100031'
+                    and a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+                    and a.status = 'A'
+                    and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+                  union all
+                  select 'EW'
+                       , a.account_book_flow_id
+                       , a.account_book_id
+                       , a.STATUS_TIME
+                       , substr(a.STATUS_TIME, 1, 10)
+                       , a.TRAN_TYPE
+                       , round(cast(a.charge as decimal), 2)
+                       , round(cast(a.PRE_BALANCE as decimal), 2)
+                       , round(cast(a.CUR_BALANCE as decimal), 2)
+                       , a.has_psft
+                       , a.has_sap
+                       , a.fin_system_rule
+                  from rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date a
+                  where a.ds = '100031'
+                    and a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+                    and a.status = 'A'
+                    and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))) u
+            where nvl(u.fin_system_rule, '#') <> 'FLIP'
+            union all
+            select 'PSFT' as sys, u.*
+            from (select 'AR'                                           as kind
+                       , a.account_book_flow_id                         as fid
+                       , a.account_book_id                              as book
+                       , a.STATUS_TIME                                  as st
+                       , substr(a.STATUS_TIME, 1, 10)                   as d
+                       , a.TRAN_TYPE                                    as tt
+                       , round(cast(a.charge as decimal), 2)               as charge
+                       , round(cast(a.PRE_BALANCE as decimal), 2)          as pre_balance
+                       , round(cast(a.CUR_BALANCE as decimal), 2)          as cur_balance
+                       , a.has_psft
+                       , a.has_sap
+                       , a.fin_system_rule
+                  from rws_pams_report_uat.fct_acct_book_flow_di a
+                  where a.ds = '100031'
+                    and a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+                    and a.status = 'A'
+                    and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+                  union all
+                  select 'EW'
+                       , a.account_book_flow_id
+                       , a.account_book_id
+                       , a.STATUS_TIME
+                       , substr(a.STATUS_TIME, 1, 10)
+                       , a.TRAN_TYPE
+                       , round(cast(a.charge as decimal), 2)
+                       , round(cast(a.PRE_BALANCE as decimal), 2)
+                       , round(cast(a.CUR_BALANCE as decimal), 2)
+                       , a.has_psft
+                       , a.has_sap
+                       , a.fin_system_rule
+                  from rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date a
+                  where a.ds = '100031'
+                    and a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+                    and a.status = 'A'
+                    and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))) u
+            where u.has_psft = 'Y') v) w
+group by w.sys, w.kind, w.book, w.d;
+
+-- 汇总 dws 按 (报表, 日, account_book_id, 系统) 聚合（account_book_id 是本次新增列：S 为分组键，P 为 max(a.account_book_id)）
+drop table if exists rws_pams_report_uat.tmp_rec_sum_tbl;
+create table rws_pams_report_uat.tmp_rec_sum_tbl lifecycle 3 as
+select t.rpt
+     , t.kind
+     , t.d
+     , t.book
+     , t.sys
+     , count(1)                                     as n_row
+     , sum(t.payment)                               as pay
+     , sum(t.utilized_amount)                       as util
+     , max(t.opening_balance)                       as op
+     , max(t.closing_balance)                       as cl
+from (select 'AR_RWS' as rpt, 'AR' as kind
+           , substr(cast(transaction_date as string), 1, 10)     as d
+           , account_book_id                                     as book
+           , source_system                                       as sys
+           , round(cast(payment as decimal), 2)                     as payment
+           , round(cast(utilized_amount as decimal), 2)             as utilized_amount
+           , round(cast(opening_balance as decimal), 2)             as opening_balance
+           , round(cast(closing_balance as decimal), 2)             as closing_balance
+      from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_araccount
+      where ds = '100031'
+      union all
+      select 'AR_TA', 'AR', substr(cast(transaction_date as string), 1, 10), account_book_id, source_system
+           , round(cast(payment as decimal), 2), round(cast(utilized_amount as decimal), 2)
+           , round(cast(opening_balance as decimal), 2), round(cast(closing_balance as decimal), 2)
+      from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_araccount_ta
+      where ds = '100031'
+      union all
+      select 'EW_RWS', 'EW', substr(cast(transaction_date as string), 1, 10), account_book_id, source_system
+           , round(cast(payment as decimal), 2), round(cast(utilized_amount as decimal), 2)
+           , round(cast(opening_balance as decimal), 2), round(cast(closing_balance as decimal), 2)
+      from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_ewallet
+      where ds = '100031'
+      union all
+      select 'EW_TA', 'EW', substr(cast(transaction_date as string), 1, 10), account_book_id, source_system
+           , round(cast(payment as decimal), 2), round(cast(utilized_amount as decimal), 2)
+           , round(cast(opening_balance as decimal), 2), round(cast(closing_balance as decimal), 2)
+      from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_ewallet_ta
+      where ds = '100031') t
+group by t.rpt, t.kind, t.d, t.book, t.sys;
+ 
+-- 报表 × 重算 并排（S 重算只取日桥表 has_sap='Y' 的日期）
+drop table if exists rws_pams_report_uat.tmp_rec_sum_cmp;
+create table rws_pams_report_uat.tmp_rec_sum_cmp lifecycle 3 as
+select k.rpt
+     , k.sys
+     , k.d
+     , k.book
+     , t.n_row
+     , t.pay      as t_pay
+     , t.util     as t_util
+     , t.op       as t_op
+     , t.cl       as t_cl
+     , f.n_flow
+     , f.pay      as f_pay
+     , case when k.rpt = 'EW_RWS' then nvl(f.util_base, 0) + nvl(f.util_wd, 0) else f.util_base end as f_util
+     , f.op       as f_op
+     , f.cl       as f_cl
+     , f.one_sided
+     , case when dy.biz_date is not null then 'Y' else 'N' end                                    as day_has_sap
+from (select rpt, kind, sys, d, book
+      from rws_pams_report_uat.tmp_rec_sum_tbl
+      union
+      select r.rpt, r.kind, s.sys, s.d, s.book
+      from rws_pams_report_uat.tmp_rec_sum_flow s
+               join (select 'AR_RWS' as rpt, 'AR' as kind union all select 'AR_TA', 'AR'
+                     union all select 'EW_RWS', 'EW' union all select 'EW_TA', 'EW') r
+                    on s.kind = r.kind
+               left join (select biz_date from rws_pams_report_uat.fct_acct_book_day_fin_system
+                          where ds = '100031' and has_sap = 'Y') sd
+                         on s.d = sd.biz_date
+      where s.sys = 'PSFT' or sd.biz_date is not null) k
+         left join rws_pams_report_uat.tmp_rec_sum_tbl t
+                   on k.rpt = t.rpt and nvl(k.sys, '#') = nvl(t.sys, '#') and k.d = t.d and nvl(k.book, -1) = nvl(t.book, -1)
+         left join rws_pams_report_uat.tmp_rec_sum_flow f
+                   on k.kind = f.kind and k.sys = f.sys and k.d = f.d and k.book = f.book
+         left join (select biz_date from rws_pams_report_uat.fct_acct_book_day_fin_system
+                    where ds = '100031' and has_sap = 'Y') dy
+                   on k.d = dy.biz_date;
+
+drop table if exists rws_pams_report_uat.tmp_rec_sum_sum;
+create table rws_pams_report_uat.tmp_rec_sum_sum lifecycle 3 as
+select l.rpt
+     , nvl(c.c_s_badday, 0)       as c_s_badday
+     , nvl(c.c_s_nobook, 0)       as c_s_nobook
+     , nvl(c.c_multi, 0)          as c_multi
+     , nvl(c.c_s_missing, 0)      as c_s_missing
+     , nvl(c.c_s_extra, 0)        as c_s_extra
+     , nvl(c.c_s_resid, 0)        as c_s_resid
+     , nvl(c.c_p_missing, 0)      as c_p_missing
+     , nvl(c.c_p_extra, 0)        as c_p_extra
+     , nvl(c.c_p_resid, 0)        as c_p_resid
+     , nvl(ps.c_ps_diff, 0)       as c_ps_diff
+     , nvl(ps.c_ps_explained, 0)  as c_ps_explained
+     , nvl(ch.c_chain, 0)         as c_chain
+from (select 'AR_RWS' as rpt union all select 'AR_TA' union all select 'EW_RWS' union all select 'EW_TA') l
+         left join (select rpt
+                         , sum(case when sys = 'SAP' and n_row > 0 and day_has_sap = 'N' then 1 else 0 end)                  as c_s_badday
+                         , sum(case when sys = 'SAP' and n_row > 0 and book is null then 1 else 0 end)                       as c_s_nobook
+                         , sum(case when n_row > 1 then 1 else 0 end)                                                        as c_multi
+                         , sum(case when sys = 'SAP' and n_flow > 0 and n_row is null then 1 else 0 end)                     as c_s_missing
+                         , sum(case when sys = 'SAP' and n_row > 0 and n_flow is null then 1 else 0 end)                     as c_s_extra
+                         , sum(case when sys = 'SAP' and n_row = 1 and n_flow > 0
+                                         and (abs(nvl(t_pay, 0) - nvl(f_pay, 0)) > 0.01 or abs(nvl(t_util, 0) - nvl(f_util, 0)) > 0.01
+                                           or abs(nvl(t_op, 0) - nvl(f_op, 0)) > 0.01 or abs(nvl(t_cl, 0) - nvl(f_cl, 0)) > 0.01)
+                                    then 1 else 0 end)                                                                       as c_s_resid
+                         , sum(case when sys = 'PSFT' and n_flow > 0 and n_row is null then 1 else 0 end)                    as c_p_missing
+                         , sum(case when sys = 'PSFT' and n_row > 0 and n_flow is null then 1 else 0 end)                    as c_p_extra
+                         , sum(case when sys = 'PSFT' and n_row = 1 and n_flow > 0
+                                         and (abs(nvl(t_pay, 0) - nvl(f_pay, 0)) > 0.01 or abs(nvl(t_util, 0) - nvl(f_util, 0)) > 0.01
+                                           or abs(nvl(t_op, 0) - nvl(f_op, 0)) > 0.01 or abs(nvl(t_cl, 0) - nvl(f_cl, 0)) > 0.01)
+                                    then 1 else 0 end)                                                                       as c_p_resid
+                    from rws_pams_report_uat.tmp_rec_sum_cmp
+                    group by rpt) c
+                   on l.rpt = c.rpt
+         left join (select p.rpt
+                         -- 同一 book-day 两个系统都有一行、且当天没有单边流水：发生额与期初期末必须相等
+                         , sum(case when nvl(s.one_sided, 0) = 0
+                                         and (abs(nvl(p.t_pay, 0) - nvl(s.t_pay, 0)) > 0.01 or abs(nvl(p.t_util, 0) - nvl(s.t_util, 0)) > 0.01
+                                           or abs(nvl(p.t_op, 0) - nvl(s.t_op, 0)) > 0.01 or abs(nvl(p.t_cl, 0) - nvl(s.t_cl, 0)) > 0.01)
+                                    then 1 else 0 end) as c_ps_diff
+                         -- 有单边流水（has_psft='N' 或 has_sap='N'）的 book-day：差额由单边流水解释，只计数
+                         , sum(case when nvl(s.one_sided, 0) > 0 then 1 else 0 end) as c_ps_explained
+                    from (select * from rws_pams_report_uat.tmp_rec_sum_cmp where sys = 'PSFT' and n_row = 1) p
+                             join (select * from rws_pams_report_uat.tmp_rec_sum_cmp where sys = 'SAP' and n_row = 1) s
+                                  on p.rpt = s.rpt and p.d = s.d and p.book = s.book
+                    group by p.rpt) ps
+                   on l.rpt = ps.rpt
+         left join (select z.rpt
+                         , sum(case when z.prev_cl is not null and abs(nvl(z.t_op, 0) - z.prev_cl) > 0.01 then 1 else 0 end) as c_chain
+                    from (select rpt, book, d, t_op
+                               , lag(t_cl) over (partition by rpt, book order by d) as prev_cl
+                          from rws_pams_report_uat.tmp_rec_sum_cmp
+                          where sys = 'SAP' and n_row = 1 and book is not null) z
+                    group by z.rpt) ch
+                   on l.rpt = ch.rpt;
+
+-- =====================================================================
+-- 3. Attractions Sales：逐订单 P=S（SAP 行复用 PSFT 分组结果，不 DISTINCT）
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_rec_as;
+create table rws_pams_report_uat.tmp_rec_as lifecycle 3 as
+select x.rpt
+     , x.ord
+     , x.p_n, x.s_n
+     , x.p_amt, x.s_amt
+     , x.p_com, x.s_com
+     , x.p_qty, x.s_qty
+     , o.has_psft
+     , o.has_sap
+     , case when o.reference_no is null then 'N' else 'Y' end as in_bridge
+from (select t.rpt
+           , t.ord
+           , sum(case when t.sys = 'PSFT' then 1 else 0 end)            as p_n
+           , sum(case when t.sys = 'SAP' then 1 else 0 end)             as s_n
+           , sum(case when t.sys = 'PSFT' then nvl(t.amt, 0) end)       as p_amt
+           , sum(case when t.sys = 'SAP' then nvl(t.amt, 0) end)        as s_amt
+           , sum(case when t.sys = 'PSFT' then nvl(t.com, 0) end)       as p_com
+           , sum(case when t.sys = 'SAP' then nvl(t.com, 0) end)        as s_com
+           , sum(case when t.sys = 'PSFT' then nvl(t.qty, 0) end)       as p_qty
+           , sum(case when t.sys = 'SAP' then nvl(t.qty, 0) end)        as s_qty
+      from (select 'AS_RWS'                                              as rpt
+                 , pams_booking_id                                       as ord
+                 , source_system                                         as sys
+                 , round(cast(total_amount_inc_gst as decimal), 2)          as amt
+                 , round(cast(fixed_commission_inc_gst as decimal), 2)      as com
+                 , round(cast(quantity_ordered as decimal), 2)              as qty
+            from rws_pams_report_uat.dws_attractions_sales_report_rws
+            where ds = '100031'
+            union all
+            select 'AS_TA'
+                 , pams_booking_id
+                 , source_system
+                 , round(cast(total_offer_amount_incl_gst as decimal), 2)
+                 , round(cast(offer_commission_amount_inc_gst as decimal), 2)
+                 , round(cast(offer_quantity_ordered as decimal), 2)
+            from rws_pams_report_uat.dws_attractions_sales_report_ta
+            where ds = '100031') t
+      group by t.rpt, t.ord) x
+         left join (select reference_no, has_psft, has_sap
+                    from rws_pams_report_uat.fct_order_fin_system
+                    where ds = '100031') o
+                   on x.ord = o.reference_no;
+
+-- =====================================================================
+-- 4. Fixed Commission：S≤P；中性列投影集合 P = S（差额只能来自 PSFT 专属列扇出）
+--    中性列不含 PSFT 专属列（people_soft_customer_id、bci_no、pcc_no、invoice_no、raltion_no、speedTypeKey）、
+--    不含日期列（SAP 分支 transaction_date 不做 e 覆盖）、不含 create_time / update_time 和本次新增列
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_rec_fc_row;
+create table rws_pams_report_uat.tmp_rec_fc_row lifecycle 3 as
+select 'FC_RWS'                                                  as rpt
+     , pams_booking_id                                           as ord
+     , source_system                                             as sys
+     , concat_ws('|'
+        , nvl(cast(pams_booking_id as string), '<NULL>'), nvl(cast(galaxy_order_id as string), '<NULL>')
+        , nvl(cast(plu as string), '<NULL>'), nvl(cast(offer_code as string), '<NULL>')
+        , nvl(cast(age_group as string), '<NULL>'), nvl(cast(ticket_quantity as string), '<NULL>')
+        , nvl(cast(offer_quantity as string), '<NULL>')
+        , nvl(cast(round(cast(commission_amount_excl_gst as decimal), 2) as string), '<NULL>')
+        , nvl(cast(round(cast(commission_gst_amount as decimal), 2) as string), '<NULL>')
+        , nvl(cast(round(cast(commission_amount_inc_gst as decimal), 2) as string), '<NULL>')
+        , nvl(cast(round(cast(offer_commission_amount_inc_gst as decimal), 2) as string), '<NULL>')
+        , nvl(cast(round(cast(invoice_amount_incl_gst as decimal), 2) as string), '<NULL>')
+        , nvl(cast(commission_type as string), '<NULL>'), nvl(cast(theme_park as string), '<NULL>')
+        , nvl(cast(account_book_id as string), '<NULL>'), nvl(cast(pams_customer_id as string), '<NULL>')) as h
+     , round(cast(commission_amount_inc_gst as decimal), 2)         as com
+from rws_pams_report_uat.dws_fixed_commission_report_rws
+where ds = '100031'
+union all
+select 'FC_TA'
+     , pams_booking_id
+     , source_system
+     , concat_ws('|'
+        , nvl(cast(pams_booking_id as string), '<NULL>'), nvl(cast(galaxy_order_id as string), '<NULL>')
+        , nvl(cast(offer_code as string), '<NULL>'), nvl(cast(age_group as string), '<NULL>')
+        , nvl(cast(offer_quantity as string), '<NULL>')
+        , nvl(cast(round(cast(offer_commission_amount_excl_gst as decimal), 2) as string), '<NULL>')
+        , nvl(cast(round(cast(offer_commission_gst_amount as decimal), 2) as string), '<NULL>')
+        , nvl(cast(round(cast(offer_commission_amount_inc_gst as decimal), 2) as string), '<NULL>')
+        , nvl(cast(round(cast(invoice_amount_incl_gst as decimal), 2) as string), '<NULL>')
+        , nvl(cast(commission_type as string), '<NULL>'), nvl(cast(theme_park as string), '<NULL>')
+        , nvl(cast(account_book_id as string), '<NULL>'), nvl(cast(pams_customer_id as string), '<NULL>'))
+     , round(cast(offer_commission_amount_inc_gst as decimal), 2)
+from rws_pams_report_uat.dws_fixed_commission_report_ta
+where ds = '100031';
+
+drop table if exists rws_pams_report_uat.tmp_rec_fc;
+create table rws_pams_report_uat.tmp_rec_fc lifecycle 3 as
+select n.rpt
+     , n.ord
+     , n.p_n
+     , n.s_n
+     , nvl(hd.h_p_only, 0)  as h_p_only
+     , nvl(hd.h_s_only, 0)  as h_s_only
+     , cm.p_com
+     , cm.s_com
+     , o.has_psft
+     , o.has_sap
+     , case when o.reference_no is null then 'N' else 'Y' end as in_bridge
+from (select rpt, ord
+           , sum(case when sys = 'PSFT' then 1 else 0 end) as p_n
+           , sum(case when sys = 'SAP' then 1 else 0 end)  as s_n
+      from rws_pams_report_uat.tmp_rec_fc_row
+      group by rpt, ord) n
+         left join (select y.rpt, y.ord
+                         , sum(case when y.in_p = 1 and y.in_s = 0 then 1 else 0 end) as h_p_only
+                         , sum(case when y.in_p = 0 and y.in_s = 1 then 1 else 0 end) as h_s_only
+                    from (select rpt, ord, h
+                               , max(case when sys = 'PSFT' then 1 else 0 end) as in_p
+                               , max(case when sys = 'SAP' then 1 else 0 end)  as in_s
+                          from rws_pams_report_uat.tmp_rec_fc_row
+                          group by rpt, ord, h) y
+                    group by y.rpt, y.ord) hd
+                   on n.rpt = hd.rpt and nvl(n.ord, '#') = nvl(hd.ord, '#')
+         -- 订单佣金：中性投影 DISTINCT 后求和（P 的扇出不放大）
+         left join (select z.rpt, z.ord
+                         , sum(case when z.sys = 'PSFT' then nvl(z.com, 0) end) as p_com
+                         , sum(case when z.sys = 'SAP' then nvl(z.com, 0) end)  as s_com
+                    from (select distinct rpt, ord, sys, h, com from rws_pams_report_uat.tmp_rec_fc_row) z
+                    group by z.rpt, z.ord) cm
+                   on n.rpt = cm.rpt and nvl(n.ord, '#') = nvl(cm.ord, '#')
+         left join (select reference_no, has_psft, has_sap
+                    from rws_pams_report_uat.fct_order_fin_system
+                    where ds = '100031') o
+                   on n.ord = o.reference_no;
+
+-- 订单级流水佣金（AS / FC 的 SAP 佣金核对基线）：原始佣金流水（不含 RA 副本、不含 REVERSAL）− COMMISSION_RETURN，取绝对值比较
+drop table if exists rws_pams_report_uat.tmp_rec_order_comm;
+create table rws_pams_report_uat.tmp_rec_order_comm lifecycle 3 as
+select ref as ord
+     , abs(sum(case
+                   when tt in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED')
+                       and nvl(txn, '') not like '%RA' then abs(nvl(charge, 0))
+                   when tt = 'COMMISSION_RETURN' then -abs(nvl(charge, 0))
+                   else 0 end)) as flow_com
+from rws_pams_report_uat.tmp_rec_flow
+where ref is not null
+  and tt in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN')
+group by ref;
+
+-- =====================================================================
+-- 5. BCI：SAP 发票一张一行，与 ods 发票 invoice_fee_amount 逐张核对
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_rec_bci;
+create table rws_pams_report_uat.tmp_rec_bci lifecycle 3 as
+select coalesce(r.inv_no, i.inv_no)                                          as inv_no
+     , r.n_row
+     , r.amt                                                                 as rpt_amt
+     , i.n_inv
+     , i.fee_amt                                                             as inv_amt
+from (select inv_no, count(1) as n_row, sum(amt) as amt
+      from (select coalesce(nullif(trim(bci_tax_invoice_number), ''), nullif(trim(pcc_number), '')) as inv_no
+                 , round(cast(total_amount_inc_amount as decimal), 2)                                    as amt
+            from rws_pams_report_uat.dws_buyer_created_tax_invoice_listing_report
+            where ds = '100031' and source_system = 'SAP') x
+      group by inv_no) r
+         full outer join
+     (select trim(commission_invoice_no) as inv_no, count(1) as n_inv
+           , sum(round(cast(invoice_fee_amount as decimal), 2)) as fee_amt
+      from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+      where ds = '100031' and source_system = 'SAP' and status = 'complete' and nvl(type, 'normal') = 'normal'
+        and nullif(trim(commission_invoice_no), '') is not null
+      group by trim(commission_invoice_no)) i
+     on r.inv_no = i.inv_no;
+
+-- 5a. 独立从 ODS 结算明细汇总，不复用 1.2 中间结果，以已完成的应税 SAP 发票为验收范围。
+-- 票号在完整发票中应唯一（11.5d）。按票、客户及开票日定位实际过账金额；退款结算行已带负号。
+drop table if exists rws_pams_report_uat.tmp_rec_taxable_bci;
+create table rws_pams_report_uat.tmp_rec_taxable_bci lifecycle 3 as
+select h.*, nvl(h.header_customer, b.report_customer) as expected_customer,
+       s.settled_net, s.settled_gst, s.settlement_rate, b.bci_net, b.bci_gst, b.bci_gross,
+       case when h.header_rows <> 1 or h.header_gross is null or h.invoice_day is null
+              or s.line_count is null or s.line_ids <> s.line_count
+              or s.net_count <> s.line_count or s.gst_count <> s.line_count
+              or s.settled_net + s.settled_gst <> h.header_gross
+            then 1 else 0 end as invalid_source,
+       case when nvl(b.bci_rows, 0) <> 1 or b.report_customer is null
+              or (h.header_customer is not null and b.report_customer <> h.header_customer)
+              or b.report_day is null or b.report_day <> h.invoice_day
+              or b.report_ta is null or h.ta is null or b.report_ta <> h.ta
+              or nvl(b.report_flip_no, '#') <> nvl(h.flip_no, '#')
+              or b.bci_net is null or b.bci_gst is null or b.bci_gross is null
+              or b.bci_net <> s.settled_net or b.bci_gst <> s.settled_gst or b.bci_gross <> h.header_gross
+            then 1 else 0 end as bci_error
+from (
+    select trim(commission_invoice_no) as inv_no, count(*) as header_rows,
+           min(nullif(trim(agent_code), '')) as header_customer,
+           min(cast(ta_id as string)) as ta, min(substr(cast(raw_invoice_date as string), 1, 10)) as invoice_day,
+           min(nullif(trim(fliptopup_invoice_no), '')) as flip_no,
+           min(case when trim(commission_invoice_no) like 'PFN%' then -abs(invoice_fee_amount)
+                    else abs(invoice_fee_amount) end) as header_gross
+    from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge
+    where source_system = 'SAP' and status = 'complete' and nvl(type, 'normal') = 'normal'
+      and trim(commission_invoice_no) rlike '^(PFC|PFN)'
+    group by trim(commission_invoice_no)
+) h
+left join (
+    select trim(bci_tax_invoice_number) as inv_no, count(*) as bci_rows,
+           min(nullif(trim(sap_customer_id), '')) as report_customer, min(cast(pams_customer_id as string)) as report_ta,
+           min(substr(cast(bci_tax_invoice_date as string), 1, 10)) as report_day,
+           min(nullif(trim(fliptopup_invoice_no), '')) as report_flip_no,
+           min(round(cast(total_amount_exc_gst as decimal), 2)) as bci_net,
+           min(round(cast(total_gst_amount as decimal), 2)) as bci_gst,
+           min(round(cast(total_amount_inc_amount as decimal), 2)) as bci_gross
+    from rws_pams_report_uat.dws_buyer_created_tax_invoice_listing_report
+    where ds = '100031' and source_system = 'SAP' and trim(bci_tax_invoice_number) rlike '^(PFC|PFN)'
+    group by trim(bci_tax_invoice_number)
+) b on h.inv_no = b.inv_no
+left join (
+    select trim(invoice_no) as inv_no, trim(customer_id) as customer,
+           substr(cast(invoice_date as string), 1, 10) as invoice_day,
+           count(*) as line_count, count(distinct id) as line_ids,
+           count(commission_amt) as net_count, count(commission_gst_amt) as gst_count,
+           sum(cast(commission_amt as decimal)) as settled_net,
+           sum(cast(commission_gst_amt as decimal)) as settled_gst,
+           -- 不同税率的结算仍按整票真实金额核 BCI；TI 与 BCI 的拆分仅对税率可比的票做相等校验。
+           case when count(rate_value) = count(*) and min(rate_value) = max(rate_value)
+                then min(rate_value) end as settlement_rate
+    from (select a.*, case when trim(gst_rate) rlike '^[0-9]+([.][0-9]+)?%?$'
+                            then cast(regexp_replace(trim(gst_rate), '%', '') as decimal) end as rate_value
+          from rws_pams_report_uat.dtp_pams_agent_agent_reconcile a
+          where ds = '100031' and source_system = 'SAP' and trim(invoice_no) rlike '^(PFC|PFN)') a
+    group by trim(invoice_no), trim(customer_id), substr(cast(invoice_date as string), 1, 10)
+) s on s.inv_no = h.inv_no and s.invoice_day = h.invoice_day
+                      and s.customer = nvl(h.header_customer, b.report_customer);
+
+-- 5b. 明确有 PTU/PTN 的非零应税发票才预期一组钱包 TI。按版本与票号找齐所有行，再核 TA 及交易方向。
+-- 同一票如有多笔流水先逐分加总；一个流水 ID 出现多次则报错。PCC/PCN、未出 BCI 及无 FLIP 的 AR 票不在此项内。
+drop table if exists rws_pams_report_uat.tmp_rec_taxable_ti;
+create table rws_pams_report_uat.tmp_rec_taxable_ti lifecycle 3 as
+select v.report_view, e.inv_no, e.flip_no, e.ta, e.settled_net, e.settled_gst, e.header_gross, e.settlement_rate,
+       t.ti_rows, t.ti_net, t.ti_gst, t.ti_gross, t.ti_rate,
+       case when e.flip_headers <> 1 or nvl(t.ti_rows, 0) = 0 or t.flow_ids <> t.ti_rows
+              or (e.inv_no like 'PFC%' and e.flip_no not like 'PTU%')
+              or (e.inv_no like 'PFN%' and e.flip_no not like 'PTN%')
+              or t.ta_rows <> t.ti_rows or e.ta is null or t.first_ta <> e.ta or t.last_ta <> e.ta
+              or t.first_type <> e.flow_type or t.last_type <> e.flow_type
+              or (v.report_view = 'RWS' and (t.customers <> t.ti_rows or t.first_customer <> e.expected_customer
+                                              or t.last_customer <> e.expected_customer))
+              or t.net_count <> t.ti_rows or t.gst_count <> t.ti_rows or t.gross_count <> t.ti_rows
+              or t.ti_net + t.ti_gst <> t.ti_gross or t.ti_gross <> e.header_gross
+              or (e.invalid_source = 0 and t.ti_rate = e.settlement_rate and (
+                  t.ti_net <> e.settled_net or t.ti_gst <> e.settled_gst))
+            then 1 else 0 end as ti_error,
+       case when e.invalid_source = 0 and t.ti_rows > 0 and
+                (t.ti_rate is null or e.settlement_rate is null or t.ti_rate <> e.settlement_rate)
+            then 1 else 0 end as review_rate
+from (
+    select b.*, 'K' as join_key, count(*) over (partition by flip_no) as flip_headers,
+           case when inv_no like 'PFN%' then 'FLIPTOPUP_RETURN' else 'FLIPTOPUP_KICK_BACK' end as flow_type
+    from rws_pams_report_uat.tmp_rec_taxable_bci b
+    where flip_no is not null and header_gross <> 0
+) e
+join (select 'K' as join_key, 'RWS' as report_view union all select 'K', 'TA') v on e.join_key = v.join_key
+left join (
+    select report_view, trim(fliptopup_invoice_no) as flip_no,
+           count(pams_customer_id) as ta_rows, min(cast(pams_customer_id as string)) as first_ta,
+           max(cast(pams_customer_id as string)) as last_ta, min(type) as first_type, max(type) as last_type,
+           count(*) as ti_rows, count(distinct account_book_flow_id) as flow_ids,
+           count(nullif(trim(sap_customer_id), '')) as customers, min(sap_customer_id) as first_customer,
+           max(sap_customer_id) as last_customer, count(invoice_amount_exc_gst) as net_count,
+           count(gst_amount) as gst_count, count(invoice_amount_inc_gst) as gross_count,
+           sum(round(cast(invoice_amount_exc_gst as decimal), 2)) as ti_net,
+           sum(round(cast(gst_amount as decimal), 2)) as ti_gst,
+           sum(round(cast(invoice_amount_inc_gst as decimal), 2)) as ti_gross,
+           case when count(rate_value) = count(*) and min(rate_value) = max(rate_value)
+                then min(rate_value) end as ti_rate
+    from (select d.*, case when trim(gst_code) rlike '^[0-9]+([.][0-9]+)?%?$'
+                            then cast(regexp_replace(trim(gst_code), '%', '') as decimal) end as rate_value
+          from (
+              select 'RWS' as report_view, fliptopup_invoice_no, pams_customer_id, sap_customer_id, type, account_book_flow_id,
+                     invoice_amount_exc_gst, gst_amount, invoice_amount_inc_gst, gst_code
+              from rws_pams_report_uat.dws_tax_invoice_listing_report
+              where ds = '100031' and source_system = 'SAP' and type in ('FLIPTOPUP_KICK_BACK', 'FLIPTOPUP_RETURN')
+              union all
+              select 'TA', fliptopup_invoice_no, pams_customer_id, cast(null as string), type, account_book_flow_id,
+                     invoice_amount_exc_gst, gst_amount, invoice_amount_inc_gst, gst_code
+              from rws_pams_report_uat.dws_tax_invoice_listing_report_ta
+              where ds = '100031' and source_system = 'SAP' and type in ('FLIPTOPUP_KICK_BACK', 'FLIPTOPUP_RETURN')
+          ) d where nullif(trim(fliptopup_invoice_no), '') is not null) d
+    group by report_view, trim(fliptopup_invoice_no)
+) t on t.report_view = v.report_view and t.flip_no = e.flip_no;
+
+-- =====================================================================
+-- 6. flip：流水 vs agent_fliptopup_fee（fee = 佣金取负，FlipTopUpCalculationRepository.convert；只比绝对值的净额）
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_rec_flip;
+create table rws_pams_report_uat.tmp_rec_flip lifecycle 3 as
+select coalesce(f.ord, e.ord)          as ord
+     , f.flow_amt
+     , e.fee_amt
+     , case when c.ref is not null then 'Y' else 'N' end as ew_sap_comm
+from (select ref as ord
+           , abs(sum(case when tt = 'FLIPTOPUP_RETURN' then -abs(nvl(charge, 0)) else abs(nvl(charge, 0)) end)) as flow_amt
+      from rws_pams_report_uat.tmp_rec_flow
+      where rule = 'FLIP' and bt = 'E_WALLET' and ref is not null
+      group by ref) f
+         full outer join
+     (select order_no as ord, abs(sum(round(cast(nvl(fliptopup_fee_amount, 0) as decimal), 2))) as fee_amt
+      from rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee
+      where ds = '100031' and nullif(trim(order_no), '') is not null
+      group by order_no) e
+     on f.ord = e.ord
+         left join (select distinct ref
+                    from rws_pams_report_uat.tmp_rec_flow
+                    where bt = 'E_WALLET' and has_sap = 'Y'
+                      and tt in ('COMMISSION_KICK_BACK', 'COMMISSION_RETURN')
+                      and ref is not null) c
+                   on coalesce(f.ord, e.ord) = c.ref;
+				   
+
+-- =====================================================================
+-- 7. 汇总全部检查项：iid / item / cnt / lvl（cnt>0 时的状态）
+-- =====================================================================
+drop table if exists rws_pams_report_uat.tmp_rec_result;
+create table rws_pams_report_uat.tmp_rec_result lifecycle 3 as
+select iid, item, cnt, lvl
+from (
+    -- -----------------------------------------------------------------
+    -- issue 8：输出预检
+    -- -----------------------------------------------------------------
+    select '8' as iid, concat('(8.1) ', rpt, ' SAP rows per account_book_flow_id > 1') as item, c_s_multi as cnt, 'WARN' as lvl
+    from rws_pams_report_uat.tmp_rec_detail_sum
+    union all
+    select '8', concat('(8.2) ', rpt, ' rows with source_system not PSFT/SAP'), c_bad_sys, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_detail_sum
+    union all
+    -- 8.3 SAP 列宽（MySQL：invoice_number varchar(64)、sap_customer_id varchar(64)、单号 varchar(128)、COA varchar(64)、
+    --     TI payment_id / payment_reference_id varchar(64)、BCI bci_tax_invoice_number / pcc_number varchar(64)）
+    select '8', '(8.3) AR_RWS SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ar_account
+    where ds = '100031' and source_system = 'SAP'
+      and (length(invoice_number) > 64 or length(sap_customer_id) > 64)
+    union all
+    select '8', '(8.3) AR_TA SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ar_account_ta
+    where ds = '100031' and source_system = 'SAP'
+      and length(invoice_number) > 64
+    union all
+    select '8', '(8.3) EW_RWS SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ewallet
+    where ds = '100031' and source_system = 'SAP'
+      and (length(invoice_number) > 64 or length(sap_customer_id) > 64 or length(fliptopup_invoice_no) > 128)
+    union all
+    select '8', '(8.3) EW_TA SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ewallet_ta
+    where ds = '100031' and source_system = 'SAP'
+      and (length(invoice_number) > 64 or length(fliptopup_invoice_no) > 128)
+    union all
+    select '8', '(8.3) DT SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_detailed_transaction_report
+    where ds = '100031' and source_system = 'SAP'
+      and (length(sap_customer_id) > 64 or length(sap_commission_invoice_no) > 128 or length(fliptopup_invoice_no) > 128
+        or length(payment_reference_id) > 64)
+    union all
+    select '8', '(8.3) TI_RWS SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_tax_invoice_listing_report
+    where ds = '100031' and source_system = 'SAP'
+      and (length(sap_customer_id) > 64 or length(fliptopup_invoice_no) > 128 or length(invoice_number) > 64
+        or length(payment_id) > 64 or length(payment_reference_id) > 64)
+    union all
+    select '8', '(8.3) TI_TA SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_tax_invoice_listing_report_ta
+    where ds = '100031' and source_system = 'SAP'
+      and (length(fliptopup_invoice_no) > 128 or length(invoice_number) > 64
+        or length(payment_id) > 64 or length(payment_reference_id) > 64)
+    union all
+    select '8', '(8.3) AR/EW summary RWS SAP sap_customer_id longer than 64', count(1), 'ERROR'
+    from (select sap_customer_id from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_araccount
+          where ds = '100031' and source_system = 'SAP'
+          union all
+          select sap_customer_id from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_ewallet
+          where ds = '100031' and source_system = 'SAP') x
+    where length(x.sap_customer_id) > 64
+    union all
+    select '8', '(8.3) FC_RWS SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_fixed_commission_report_rws
+    where ds = '100031' and source_system = 'SAP'
+      and (length(sap_customer_id) > 64 or length(sap_commission_invoice_no) > 128 or length(fliptopup_invoice_no) > 128
+        or length(sap_gl_account) > 64 or length(sap_profit_center) > 64 or length(sap_cost_center) > 64)
+    union all
+    select '8', '(8.3) FC_TA SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_fixed_commission_report_ta
+    where ds = '100031' and source_system = 'SAP'
+      and (length(sap_commission_invoice_no) > 128 or length(fliptopup_invoice_no) > 128)
+    union all
+    select '8', '(8.3) BCI SAP row value longer than MySQL column', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_buyer_created_tax_invoice_listing_report
+    where ds = '100031' and source_system = 'SAP'
+      and (length(bci_tax_invoice_number) > 64 or length(pcc_number) > 64 or length(sap_customer_id) > 64
+        or length(fliptopup_invoice_no) > 128)
+    union all
+    -- 8.4 只属于 SAP 的行在 MySQL NOT NULL 列（report.sql）为 NULL：errorLimit.record=0，任何一行都会让整个导出失败
+    select '8', '(8.4) SAP rows with NULL in MySQL NOT NULL column (detail / DT / summary: transaction_date, transaction_month)'
+         , count(1), 'ERROR'
+    from (select cast(transaction_date as string) as d1, cast(transaction_month as string) as d2
+          from rws_pams_report_uat.dws_detailed_transaction_report where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(transaction_date as string), cast(transaction_month as string)
+          from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ar_account where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(transaction_date as string), cast(transaction_month as string)
+          from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ar_account_ta where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(transaction_date as string), cast(transaction_month as string)
+          from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ewallet where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(transaction_date as string), cast(transaction_month as string)
+          from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_ewallet_ta where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(transaction_date as string), cast(transaction_month as string)
+          from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_araccount where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(transaction_date as string), cast(transaction_month as string)
+          from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_araccount_ta where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(transaction_date as string), cast(transaction_month as string)
+          from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_ewallet where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(transaction_date as string), cast(transaction_month as string)
+          from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_ewallet_ta where ds = '100031' and source_system = 'SAP') x
+    where nullif(trim(cast(x.d1 as string)), '') is null or nullif(trim(cast(x.d2 as string)), '') is null
+    union all
+    select '8', '(8.4) TI SAP rows with NULL payment_date / payment_month', count(1), 'ERROR'
+    from (select cast(payment_date as string) as d1, cast(payment_month as string) as d2
+          from rws_pams_report_uat.dws_tax_invoice_listing_report where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(payment_date as string), cast(payment_month as string)
+          from rws_pams_report_uat.dws_tax_invoice_listing_report_ta where ds = '100031' and source_system = 'SAP') x
+    where nullif(trim(cast(x.d1 as string)), '') is null or nullif(trim(cast(x.d2 as string)), '') is null
+    union all
+    select '8', '(8.4) AS SAP rows with NULL trans_month', count(1), 'ERROR'
+    from (select cast(trans_month as string) as trans_month from rws_pams_report_uat.dws_attractions_sales_report_rws where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(trans_month as string) from rws_pams_report_uat.dws_attractions_sales_report_ta where ds = '100031' and source_system = 'SAP') x
+    where nullif(trim(cast(x.trans_month as string)), '') is null
+    union all
+    select '8', '(8.4) FC SAP rows with NULL transaction_month', count(1), 'ERROR'
+    from (select cast(transaction_month as string) as transaction_month from rws_pams_report_uat.dws_fixed_commission_report_rws where ds = '100031' and source_system = 'SAP'
+          union all
+          select cast(transaction_month as string) from rws_pams_report_uat.dws_fixed_commission_report_ta where ds = '100031' and source_system = 'SAP') x
+    where nullif(trim(cast(x.transaction_month as string)), '') is null
+    union all
+    select '8', '(8.4) BCI SAP rows with NULL bci_tax_invoice_date / bci_tax_invoice_month', count(1), 'ERROR'
+    from rws_pams_report_uat.dws_buyer_created_tax_invoice_listing_report
+    where ds = '100031' and source_system = 'SAP'
+      and (nullif(trim(cast(bci_tax_invoice_date as string)), '') is null
+        or nullif(trim(cast(bci_tax_invoice_month as string)), '') is null)
+    union all
+    -- source_system 在 MySQL 是 NOT NULL DEFAULT 'PSFT'，但 DataX 显式写 NULL 会报错：17 张 dws 都不得为空
+    select '8', '(8.5) report rows with source_system NULL (17 dws)', count(1), 'ERROR'
+    from (select source_system from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_araccount where ds = '100031'
+          union all select source_system from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_araccount_ta where ds = '100031'
+          union all select source_system from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_ewallet where ds = '100031'
+          union all select source_system from rws_pams_report_uat.dws_ta_account_balance_summary_report_for_ewallet_ta where ds = '100031'
+          union all select source_system from rws_pams_report_uat.dws_attractions_sales_report_rws where ds = '100031'
+          union all select source_system from rws_pams_report_uat.dws_attractions_sales_report_ta_tmp2 where ds = '100031'
+          union all select source_system from rws_pams_report_uat.dws_attractions_sales_report_ta where ds = '100031'
+          union all select source_system from rws_pams_report_uat.dws_fixed_commission_report_rws where ds = '100031'
+          union all select source_system from rws_pams_report_uat.dws_fixed_commission_report_ta where ds = '100031'
+          union all select source_system from rws_pams_report_uat.dws_buyer_created_tax_invoice_listing_report where ds = '100031'
+          union all select sys from rws_pams_report_uat.tmp_rec_detail_raw) x
+    where nullif(trim(x.source_system), '') is null
+    union all
+    -- 8.6 静态改日期表（EW 汇总按 order_no 改 status_time，只适用 PSFT 历史）：对应 booking 不应有 has_sap='Y' 的流水
+    select '8', '(8.6) dws_pams_transaction_date_for_balance_summary_report booking with has_sap=Y flow', count(1), 'ERROR'
+    from (select distinct s.pams_booking_id
+          from rws_pams_report_uat.dws_pams_transaction_date_for_balance_summary_report s
+                   join rws_pams_report_uat.tmp_rec_flow f
+                        on s.pams_booking_id = f.ref
+          where f.has_sap = 'Y') x
+
+    -- -----------------------------------------------------------------
+    -- issue 11.1：带 account_book_flow_id 的明细报表逐 flow 核对
+    -- -----------------------------------------------------------------
+    union all
+    select '11', concat('(11.1a) ', rpt, ' SAP row whose flow has_sap<>Y or not in bridge'), c_s_unexpected, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_detail_sum
+    union all
+    select '11', concat('(11.1b) ', rpt, ' PSFT row whose flow has_psft<>Y'), c_p_unexpected, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_detail_sum
+    union all
+    select '11', concat('(11.1b) ', rpt, ' info: PSFT row flow not in bridge (support / static rows)'), c_p_nobridge, 'OK'
+    from rws_pams_report_uat.tmp_rec_detail_sum
+    union all
+    select '11', concat('(11.1c) ', rpt, ' flow has_sap=Y with PSFT row but no SAP row'), c_s_missing, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_detail_sum
+    union all
+    select '11', concat('(11.1d) ', rpt, ' flow has_psft=Y with SAP row but no PSFT row'), c_p_missing, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_detail_sum
+    union all
+    select '11', concat('(11.1e) ', rpt, ' flow with PSFT and SAP amounts different'), c_amt_diff, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_detail_sum
+    union all
+    select '11', concat('(11.1f) ', rpt, ' SAP row for FLIPTOPUP_* flow (must be excluded)'), c_s_flip, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_detail_sum
+    where rpt in ('DT', 'AR_RWS', 'AR_TA', 'EW_RWS', 'EW_TA')
+    union all
+    select '11', concat('(11.1g) ', rpt, ' has_sap=Y E_WALLET flip flow missing SAP flip row'), flip_missing, 'WARN'
+    from rws_pams_report_uat.tmp_rec_ti_flip
+    union all
+    select '11', concat('(11.1g) ', rpt, ' info: expected SAP flip rows'), flip_expected, 'OK'
+    from rws_pams_report_uat.tmp_rec_ti_flip
+
+    -- -----------------------------------------------------------------
+    -- issue 11.2：AR / EW Summary 按 (transaction_date, account_book_id)
+    -- -----------------------------------------------------------------
+    union all
+    select '11', concat('(11.2a) ', rpt, ' SAP summary row on a day with day-bridge has_sap<>Y'), c_s_badday, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2b) ', rpt, ' SAP summary row with account_book_id NULL'), c_s_nobook, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2c) ', rpt, ' book-day with more than one row of the same system (not compared)'), c_multi, 'WARN'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2d) ', rpt, ' SAP: book-day with qualified flows on has_sap=Y day but no SAP row'), c_s_missing, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2d) ', rpt, ' SAP: summary row without any qualified flow'), c_s_extra, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2e) ', rpt, ' SAP residual: summary - flow recompute <> 0 (payment/utilized/opening/closing)'), c_s_resid, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2d) ', rpt, ' PSFT: book-day with has_psft=Y flows but no PSFT row'), c_p_missing, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2d) ', rpt, ' PSFT: summary row without any has_psft=Y flow'), c_p_extra, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2e) ', rpt, ' PSFT residual: summary - flow recompute <> 0'), c_p_resid, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2f) ', rpt, ' same book-day P <> S without one-sided flows'), c_ps_diff, 'ERROR'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2f) ', rpt, ' info: book-day P/S may differ (has one-sided flows)'), c_ps_explained, 'OK'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+    union all
+    select '11', concat('(11.2g) ', rpt, ' SAP opening <> previous SAP closing (balance chain)'), c_chain, 'WARN'
+    from rws_pams_report_uat.tmp_rec_sum_sum
+
+    -- -----------------------------------------------------------------
+    -- issue 11.3：Attractions Sales 逐订单 P=S
+    -- -----------------------------------------------------------------
+    union all
+    select '11', concat('(11.3a) ', l.rpt, ' SAP rows of order has_sap<>Y or not in order bridge'), nvl(c.c1, 0), 'ERROR'
+    from (select 'AS_RWS' as rpt union all select 'AS_TA') l
+             left join (select rpt, sum(case when s_n > 0 and (in_bridge = 'N' or has_sap <> 'Y') then 1 else 0 end) as c1
+                        from rws_pams_report_uat.tmp_rec_as group by rpt) c on l.rpt = c.rpt
+    union all
+    select '11', concat('(11.3a) ', l.rpt, ' PSFT rows of order has_psft<>Y'), nvl(c.c1, 0), 'ERROR'
+    from (select 'AS_RWS' as rpt union all select 'AS_TA') l
+             left join (select rpt, sum(case when p_n > 0 and in_bridge = 'Y' and has_psft <> 'Y' then 1 else 0 end) as c1
+                        from rws_pams_report_uat.tmp_rec_as group by rpt) c on l.rpt = c.rpt
+    union all
+    select '11', concat('(11.3b) ', l.rpt, ' order with both systems expected but P <> S (rows / amount / commission / qty)')
+         , nvl(c.c1, 0), 'ERROR'
+    from (select 'AS_RWS' as rpt union all select 'AS_TA') l
+             left join (select rpt
+                             , sum(case when has_psft = 'Y' and has_sap = 'Y' and (p_n > 0 or s_n > 0)
+                                             and (p_n <> s_n
+                                               or abs(nvl(p_amt, 0) - nvl(s_amt, 0)) > 0.01
+                                               or abs(nvl(p_com, 0) - nvl(s_com, 0)) > 0.01
+                                               or abs(nvl(p_qty, 0) - nvl(s_qty, 0)) > 0.01)
+                                        then 1 else 0 end) as c1
+                        from rws_pams_report_uat.tmp_rec_as group by rpt) c on l.rpt = c.rpt
+    union all
+    -- SAP 佣金核对：订单报表佣金 vs 流水佣金的差异集合，S 与 P 一致（以 PSFT 的差异集合为基线）
+    select '11', '(11.3c) AS_RWS order whose SAP commission-vs-flow difference differs from PSFT baseline', count(1), 'WARN'
+    from (select a.ord
+               , case when abs(abs(nvl(a.p_com, 0)) - nvl(m.flow_com, 0)) > 0.01 then 1 else 0 end as p_diff
+               , case when abs(abs(nvl(a.s_com, 0)) - nvl(m.flow_com, 0)) > 0.01 then 1 else 0 end as s_diff
+          from rws_pams_report_uat.tmp_rec_as a
+                   left join rws_pams_report_uat.tmp_rec_order_comm m on a.ord = m.ord
+          where a.rpt = 'AS_RWS' and a.p_n > 0 and a.s_n > 0) x
+    where x.p_diff <> x.s_diff
+
+    -- -----------------------------------------------------------------
+    -- issue 11.4：Fixed Commission S≤P
+    -- -----------------------------------------------------------------
+    union all
+    select '11', concat('(11.4a) ', l.rpt, ' SAP rows of order has_sap<>Y or not in order bridge'), nvl(c.c1, 0), 'ERROR'
+    from (select 'FC_RWS' as rpt union all select 'FC_TA') l
+             left join (select rpt, sum(case when s_n > 0 and (in_bridge = 'N' or has_sap <> 'Y') then 1 else 0 end) as c1
+                        from rws_pams_report_uat.tmp_rec_fc group by rpt) c on l.rpt = c.rpt
+    union all
+    select '11', concat('(11.4a) ', l.rpt, ' PSFT rows of order has_psft<>Y'), nvl(c.c1, 0), 'ERROR'
+    from (select 'FC_RWS' as rpt union all select 'FC_TA') l
+             left join (select rpt, sum(case when p_n > 0 and in_bridge = 'Y' and has_psft <> 'Y' then 1 else 0 end) as c1
+                        from rws_pams_report_uat.tmp_rec_fc group by rpt) c on l.rpt = c.rpt
+    union all
+    select '11', concat('(11.4b) ', l.rpt, ' order with both systems expected but one side missing'), nvl(c.c1, 0), 'ERROR'
+    from (select 'FC_RWS' as rpt union all select 'FC_TA') l
+             left join (select rpt, sum(case when has_psft = 'Y' and has_sap = 'Y' and ((p_n > 0 and s_n = 0) or (p_n = 0 and s_n > 0))
+                                             then 1 else 0 end) as c1
+                        from rws_pams_report_uat.tmp_rec_fc group by rpt) c on l.rpt = c.rpt
+    union all
+    select '11', concat('(11.4b) ', l.rpt, ' order with SAP rows > PSFT rows (S<=P violated)'), nvl(c.c1, 0), 'ERROR'
+    from (select 'FC_RWS' as rpt union all select 'FC_TA') l
+             left join (select rpt, sum(case when p_n > 0 and s_n > p_n then 1 else 0 end) as c1
+                        from rws_pams_report_uat.tmp_rec_fc group by rpt) c on l.rpt = c.rpt
+    union all
+    select '11', concat('(11.4b) ', l.rpt, ' order whose neutral-column projection differs between PSFT and SAP'), nvl(c.c1, 0), 'ERROR'
+    from (select 'FC_RWS' as rpt union all select 'FC_TA') l
+             left join (select rpt, sum(case when p_n > 0 and s_n > 0 and (h_p_only > 0 or h_s_only > 0) then 1 else 0 end) as c1
+                        from rws_pams_report_uat.tmp_rec_fc group by rpt) c on l.rpt = c.rpt
+    union all
+    select '11', concat('(11.4b) ', l.rpt, ' info: orders with S<P rows (PSFT-only fan-out)'), nvl(c.c1, 0), 'OK'
+    from (select 'FC_RWS' as rpt union all select 'FC_TA') l
+             left join (select rpt, sum(case when s_n > 0 and s_n < p_n then 1 else 0 end) as c1
+                        from rws_pams_report_uat.tmp_rec_fc group by rpt) c on l.rpt = c.rpt
+    union all
+    select '11', '(11.4c) FC_RWS order whose SAP commission-vs-flow difference differs from PSFT baseline', count(1), 'WARN'
+    from (select a.ord
+               , case when abs(abs(nvl(a.p_com, 0)) - nvl(m.flow_com, 0)) > 0.01 then 1 else 0 end as p_diff
+               , case when abs(abs(nvl(a.s_com, 0)) - nvl(m.flow_com, 0)) > 0.01 then 1 else 0 end as s_diff
+          from rws_pams_report_uat.tmp_rec_fc a
+                   left join rws_pams_report_uat.tmp_rec_order_comm m on a.ord = m.ord
+          where a.rpt = 'FC_RWS' and a.p_n > 0 and a.s_n > 0) x
+    where x.p_diff <> x.s_diff
+
+    -- -----------------------------------------------------------------
+    -- issue 11.5：BCI
+    -- -----------------------------------------------------------------
+    union all
+    select '11', '(11.5a) complete SAP invoice missing in BCI report', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_rec_bci where n_inv > 0 and n_row is null
+    union all
+    select '11', '(11.5b) BCI report SAP row without complete SAP invoice (or invoice no empty)', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_rec_bci where n_row > 0 and (n_inv is null or inv_no is null)
+    union all
+    select '11', '(11.5c) BCI SAP row amount <> invoice_fee_amount (tolerance 0.01)', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_rec_bci
+    where n_row > 0 and n_inv > 0 and abs(abs(nvl(rpt_amt, 0)) - abs(nvl(inv_amt, 0))) > 0.01
+    union all
+    select '11', '(11.5d) BCI invoice with more than one SAP row / invoice record', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_rec_bci where n_row > 1 or n_inv > 1
+    union all
+    -- 有 SAP 佣金流水（has_sap='Y'、非 PENDING_、bizdate 之前）但没有任何 complete SAP 发票的订单
+    select '11', '(11.5e) order with has_sap=Y commission flow but no complete SAP invoice', count(1), 'WARN'
+    from (select distinct f.ref
+          from rws_pams_report_uat.tmp_rec_flow f
+          where f.has_sap = 'Y' and f.sap_id_is_pending = 'N'
+            and f.tt in ('COMMISSION_KICK_BACK', 'COMMISSION_RETURN')
+            and f.ref is not null
+            and f.biz_date < to_char(to_date('${bizdate}', 'yyyymmdd'), 'yyyy-mm-dd')) o
+             left join (select distinct m.order_no
+                        from rws_pams_report_uat.dtp_pams_agent_agent_order_invoice_mapping m
+                                 join (select distinct trim(commission_invoice_no) as cno
+                                       from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+                                       where ds = '100031' and source_system = 'SAP' and status = 'complete'
+                                         and nvl(type, 'normal') = 'normal') b
+                                      on trim(m.invoice_no) = b.cno
+                        where m.ds = '100031' and m.invoice_type = 'COMMISSION') i
+                       on o.ref = i.order_no
+    where i.order_no is null
+    union all
+    -- RA 副本（PSFT_FIX，只出 P）复制了原流水的 SAP id；agent 的 SAP BCI TA 查询会带上它们，DataWorks 不带，需单独核对
+    select '11', '(11.5f) RA copy (PSFT_FIX) carrying a SAP id: check against agent SAP BCI separately', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_rec_flow
+    where rule = 'PSFT_FIX' and tt = 'COMMISSION_KICK_BACK' and nvl(txn, '') like '%RA' and sap_id is not null
+
+    union all
+    select '11', '(11.5g) taxable SAP invoice with missing, ambiguous or unbalanced settlement', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_rec_taxable_bci where invalid_source = 1
+    union all
+    select '11', '(11.5h) taxable BCI report identity or signed net, GST, gross differs from settled invoice', count(1), 'ERROR'
+    from rws_pams_report_uat.tmp_rec_taxable_bci where invalid_source = 0 and bci_error = 1
+    union all
+    select '11', concat('(11.5i) TI ', v.report_view, ' missing, duplicate flow, wrong identity or tax split'), nvl(t.errors, 0), 'ERROR'
+    from (select 'RWS' as report_view union all select 'TA') v
+    left join (select report_view, sum(ti_error) as errors
+               from rws_pams_report_uat.tmp_rec_taxable_ti group by report_view) t on t.report_view = v.report_view
+    union all
+    select '11', concat('(11.5j) TI ', v.report_view, ' split not verified: tax rate absent, mixed or differs from settlement'), nvl(t.unverified, 0), 'ERROR'
+    from (select 'RWS' as report_view union all select 'TA') v
+    left join (select report_view, sum(review_rate) as unverified
+               from rws_pams_report_uat.tmp_rec_taxable_ti group by report_view) t on t.report_view = v.report_view
+ 
+    -- -----------------------------------------------------------------
+    -- issue 11.6：flip
+    -- -----------------------------------------------------------------
+    union all
+    select '11', '(11.6a) order flip flow net amount <> agent_fliptopup_fee net amount', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_rec_flip
+    where flow_amt is not null and fee_amt is not null and abs(flow_amt - fee_amt) > 0.01
+    union all
+    select '11', '(11.6b) order with flip flow but no agent_fliptopup_fee row', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_rec_flip
+    where flow_amt is not null and fee_amt is null
+    union all
+    select '11', '(11.6c) E_WALLET has_sap=Y commission order with flip fee <> 0 but no flip flow', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_rec_flip
+    where flow_amt is null and nvl(fee_amt, 0) <> 0 and ew_sap_comm = 'Y'
+    union all
+    -- flip 一律 9% GST（AccountBookServiceImpl.java:713-721；逐商品四舍五入，允许 0.05）
+    select '11', '(11.6d) flip flow GST not 9% of charge (tolerance 0.05)', count(1), 'WARN'
+    from rws_pams_report_uat.tmp_rec_flow
+    where rule = 'FLIP' and nvl(charge, 0) <> 0
+      and abs(abs(nvl(gst_amount, 0)) - round(abs(charge) * 9 / 109, 2)) > 0.05
+    union all
+    select '11', '(11.6e) agent_fliptopup_fee GST <> sum of commodity GST', count(1), 'WARN'
+    from (select e.fee_id
+               , round(cast(max(nvl(e.fliptopup_gst_amount, 0)) as decimal), 2) as fee_gst
+          from rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee e
+          where e.ds = '100031' and nullif(trim(e.fee_id), '') is not null
+          group by e.fee_id) e
+             join (select fee_id, round(cast(sum(nvl(fliptopup_gst_amount, 0)) as decimal), 2) as com_gst
+                   from rws_pams_report_uat.dtp_pams_agent_agent_fliptopup_fee_commodity
+                   where ds = '100031'
+                   group by fee_id) c
+                  on e.fee_id = c.fee_id
+    where abs(e.fee_gst - c.com_gst) > 0.01
+) r;
+
+-- =====================================================================
+-- 8. 写入 dws_pams_data_monitor_imput_result（只告警，不阻断）
+--    幂等写法：整分区 insert overwrite = 本分区里其他节点写的行原样保留（issue 1/2/10 由 pams_data_monitor_imput_result 写，
+--    3-7/9 由 pams_check_finance_system_set 写）+ 本节点 issue 8 / 11 的新结果；重跑不会重复累加。
+--    本节点排在 pams_check_finance_system_set 之后，三个节点串行写同一分区，没有并发写冲突。
+-- =====================================================================
+insert overwrite table rws_pams_report_uat.dws_pams_data_monitor_imput_result partition (ds = '${bizdate}')
+select run_time
+     , data_time
+     , issue_item_id
+     , issue_description
+     , status
+from rws_pams_report_uat.dws_pams_data_monitor_imput_result
+where ds = '${bizdate}'
+  and issue_item_id not in ('8', '11')
+union all
+select cast(getdate() as string)                              as run_time
+     , '${bizdate}'                                           as data_time
+     , iid                                                    as issue_item_id
+     , concat(item, ' cnt=', cast(nvl(cnt, 0) as string))     as issue_description
+     , case when nvl(cnt, 0) > 0 then lvl else 'OK' end       as status
+from rws_pams_report_uat.tmp_rec_result;
+ 

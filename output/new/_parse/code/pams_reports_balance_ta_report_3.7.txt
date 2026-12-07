@@ -1,0 +1,1665 @@
+--*****************************************
+-- pams_reports_balance_ta_report_3.7
+--*****************************************
+-- [SAP] upd 2026-11 PSFT / SAP 拆行改造（见 design-peng/job/改/pams_reports_balance_ta_report_3.7.md）：
+-- [SAP]   report 5 / 6（AR / EW Summary TA）：PSFT 分支 = 原 SQL，a/b/c 三个子查询只追加 has_psft='Y'，末尾追加 'PSFT'、account_book_id；
+-- [SAP]     SAP 分支按 account_book_id + 原属性键汇总，inner join 日桥表 fct_acct_book_day_fin_system(has_sap='Y')，排除 FLIP；
+-- [SAP]   report 7 / 8（AR / EW Detail TA）：原 SELECT 移入 CTE，PSFT 分支 has_psft='Y'（原表达式不变），SAP 分支 has_sap='Y' + SELECT DISTINCT；
+-- [SAP]   report 9（TI TA）：①②合并进 CTE，PSFT 分支 / SAP 分支 / SAP flip 分支（每条 FLIPTOPUP_* 流水一行）；
+-- [SAP]   Globaltix 2 行、spec_fix 5 行在 gst_rate 与 '100031' 之间补 'PSFT', null；spec_fix 替换语句只替换 PSFT 行；
+-- [SAP]   TA 表只加 source_system 和必要单号列，不加 sap_customer_id / COA（TA 原输出没有 PSFT id / speedTypeKey）；
+-- [SAP]   行归属只看 0.1 桥表的 has_psft / has_sap（经 1.2 带到 fct_acct_book_flow_di），不读 finance_system，不 coalesce 兜底。
+-- [SAP]   新增上游：pams_generate_finance_system_set（流水桥表、日桥表）、dtp_pams_agent_account_book_f（第 0 步统一要求）。
+
+--report 5, ta view
+-- [SAP] SAP 分支的 CTE：一次扫描 AR 流水，按 account_book_id + 原属性键（日、月、ta_id、company_name、credit_limit）汇总，开窗取期初 / 期末。
+-- [SAP]   不按 has_sap 过滤流水：S 行计入当天全部合格流水（含 has_sap='N'），账本只有一份余额；是否出 S 行只由日桥表决定。
+-- [SAP]   金额公式与下方 PSFT 分支 a 子查询（3.7:27-49）逐字相同。
+with arst_f as (
+    select a.account_book_id
+         , a.account_book_flow_id                                           as fid
+         , a.STATUS_TIME                                                    as st
+         , substr(a.STATUS_TIME, 1, 10)                                     as transaction_date
+         , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as transaction_month
+         , a.ta_id
+         , a.company_name
+         , a.credit_limit
+         , a.PRE_BALANCE
+         , a.CUR_BALANCE
+         , case
+               when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+                   then a.charge
+               else 0
+        end                                                                 as pay
+         , case
+               when a.TRAN_TYPE in ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED')
+                   then a.charge
+               when a.TRAN_TYPE in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+                   then a.charge * -1
+               else 0
+        end                                                                 as util
+         , case
+               when a.TRAN_TYPE = 'REFRESH'
+                   then a.cur_balance - a.pre_balance
+               else 0
+        end                                                                 as su
+    from rws_pams_report_uat.fct_acct_book_flow_di a
+    where a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+      and a.status = 'A'
+      and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+      and a.ds = '100031'
+      and nvl(a.fin_system_rule, '#') <> 'FLIP' -- [SAP] flip 只记录不动余额（PRE=CUR），汇总固定排除；AR 上实际不存在
+)
+   , arst_w as (
+    select arst_f.*
+         , row_number() over (partition by account_book_id, transaction_date, transaction_month, ta_id, company_name, credit_limit
+                                 order by st asc, fid asc)   as r1
+         , row_number() over (partition by account_book_id, transaction_date, transaction_month, ta_id, company_name, credit_limit
+                                 order by st desc, fid desc) as r2
+    from arst_f
+)
+   , arst_s as (
+    select account_book_id
+         , transaction_date
+         , transaction_month
+         , ta_id
+         , company_name
+         , credit_limit
+         , sum(pay)                           as payment
+         , sum(util)                          as utilized_amount
+         , sum(su)                            as sales_update
+         , max(if(r1 = 1, PRE_BALANCE, null)) as opening_balance
+         , max(if(r2 = 1, CUR_BALANCE, null)) as closing_balance
+    from arst_w
+    group by account_book_id, transaction_date, transaction_month, ta_id, company_name, credit_limit
+)
+   , arst_dy as (
+    select biz_date
+    from rws_pams_report_uat.fct_acct_book_day_fin_system
+    where ds = '100031'
+      and has_sap = 'Y'
+)
+insert
+overwrite table rws_pams_report_uat.dws_TA_account_balance_summary_report_for_ARaccount_TA partition (ds)
+-- [SAP] ===== PSFT 分支：原 SQL，只在 a/b/c 的 where 追加 has_psft='Y'，末尾追加 'PSFT'、account_book_id =====
+select to_date(a.transaction_date, 'yyyy-mm-dd') as transaction_date
+     , a.transaction_month
+     , b.pre_balance                             as opening_balance
+     , a.payment
+     , a.utilized_amount
+     , c.CUR_BALANCE                             as closing_balance
+     , case when length(a.credit_limit) = 0 then null else a.credit_limit end
+     , a.ta_id                                   as main_ta_id
+     , getdate()                                 as create_time
+     , getdate()                                 as update_time
+     , a.company_name                            as customer_name
+     , a.ta_id                                   as pams_customer_id
+     , a.Sales_Update
+     , 'PSFT'                                    as source_system -- [SAP] 新列 1：PSFT 分支常量
+     , a.account_book_id                                          -- [SAP] 新列 2：max(account_book_id)，只供排查，不导出
+     --,${bizdate}
+     , a.ds
+from (select substr(a.STATUS_TIME, 1, 10)                                     as transaction_date
+           , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as transaction_month
+           , a.ta_id
+           , a.company_name
+           , sum(
+            case
+                when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+                    then a.charge
+                else 0
+                end
+             )                                                                as payment
+           , sum(
+            case
+                when a.TRAN_TYPE in ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED')
+                    then a.charge
+                when a.TRAN_TYPE in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+                    then a.charge * -1
+                else 0
+                end
+             )                                                                as utilized_amount
+           , sum(
+            case
+                when a.TRAN_TYPE = 'REFRESH'
+                    then a.cur_balance - a.pre_balance
+                else 0
+                end
+             )                                                                as Sales_Update
+           , a.credit_limit
+           , a.ds
+           , max(a.account_book_id)                                           as account_book_id -- [SAP] 不进 GROUP BY，只供排查
+      from rws_pams_report_uat.fct_acct_book_flow_di a
+      where a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+        and a.status = 'A'
+        and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+        --and     a.ds >= '20100101'
+        --and     a.ds <= '20290909'
+        and a.ds = '100031'
+        and a.has_psft = 'Y' -- [SAP] PSFT 分支只取流水桥表 has_psft='Y' 的流水
+      group by substr(a.STATUS_TIME, 1, 10)
+             , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm')
+             , a.ta_id
+             , a.company_name
+             , a.credit_limit
+             , a.ds) a
+         left join
+     (select transaction_date
+           , transaction_month
+           , ta_id
+           , company_name
+           , credit_limit
+           , PRE_BALANCE
+      from (select substr(a.STATUS_TIME, 1, 10)                                     as transaction_date
+                 , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as transaction_month
+                 , a.ta_id
+                 , a.company_name
+                 , a.credit_limit
+                 , a.PRE_BALANCE
+                 , ROW_NUMBER()                                                        OVER(PARTITION BY substr(a.STATUS_TIME,1,10)
+                     ,to_char(to_date(a.STATUS_TIME,'yyyy-mm-dd hh:mi:ss'),'yyyymm')
+                     ,a.ta_id
+                     ,a.company_name
+                     ,a.credit_limit
+                     ORDER BY a.status_time asc
+                         ,a.account_book_flow_id asc
+                     ) RM
+            from rws_pams_report_uat.fct_acct_book_flow_di a
+            where a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+              and a.status = 'A'
+              and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+              --and     a.ds >= '20100101'
+              --and     a.ds <= '20290909'
+              and a.ds = '100031'
+              and a.has_psft = 'Y') t -- [SAP] 期初只在 PSFT 流水中取
+      where rm = 1) b
+     on a.transaction_date = b.transaction_date
+         and a.transaction_month = b.transaction_month
+         and nvl(a.ta_id, -1) = nvl(b.ta_id, -1)
+         and nvl(a.company_name, -1) = nvl(b.company_name, -1)
+         and nvl(a.credit_limit, 0) = nvl(b.credit_limit, 0)
+         left join
+     (select transaction_date
+           , transaction_month
+           , ta_id
+           , company_name
+           , credit_limit
+           , CUR_BALANCE
+      from (select substr(a.STATUS_TIME, 1, 10)                                     as transaction_date
+                 , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as transaction_month
+                 , a.ta_id
+                 , a.company_name
+                 , a.credit_limit
+                 , a.CUR_BALANCE
+                 , ROW_NUMBER()                                                        OVER(PARTITION BY substr(a.STATUS_TIME,1,10)
+                     ,to_char(to_date(a.STATUS_TIME,'yyyy-mm-dd hh:mi:ss'),'yyyymm')
+                     ,a.ta_id
+                     ,a.company_name
+                     ,a.credit_limit
+                     ORDER BY a.status_time desc
+                         ,a.account_book_flow_id desc
+                     ) RM
+            from rws_pams_report_uat.fct_acct_book_flow_di a
+            where a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+              and a.status = 'A'
+              and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+              --and     a.ds >= '20100101'
+              --and     a.ds <= '20290909'
+              and a.ds = '100031'
+              and a.has_psft = 'Y') t -- [SAP] 期末只在 PSFT 流水中取
+      where rm = 1) c
+     on a.transaction_date = c.transaction_date
+         and a.transaction_month = c.transaction_month
+         and nvl(a.ta_id, -1) = nvl(c.ta_id, -1)
+         and nvl(a.company_name, -1) = nvl(c.company_name, -1)
+         and nvl(a.credit_limit, 0) = nvl(c.credit_limit, 0)
+-- [SAP] ===== SAP 分支：日桥表 has_sap='Y' 的日期出 S 行，一本账（account_book_id）+ 属性键一行 =====
+-- [SAP]   列序与 PSFT 分支一致（13 个原列 + source_system + account_book_id + ds）；TA 不加 sap_customer_id
+union all
+select to_date(s.transaction_date, 'yyyy-mm-dd') as transaction_date
+     , s.transaction_month
+     , s.opening_balance
+     , s.payment
+     , s.utilized_amount
+     , s.closing_balance
+     , case when length(s.credit_limit) = 0 then null else s.credit_limit end
+     , s.ta_id                                   as main_ta_id
+     , getdate()                                 as create_time
+     , getdate()                                 as update_time
+     , s.company_name                            as customer_name
+     , s.ta_id                                   as pams_customer_id
+     , s.sales_update
+     , 'SAP'                                     as source_system
+     , s.account_book_id
+     , '100031'
+from arst_s s
+         join arst_dy dy
+              on dy.biz_date = s.transaction_date;
+
+--report 6, ta view
+-- [SAP] SAP 分支的 CTE：数据源与 PSFT 分支相同（_update_transaction_date，静态改日期表和写死余额对两个分支都生效）。
+-- [SAP]   不按 has_sap 过滤流水：S 行计入当天全部合格流水；是否出 S 行只由日桥表决定。
+-- [SAP]   金额公式与 3.7:155-170 逐字相同（TA 版 utilized_amount 不含两种提现，是现有缺陷，本次不修，P/S 同公式）。
+with ewst_f as (
+    select a.account_book_id
+         , a.account_book_flow_id                                           as fid
+         , a.STATUS_TIME                                                    as st
+         , substr(a.STATUS_TIME, 1, 10)                                     as transaction_date
+         , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as transaction_month
+         , a.ta_id
+         , a.company_name
+         , a.ewallet_fixed_threshold
+         , a.PRE_BALANCE
+         , a.CUR_BALANCE
+         , case
+               when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+                   then a.charge
+               else 0
+        end                                                                 as pay
+         , case
+               when a.TRAN_TYPE in ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED')
+                   then a.charge
+               when a.TRAN_TYPE in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+                   then a.charge * -1
+               else 0
+        end                                                                 as util
+    from rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date a
+    where a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+      and a.status = 'A'
+      and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+      and a.ds = '100031'
+      and nvl(a.fin_system_rule, '#') <> 'FLIP' -- [SAP] flip 只记录不动余额（PRE=CUR），汇总固定排除
+)
+   , ewst_w as (
+    select ewst_f.*
+         , row_number() over (partition by account_book_id, transaction_date, transaction_month, ta_id, company_name, ewallet_fixed_threshold
+                                 order by st asc, fid asc)   as r1
+         , row_number() over (partition by account_book_id, transaction_date, transaction_month, ta_id, company_name, ewallet_fixed_threshold
+                                 order by st desc, fid desc) as r2
+    from ewst_f
+)
+   , ewst_s as (
+    select account_book_id
+         , transaction_date
+         , transaction_month
+         , ta_id
+         , company_name
+         , ewallet_fixed_threshold
+         , sum(pay)                           as payment
+         , sum(util)                          as utilized_amount
+         , max(if(r1 = 1, PRE_BALANCE, null)) as opening_balance
+         , max(if(r2 = 1, CUR_BALANCE, null)) as closing_balance
+    from ewst_w
+    group by account_book_id, transaction_date, transaction_month, ta_id, company_name, ewallet_fixed_threshold
+)
+   , ewst_dy as (
+    select biz_date
+    from rws_pams_report_uat.fct_acct_book_day_fin_system
+    where ds = '100031'
+      and has_sap = 'Y'
+)
+insert
+overwrite table rws_pams_report_uat.dws_TA_account_balance_summary_report_for_eWallet_TA partition (ds)
+-- [SAP] ===== PSFT 分支：原 SQL，只在 a/b/c 的 where 追加 has_psft='Y'，末尾追加 'PSFT'、account_book_id =====
+select NULLIF(a.transaction_date, '')
+     , a.transaction_month
+     , b.pre_balance                                                         as opening_balance
+     , a.payment
+     , a.utilized_amount
+     , c.CUR_BALANCE                                                         as closing_balance
+     , decode(a.ewallet_fixed_threshold, '', '0', a.ewallet_fixed_threshold) as threshold
+     , a.ta_id                                                               as main_ta_id
+     , getdate()                                                             as create_time
+     , getdate()                                                             as update_time
+     , a.company_name                                                        as customer_name
+     , a.ta_id                                                               as pams_customer_id
+     , 'PSFT'                                                                as source_system -- [SAP] 新列 1：PSFT 分支常量
+     , a.account_book_id                                                                      -- [SAP] 新列 2：max(account_book_id)，不导出
+     --,${bizdate}
+     , a.ds
+from (select substr(a.STATUS_TIME, 1, 10)                                     as transaction_date
+           , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as transaction_month
+           , a.ta_id
+           , a.company_name
+           , sum(
+            case
+                when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+                    then a.charge
+                else 0
+                end
+             )                                                                as payment
+           , sum(
+            case
+                when a.TRAN_TYPE in ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED')
+                    then a.charge
+                when a.TRAN_TYPE in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+                    then a.charge * -1
+                else 0
+                end
+             )                                                                as utilized_amount
+           , a.ewallet_fixed_threshold
+           , a.ds
+           , max(a.account_book_id)                                           as account_book_id -- [SAP] 不进 GROUP BY，只供排查
+      from rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date a
+      where a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+        and a.status = 'A'
+        and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+        --and     a.ds >= '20100101'
+        --and     a.ds <= '20290909'
+        and a.ds = '100031'
+        and a.has_psft = 'Y' -- [SAP] PSFT 分支只取 has_psft='Y'（flip 流水 has_psft='N'，随之排除）
+      group by substr(a.STATUS_TIME, 1, 10)
+             , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm')
+             , a.ta_id
+             , a.company_name
+             , a.ewallet_fixed_threshold
+             , a.ds) a
+         left join
+     (select transaction_date
+           , transaction_month
+           , ta_id
+           , company_name
+           , ewallet_fixed_threshold
+           , PRE_BALANCE
+      from (select substr(a.STATUS_TIME, 1, 10)                                     as transaction_date
+                 , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as transaction_month
+                 , a.ta_id
+                 , a.company_name
+                 , a.ewallet_fixed_threshold
+                 , a.PRE_BALANCE
+                 , ROW_NUMBER()                                                        OVER(PARTITION BY substr(a.STATUS_TIME,1,10)
+                     ,to_char(to_date(a.STATUS_TIME,'yyyy-mm-dd hh:mi:ss'),'yyyymm')
+                     ,a.ta_id
+                     ,a.company_name
+                     ,a.ewallet_fixed_threshold
+                     ORDER BY a.status_time asc
+                         ,a.account_book_flow_id asc
+                     ) RM
+            from rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date a
+            where a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+              and a.status = 'A'
+              and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+              --and     a.ds >= '20100101'
+              --and     a.ds <= '20290909'
+              and a.ds = '100031'
+              and a.has_psft = 'Y') t -- [SAP] 期初只在 PSFT 流水中取
+      where rm = 1) b
+     on a.transaction_date = b.transaction_date
+         and a.transaction_month = b.transaction_month
+         and nvl(a.ta_id, -1) = nvl(b.ta_id, -1)
+         and nvl(a.company_name, -1) = nvl(b.company_name, -1)
+         and nvl(a.ewallet_fixed_threshold, 0) = nvl(b.ewallet_fixed_threshold, 0)
+         left join
+     (select transaction_date
+           , transaction_month
+           , ta_id
+           , company_name
+           , ewallet_fixed_threshold
+           , CUR_BALANCE
+      from (select substr(a.STATUS_TIME, 1, 10)                                     as transaction_date
+                 , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as transaction_month
+                 , a.ta_id
+                 , a.company_name
+                 , a.ewallet_fixed_threshold
+                 , a.CUR_BALANCE
+                 , ROW_NUMBER()                                                        OVER(PARTITION BY substr(a.STATUS_TIME,1,10)
+                     ,to_char(to_date(a.STATUS_TIME,'yyyy-mm-dd hh:mi:ss'),'yyyymm')
+                     ,a.ta_id
+                     ,a.company_name
+                     ,a.ewallet_fixed_threshold
+                     ORDER BY a.status_time desc
+                         ,a.account_book_flow_id desc
+                     ) RM
+            from rws_pams_report_uat.fct_acct_book_flow_di_update_transaction_date a
+            where a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+              and a.status = 'A'
+              and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+              --and     a.ds >= '20100101'
+              --and     a.ds <= '20290909'
+              and a.ds = '100031'
+              and a.has_psft = 'Y') t -- [SAP] 期末只在 PSFT 流水中取
+      where rm = 1) c
+     on a.transaction_date = c.transaction_date
+         and a.transaction_month = c.transaction_month
+         and nvl(a.ta_id, -1) = nvl(c.ta_id, -1)
+         and nvl(a.company_name, -1) = nvl(c.company_name, -1)
+         and nvl(a.ewallet_fixed_threshold, 0) = nvl(c.ewallet_fixed_threshold, 0)
+-- [SAP] ===== SAP 分支：日桥表 has_sap='Y' 的日期出 S 行，一本账（account_book_id）+ 属性键一行 =====
+-- [SAP]   列序与 PSFT 分支一致（12 个原列 + source_system + account_book_id + ds）；TA 不加 sap_customer_id
+union all
+select NULLIF(s.transaction_date, '')
+     , s.transaction_month
+     , s.opening_balance
+     , s.payment
+     , s.utilized_amount
+     , s.closing_balance
+     , decode(s.ewallet_fixed_threshold, '', '0', s.ewallet_fixed_threshold) as threshold
+     , s.ta_id                                                               as main_ta_id
+     , getdate()                                                             as create_time
+     , getdate()                                                             as update_time
+     , s.company_name                                                        as customer_name
+     , s.ta_id                                                               as pams_customer_id
+     , 'SAP'                                                                 as source_system
+     , s.account_book_id
+     , '100031'
+from ewst_s s
+         join ewst_dy dy
+              on dy.biz_date = s.transaction_date;
+
+
+--report 7, ta view
+-- [SAP] 原 SELECT（表达式、FROM/JOIN、WHERE 一字不改）移入 CTE ard_ta，只去掉末尾 a.ds，另外带出 SAP 分支需要的 4 列；
+-- [SAP]   原 INSERT 改到 CTE 之后：PSFT 分支 has_psft='Y' 原列照抄 + 'PSFT'；SAP 分支 has_sap='Y' + SELECT DISTINCT。
+-- [SAP]   TA 原输出没有 PSFT id，只加 source_system（契约第 6 节）；flip 列 fliptopup_invoice_no 是未决可选列，默认不加。
+with ard_ta as (
+select NULLIF(substr(a.STATUS_TIME, 1, 10), '')                         as transaction_date
+     , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as transaction_month
+     , case
+           when a.tran_type = 'COMMISSION_KICK_BACK'
+               then 'Fixed Commission Payout'
+           when a.tran_type = 'COMMISSION_KICK_BACK_REDRESSED'
+               then 'Fixed Commission Payout Redressed'
+           when a.tran_type = 'COMMISSION_RETURN'
+               then 'Fixed Commission Return'
+           when a.tran_type = 'COMMISSION_KICK_BACK_REVERSAL'
+               then 'Fixed Commission Payout Reversal'
+           when a.tran_type = 'OFFLINE_TOPUP' and a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+               then 'OFFLINE_PAYMENT'
+           when a.trans_status = 'ArchiveFailed' and a.tran_type = 'BOOKING_ORDER'
+               then 'ArchiveFailed Booking'
+           when a.trans_status = 'ArchiveFailed' and a.tran_type = 'REFUND'
+               then 'ArchiveFailed Refund'
+           else a.tran_type
+    end                                                                 as transaction_type
+     , NULLIF(case
+                  when a.TRAN_TYPE = 'OFFLINE_TOPUP'
+                      then a.SOURCE_TRANSACTION_TIME
+                  else a.CREATE_TIME
+                  end, '')                                              as invoice_date
+     , case
+           when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then a.invoice_no
+           when a.TRAN_TYPE = 'REFUND'
+               then a.REFUND_RwsReferenceNo
+           when a.TRAN_TYPE = 'BOOKING_ORDER'
+               then a.RwsReferenceNo
+           when a.TRAN_TYPE in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then a.filename
+           else a.RwsReferenceNo
+    end                                                                 as invoice_number
+     , a.order_no                                                       as pams_order_no
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then 0
+           else a.BEF_GST_AMOUNT
+           end                                                          as invoice_amount_exc_gst
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then 0
+           else a.GST_AMOUNT
+           end                                                          as invoice_gst_amount
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then 0
+           when a.tran_type = 'REFRESH'
+               then null
+           else a.CHARGE
+           end                                                          as invoice_amount_inc_gst
+     , case
+           when a.ORDER_SOURCE_CHANNEL = 'OTA'
+               then a.external_order_no
+           when a.ORDER_SOURCE_CHANNEL = 'Pams' or a.trans_channel = 'Pams'
+               then a.reference_no
+           else ''
+    end                                                                 as ta_reference_no
+     , a.ta_id                                                          as main_ta_id
+     , getdate()                                                        as create_time
+     , getdate()                                                        as update_time
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then a.bef_gst_amount
+           else 0
+           end                                                          as commission_amount_exc_gst
+     -- (nvl(a.commission_fee_amount,0) - nvl(commission_tax_amount,0)) as commission_amount_exc_gst
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then a.gst_amount
+           else 0
+           end                                                          as commission_gst_amount
+     -- nvl(a.commission_tax_amount,0) as commission_gst_amount
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then a.charge
+           else 0
+           end                                                          as commission_amount_inc_gst
+     -- nvl(a.commission_fee_amount,0) as commission_amount_inc_gst
+     , a.PRE_BALANCE                                                    as opening_balance
+     , case
+           when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then a.charge
+           else null
+    end                                                                 as payment
+     , a.CUR_BALANCE                                                    as closing_balance
+     , decode(a.ar_fixed_threshold, '', '0', a.ar_fixed_threshold)      as threshold
+     , decode(a.credit_limit, '', '0', a.credit_limit)                  as credit_limit
+     , a.company_name                                                   as customer_name
+     , a.ta_id                                                          as pams_customer_id
+     --,${bizdate}
+     , case
+           when a.TRAN_TYPE = 'REFRESH'
+               then a.cur_balance - a.pre_balance
+           else 0
+    end                                                                 as Sales_Update
+     , a.account_book_flow_id
+     , g.relation_No
+     , concat(f.gst_rate, '%')                                             gst_rate
+     -- [SAP] 原 :421 的 a.ds 移出 CTE（两个分支各自输出 '100031'），以下 4 列只供 CTE 外的分支使用，不写入目标表
+     , a.tran_type                                                      as src_tran_type
+     , a.has_psft
+     , a.has_sap
+     , a.sap_commission_invoice_no
+from rws_pams_report_uat.fct_acct_book_flow_di a
+         left join
+     (select distinct filename, relation_no
+      from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge) g
+     on a.filename = g.filename
+         left join (select order_No, max(gst_rate) gst_rate, ds
+                    from rws_pams_report_uat.pams_agent_get_account_gst_rate_tmp
+                    group by order_No, ds) f
+                   on a.order_No = f.order_NO
+
+
+where a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+  and a.status = 'A'
+  and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+  and (a.tran_type not in
+       ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+    or (a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                        'COMMISSION_KICK_BACK_REVERSAL') and a.commission_flag = 'Y')
+    )
+--and     a.ds >= '20100101'
+--and     a.ds <= '20290909';
+  and a.ds = '100031'
+)
+insert
+overwrite table rws_pams_report_uat.dws_TA_account_balance_detail_report_for_AR_account_TA partition (ds)
+-- [SAP] ===== PSFT 分支：原 27 列按 DDL 顺序照抄，过滤 has_psft='Y'，末尾追加 'PSFT' =====
+select transaction_date
+     , transaction_month
+     , transaction_type
+     , invoice_date
+     , invoice_number
+     , pams_order_no
+     , invoice_amount_exc_gst
+     , invoice_gst_amount
+     , invoice_amount_inc_gst
+     , ta_reference_no
+     , main_ta_id
+     , create_time
+     , update_time
+     , commission_amount_exc_gst
+     , commission_gst_amount
+     , commission_amount_inc_gst
+     , opening_balance
+     , payment
+     , closing_balance
+     , threshold
+     , credit_limit
+     , customer_name
+     , pams_customer_id
+     , Sales_Update
+     , account_book_flow_id
+     , relation_No
+     , gst_rate
+     , 'PSFT'                                                           as source_system -- [SAP] 新列 1
+     , '100031'
+from ard_ta
+where has_psft = 'Y'
+-- [SAP] ===== SAP 分支：SELECT DISTINCT（收掉 relation_no 置 NULL 后的扇出），has_sap='Y' =====
+union all
+select distinct transaction_date
+     , transaction_month
+     , transaction_type
+     , invoice_date
+     -- [SAP] 佣金两类行放 SAP 佣金单号（1.2 sap_commission_invoice_no：KICK_BACK 取 sale，RETURN 取 cn；单值、不拼接、取不到为 NULL，不回退 PSFT filename）
+     , case
+           when src_tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_RETURN')
+               then sap_commission_invoice_no
+           else invoice_number
+    end                                                                 as invoice_number
+     , pams_order_no
+     , invoice_amount_exc_gst
+     , invoice_gst_amount
+     , invoice_amount_inc_gst
+     , ta_reference_no
+     , main_ta_id
+     , create_time
+     , update_time
+     , commission_amount_exc_gst
+     , commission_gst_amount
+     , commission_amount_inc_gst
+     , opening_balance
+     , payment
+     , closing_balance
+     , threshold
+     , credit_limit
+     , customer_name
+     , pams_customer_id
+     , Sales_Update
+     , account_book_flow_id
+     , cast(null as string)                                             as relation_no -- [SAP] PSFT 专属列（BCI merge filename 关联），SAP 行为 NULL
+     , gst_rate
+     , 'SAP'                                                            as source_system
+     , '100031'
+from ard_ta
+where has_sap = 'Y';
+
+
+--report 8, ta view
+-- [SAP] 原 SELECT（表达式、FROM/JOIN、WHERE 一字不改）移入 CTE ewd_ta，第 1 列补别名 order_date_special_define（DDL 列名），去掉末尾 a.ds，
+-- [SAP]   另外带出 SAP 分支需要的 5 列。PSFT 分支 has_psft='Y' 原列照抄 + 'PSFT', NULL；SAP 分支 has_sap='Y' + SELECT DISTINCT，排除 FLIPTOPUP_*。
+-- [SAP]   新列（契约第 6 节，EW Detail TA）：source_system, fliptopup_invoice_no。TA 原输出没有 PSFT id，不加 sap_customer_id。
+with ewd_ta as (
+select NULLIF(f1.trans_time, '')                                             as order_date_special_define -- [SAP] 只补别名，表达式不变
+     , NULLIF(substr(a.STATUS_TIME, 1, 10), '')                              as transaction_date
+     , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm')      as transaction_month
+     , case
+           when a.tran_type = 'COMMISSION_KICK_BACK'
+               then 'Fixed Commission Payout'
+           when a.tran_type = 'COMMISSION_KICK_BACK_REDRESSED'
+               then 'Fixed Commission Payout Redressed'
+           when a.tran_type = 'COMMISSION_RETURN'
+               then 'Fixed Commission Return'
+           when a.tran_type = 'COMMISSION_KICK_BACK_REVERSAL'
+               then 'Fixed Commission Payout Reversal'
+           when a.trans_status = 'ArchiveFailed' and a.tran_type = 'BOOKING_ORDER'
+               then 'ArchiveFailed Booking'
+           when a.trans_status = 'ArchiveFailed' and a.tran_type = 'REFUND'
+               then 'ArchiveFailed Refund'
+           else a.tran_type
+    end                                                                      as transaction_type
+     , NULLIF(case
+                  when a.TRAN_TYPE = 'OFFLINE_TOPUP'
+                      then a.SOURCE_TRANSACTION_TIME
+                  else a.CREATE_TIME
+                  end, '')                                                   as invoice_date
+     , case
+           when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then a.invoice_no
+           when a.TRAN_TYPE = 'REFUND'
+               then a.REFUND_RwsReferenceNo
+           when a.TRAN_TYPE = 'BOOKING_ORDER'
+               then a.RwsReferenceNo
+           when a.TRAN_TYPE in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then a.filename
+           else a.RwsReferenceNo
+    end                                                                      as invoice_number
+     , a.order_no                                                            as pams_order_no
+     , a.GALAXY_ORDER_NO
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then 0
+           else a.BEF_GST_AMOUNT
+           end                                                               as invoice_amount_exc_gst
+     -- (a.fee_net_amount - a.tax_amount) as invoice_amount_exc_gst
+     --,a.BEF_GST_AMOUNT as invoice_amount_exc_gst
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then 0
+           else a.GST_AMOUNT
+           end                                                               as invoice_gst_amount
+     -- a.tax_amount as invoice_gst_amount
+     --,a.GST_AMOUNT as invoice_gst_amount
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then 0
+           else a.CHARGE
+           end                                                               as invoice_amount_inc_gst
+     -- a.fee_net_amount as invoice_amount_inc_gst
+     --,a.CHARGE as invoice_amount_inc_gst
+     , case
+           when a.ORDER_SOURCE_CHANNEL = 'OTA'
+               then a.external_order_no
+           when a.ORDER_SOURCE_CHANNEL = 'Pams' or a.trans_channel = 'Pams'
+               then a.reference_no
+           else ''
+    end                                                                      as ta_reference_no
+     , a.ta_id                                                               as main_ta_id
+     , getdate()                                                             as create_time
+     , getdate()                                                             as update_time
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then a.bef_gst_amount
+           else 0
+           end                                                               as commission_amount_exc_gst
+     -- (nvl(a.commission_fee_amount,0) - nvl(commission_tax_amount,0)) as commission_amount_exc_gst
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then a.gst_amount
+           else 0
+           end                                                               as commission_gst_amount
+     -- nvl(a.commission_tax_amount,0) as commission_gst_amount
+     , case
+           when a.tran_type in ('BOOKING_ORDER', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+               then -1
+           when a.tran_type in
+                ('REFUND', 'COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then 1
+           else 1
+           end
+    *
+       case
+           when a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                                'COMMISSION_KICK_BACK_REVERSAL')
+               then a.charge
+           else 0
+           end                                                               as commission_amount_inc_gst
+     -- nvl(a.commission_fee_amount,0) as commission_amount_inc_gst
+     , a.CUR_BALANCE                                                         as closing_balance
+     , decode(a.ewallet_fixed_threshold, '', '0', a.ewallet_fixed_threshold) as threshold
+     , a.PRE_BALANCE                                                         as opening_balance
+     , a.company_name                                                        as customer_name
+     , a.ta_id                                                               as pams_customer_id
+     , a.account_book_flow_id
+     , case
+           when a.TRAN_TYPE in ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL')
+               and a.admin_fee_invoice_no is not null
+               and a.invoice_no is not null --取admin_fee_invoice_no 与invoice_no 联起来
+               then a.admin_fee_invoice_no || '/' || a.invoice_no
+           when a.TRAN_TYPE in ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL')
+               and a.invoice_no is not null
+               then a.invoice_no
+           when a.TRAN_TYPE in ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL')
+               and a.admin_fee_invoice_no is not null
+               then a.admin_fee_invoice_no
+           else ''
+    end                                                                         tax_invoice_or_credit_note_no
+     , a.Admin_Fee
+     , a.Admin_Fee_before_GST
+     , a.Admin_Fee_GST_Amount
+     --,${bizdate}
+     , g.relation_no
+     , concat(f.gst_rate, '%')                                                  gst_rate
+     -- [SAP] 原 :620 的 a.ds 移出 CTE；以下 5 列只供 CTE 外的分支使用，不写入目标表
+     , a.tran_type                                                           as src_tran_type
+     , a.has_psft
+     , a.has_sap
+     , a.sap_commission_invoice_no
+     , a.sap_fliptopup_invoice_no
+from rws_pams_report_uat.fct_acct_book_flow_di a
+         left join (select distinct order_No, trans_time
+                    from rws_pams_report_uat.dtp_pams_trans_trans_order
+                    where ds = '100031') f1
+                   on a.order_No = f1.order_No
+         left join
+     (select distinct filename, relation_no
+      from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge a) g
+     on a.filename = g.filename
+         left join (select order_No, max(gst_rate) gst_rate, ds
+                    from rws_pams_report_uat.pams_agent_get_account_gst_rate_tmp
+                    group by order_No, ds) f
+                   on case
+                          when a.tran_type in
+                               ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL', 'OFFLINE_TOPUP',
+                                'ONLINE_TOPUP')
+                              then a.invoice_no
+                          else a.order_No end = f.order_No
+
+where a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+  and a.status = 'A'
+  and (a.trans_status is null or a.trans_status in ('Confirmed', 'Complete', 'ArchiveFailed'))
+  and (a.tran_type not in
+       ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN', 'COMMISSION_KICK_BACK_REVERSAL')
+    or (a.tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_KICK_BACK_REDRESSED', 'COMMISSION_RETURN',
+                        'COMMISSION_KICK_BACK_REVERSAL') and a.commission_flag = 'Y')
+    )
+--and     a.ds >= '20100101'
+--and     a.ds <= '20290909';
+  and a.ds = '100031'
+)
+insert
+overwrite table rws_pams_report_uat.dws_TA_account_balance_detail_report_for_eWallet_TA partition (ds)
+-- [SAP] ===== PSFT 分支：原 30 列按 DDL 顺序照抄，过滤 has_psft='Y'（flip 流水 has_psft='N'，随之排除），末尾追加 'PSFT', NULL =====
+select order_date_special_define
+     , transaction_date
+     , transaction_month
+     , transaction_type
+     , invoice_date
+     , invoice_number
+     , pams_order_no
+     , GALAXY_ORDER_NO
+     , invoice_amount_exc_gst
+     , invoice_gst_amount
+     , invoice_amount_inc_gst
+     , ta_reference_no
+     , main_ta_id
+     , create_time
+     , update_time
+     , commission_amount_exc_gst
+     , commission_gst_amount
+     , commission_amount_inc_gst
+     , closing_balance
+     , threshold
+     , opening_balance
+     , customer_name
+     , pams_customer_id
+     , account_book_flow_id
+     , tax_invoice_or_credit_note_no
+     , Admin_Fee
+     , Admin_Fee_before_GST
+     , Admin_Fee_GST_Amount
+     , relation_no
+     , gst_rate
+     , 'PSFT'                                                                as source_system        -- [SAP] 新列 1
+     , cast(null as string)                                                  as fliptopup_invoice_no -- [SAP] 新列 2：PSFT 行恒为 NULL
+     , '100031'
+from ewd_ta
+where has_psft = 'Y'
+-- [SAP] ===== SAP 分支：SELECT DISTINCT（收掉 relation_no 置 NULL 后的扇出），has_sap='Y'，固定排除 FLIPTOPUP_* =====
+union all
+select distinct order_date_special_define
+     , transaction_date      -- [SAP] TA 原口径本来就取 STATUS_TIME，不做 redress 日期覆盖，照抄
+     , transaction_month
+     , transaction_type
+     , invoice_date          -- [SAP] TA 原口径：OFFLINE_TOPUP 取 SOURCE_TRANSACTION_TIME，其余取 CREATE_TIME，照抄
+     -- [SAP] 佣金两类行放 SAP 佣金单号（1.2 sap_commission_invoice_no：KICK_BACK 取 sale，RETURN 取 cn；单值、不拼接、取不到为 NULL，不回退 PSFT filename）
+     , case
+           when src_tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_RETURN')
+               then sap_commission_invoice_no
+           else invoice_number
+    end                                                                      as invoice_number
+     , pams_order_no
+     , GALAXY_ORDER_NO
+     , invoice_amount_exc_gst
+     , invoice_gst_amount
+     , invoice_amount_inc_gst
+     , ta_reference_no
+     , main_ta_id
+     , create_time
+     , update_time
+     , commission_amount_exc_gst
+     , commission_gst_amount
+     , commission_amount_inc_gst
+     , closing_balance
+     , threshold
+     , opening_balance
+     , customer_name
+     , pams_customer_id
+     , account_book_flow_id
+     , tax_invoice_or_credit_note_no -- [SAP] TA 佣金行原本就是 ''，提现行是 PAMS 手续费单号（中性），整列照抄
+     , Admin_Fee
+     , Admin_Fee_before_GST
+     , Admin_Fee_GST_Amount
+     , cast(null as string)                                                  as relation_no -- [SAP] PSFT 专属列，SAP 行为 NULL
+     , gst_rate
+     , 'SAP'                                                                 as source_system
+     -- [SAP] flip 单号（PTU / PTN）只挂在佣金两类行：1.2 sap_fliptopup_invoice_no（has_sap + E_WALLET 门控，按方向单值，不拼接）
+     , case
+           when src_tran_type in ('COMMISSION_KICK_BACK', 'COMMISSION_RETURN')
+               then sap_fliptopup_invoice_no
+    end                                                                      as fliptopup_invoice_no
+     , '100031'
+from ewd_ta
+where has_sap = 'Y'
+  and src_tran_type not in ('FLIPTOPUP_KICK_BACK', 'FLIPTOPUP_RETURN'); -- [SAP] EW 明细展示开关：flip 流水不单独出行（PRE=CUR，含税额等于佣金，出行会重复计发生额）
+
+--report 9, ta view
+-- [SAP] 原 ①（充值 / 提现）和 ②（提现手续费）两段 SELECT（表达式、JOIN、WHERE 一字不改）合并进 CTE ti_ta，各自去掉末尾 a.ds，
+-- [SAP]   另外带出 seg（'MAIN' / 'ADMIN_FEE'）和 SAP 分支需要的列。CTE 之后三个分支：
+-- [SAP]   PSFT 分支（has_psft='Y'，原 22 列 + 'PSFT', NULL）；SAP 分支（has_sap='Y'，SELECT DISTINCT，描述里的 PSFT id 换成 SAP id）；
+-- [SAP]   SAP flip 分支（每条 FLIPTOPUP_* 流水一行，金额取流水，GST 跟流水 9%，PTN 取负，fliptopup_invoice_no 放 PTU / PTN 单值）。
+-- [SAP]   新列（契约第 6 节，TI TA）：source_system, fliptopup_invoice_no，追加在 account_book_flow_id 之后。TA 不加 sap_customer_id。
+with ti_ta as (
+select NULLIF(case
+                  when a.TRAN_TYPE = 'OFFLINE_TOPUP'
+                      then a.SOURCE_TRANSACTION_TIME
+                  else a.CREATE_TIME
+                  end, '')                                              as invoice_date
+     , case
+           when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL')
+               then a.invoice_no
+           else a.source_invoice_no
+    end                                                                 as invoice_number
+     , a.BEF_GST_AMOUNT                                                 as invoice_amount_exc_gst
+     --,a.tax_amount as invoice_gst_amount
+     , a.GST_AMOUNT                                                     as invoice_gst_amount
+     --,a.fee_net_amount as invoice_amount_inc_gst
+     , a.CHARGE                                                         as invoice_amount_inc_gst
+     , NULLIF(case
+                  when a.TRAN_TYPE = 'ONLINE_TOPUP'
+                      then a.create_time
+                  when a.TRAN_TYPE = 'ONLINE_E_WALLET_WITHDRAWAL'
+                       and NULLIF(a.SOURCE_TRANSACTION_TIME, '') is null
+                      then a.CREATE_TIME
+                  else a.SOURCE_TRANSACTION_TIME
+                  end, '') as payment_date
+     , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as payment_month
+     , case
+           when a.TRAN_TYPE = 'ONLINE_TOPUP'
+               then 'Credit Card'
+           else a.payment_mode
+    end                                                                 as payment_type
+     , a.TRANSACTION_ID                                                 as payment_id
+     , case
+           when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then a.TOPUP_MPGS_ORDER_ID
+           else a.MPGS_ORDER_ID
+    end                                                                 as payment_reference_id
+     , a.ta_id                                                          as main_ta_id
+     , getdate()                                                        as create_time
+     , getdate()                                                        as update_time
+     , case
+           when a.TRAN_TYPE = 'OFFLINE_E_WALLET_WITHDRAWAL'
+               then 'OFFLINE_WITHDRAWAL'
+           when a.TRAN_TYPE = 'ONLINE_E_WALLET_WITHDRAWAL'
+               then 'ONLINE_WITHDRAWAL'
+           else a.tran_type end                                         as type
+     , a.company_name                                                   as customer_name
+     , a.ta_id                                                          as pams_customer_id
+     , case
+           when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then
+               case
+                   when a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+                       then a.peoplesoft_ar_account_id
+                   when a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+                       then a.peoplesoft_ewallet_id
+                   else ''
+                   end || ' - Top up prepayment for ' ||
+               decode(substr(a.create_time, 6, 2), '01', 'Jan', '02', 'Feb', '03', 'Mar', '04', 'Apr', '05', 'May',
+                      '06', 'Jun'
+                   , '07', 'Jul', '08', 'Aug', '09', 'Sep', '10', 'Oct', '11', 'Nov', '12', 'Dec') || ' ' ||
+               substr(a.create_time, 1, 4)
+           when a.TRAN_TYPE in ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL')
+               then a.peoplesoft_ewallet_id || ' - Withdrawal for ' ||
+                    decode(substr(a.create_time, 6, 2), '01', 'Jan', '02', 'Feb', '03', 'Mar', '04', 'Apr', '05', 'May',
+                           '06', 'Jun'
+                        , '07', 'Jul', '08', 'Aug', '09', 'Sep', '10', 'Oct', '11', 'Nov', '12', 'Dec') || ' ' ||
+                    substr(a.create_time, 1, 4)
+           else a.SOURCE_TRANSACTION_DESC
+    end                                                                 as item_description
+     , cast(round(cast(b.gst_rate as double)) as int) || '%'            as gst_rate
+     , null                                                             as incentive_amount_exc_gst
+     , null                                                             as incentive_gst_amount
+     , null                                                             as incentive_amount_inc_gst
+     , a.account_book_flow_id
+     --,${bizdate}
+     -- [SAP] 原 :726 的 a.ds 移出 CTE；以下列只供 CTE 外的分支使用，不写入目标表
+     , 'MAIN'                                                           as seg
+     , a.TRAN_TYPE                                                      as src_tran_type
+     , a.ACCOUNT_BOOK_TYPE                                              as src_account_book_type
+     , a.create_time                                                    as src_create_time
+     , a.has_psft
+     , a.has_sap
+     , a.sap_ar_account_id
+     , a.sap_ewallet_id
+from rws_pams_report_uat.fct_acct_book_flow_di a
+         left outer join
+     (select order_No, max(gst_rate) gst_rate, ds
+      from rws_pams_report_uat.pams_agent_get_account_gst_rate_tmp
+      group by order_No, ds) b
+     on case
+            when a.ds <> '100031'
+                then '100031'
+            else '100031'
+            end = b.ds
+         and case
+                 when a.tran_type in
+                      ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL', 'OFFLINE_TOPUP', 'ONLINE_TOPUP')
+                     then a.invoice_no
+                 else a.order_No end = b.order_No
+where a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP', 'OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL')
+  and a.CHARGE <> 0
+  and a.BEF_GST_AMOUNT <> 0
+  and a.status = 'A'
+--and     a.ds >= '20100101'
+--and     a.ds <= '20290909'
+  and a.ds = '100031'
+union all
+select NULLIF(case
+                  when a.TRAN_TYPE = 'OFFLINE_TOPUP'
+                      then a.SOURCE_TRANSACTION_TIME
+                  else a.CREATE_TIME
+                  end, '')                                              as invoice_date
+     , case
+           when a.TRAN_TYPE in ('ONLINE_TOPUP')
+               then a.invoice_no
+           when a.TRAN_TYPE in ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL') and a.admin_fee is not null
+               then a.admin_fee_invoice_no
+           else a.source_invoice_no
+    end                                                                 as invoice_number
+     , a.Admin_Fee_before_GST                                           as invoice_amount_exc_gst
+     --,a.tax_amount as invoice_gst_amount
+     , a.Admin_Fee_GST_Amount                                           as invoice_gst_amount
+     --,a.fee_net_amount as invoice_amount_inc_gst
+     , a.Admin_Fee                                                      as invoice_amount_inc_gst
+     , NULLIF(case
+                  when a.TRAN_TYPE = 'ONLINE_TOPUP'
+                      then a.create_time
+                  when a.TRAN_TYPE = 'ONLINE_E_WALLET_WITHDRAWAL'
+                       and NULLIF(a.SOURCE_TRANSACTION_TIME, '') is null
+                      then a.CREATE_TIME
+                  else a.SOURCE_TRANSACTION_TIME
+                  end, '') as payment_date
+     , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as payment_month
+     , case
+           when a.TRAN_TYPE = 'ONLINE_TOPUP'
+               then 'Credit Card'
+           else a.payment_mode
+    end                                                                 as payment_type
+     , a.TRANSACTION_ID                                                 as payment_id
+     , case
+           when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then a.TOPUP_MPGS_ORDER_ID
+           else a.MPGS_ORDER_ID
+    end                                                                 as payment_reference_id
+     , a.ta_id                                                          as main_ta_id
+     , getdate()                                                        as create_time
+     , getdate()                                                        as update_time
+
+     , case
+           when a.TRAN_TYPE = 'OFFLINE_E_WALLET_WITHDRAWAL'
+               then 'OFFLINE_WITHDRAWAL'
+           when a.TRAN_TYPE = 'ONLINE_E_WALLET_WITHDRAWAL'
+               then 'ONLINE_WITHDRAWAL'
+           else a.tran_type end                                         as type
+     , a.company_name                                                   as customer_name
+     , a.ta_id                                                          as pams_customer_id
+     , case
+           when a.TRAN_TYPE in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then
+               case
+                   when a.ACCOUNT_BOOK_TYPE = 'AR_CREDIT'
+                       then a.peoplesoft_ar_account_id
+                   when a.ACCOUNT_BOOK_TYPE = 'E_WALLET'
+                       then a.peoplesoft_ewallet_id
+                   else ''
+                   end || ' - Top up prepayment for ' ||
+               decode(substr(a.create_time, 6, 2), '01', 'Jan', '02', 'Feb', '03', 'Mar', '04', 'Apr', '05', 'May',
+                      '06', 'Jun'
+                   , '07', 'Jul', '08', 'Aug', '09', 'Sep', '10', 'Oct', '11', 'Nov', '12', 'Dec') || ' ' ||
+               substr(a.create_time, 1, 4)
+           when a.TRAN_TYPE in ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL')
+               then a.peoplesoft_ewallet_id || ' - Withdrawal admin fee for ' ||
+                    decode(substr(a.create_time, 6, 2), '01', 'Jan', '02', 'Feb', '03', 'Mar', '04', 'Apr', '05', 'May',
+                           '06', 'Jun'
+                        , '07', 'Jul', '08', 'Aug', '09', 'Sep', '10', 'Oct', '11', 'Nov', '12', 'Dec') || ' ' ||
+                    substr(a.create_time, 1, 4)
+           else a.SOURCE_TRANSACTION_DESC
+    end                                                                 as item_description
+     , cast(round(cast(b.gst_rate as double)) as int) || '%'            as gst_code
+     , null                                                             as incentive_amount_exc_gst
+     , null                                                             as incentive_gst_amount
+     , null                                                             as incentive_amount_inc_gst
+     , a.account_book_flow_id
+     --,${bizdate}
+     -- [SAP] 原 :824 的 a.ds 移出 CTE；附加列与 ① 同名同序
+     , 'ADMIN_FEE'                                                      as seg
+     , a.TRAN_TYPE                                                      as src_tran_type
+     , a.ACCOUNT_BOOK_TYPE                                              as src_account_book_type
+     , a.create_time                                                    as src_create_time
+     , a.has_psft
+     , a.has_sap
+     , a.sap_ar_account_id
+     , a.sap_ewallet_id
+from rws_pams_report_uat.fct_acct_book_flow_di a
+         left outer join
+     (select order_No, max(gst_rate) gst_rate, ds
+      from rws_pams_report_uat.pams_agent_get_account_gst_rate_tmp
+      group by order_No, ds) b
+     on case
+            when a.ds <> '100031'
+                then '100031'
+            else '100031'
+            end = b.ds
+         and case
+                 when a.tran_type in
+                      ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL', 'OFFLINE_TOPUP', 'ONLINE_TOPUP')
+                     then a.invoice_no
+                 else a.order_No end = b.order_No
+where a.TRAN_TYPE in ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL')
+  and a.CHARGE <> 0
+  and a.admin_fee is not null -- 拆分withdrawalI 与 admin_fee 原来是一条长记录，拆分成两条
+  and a.BEF_GST_AMOUNT <> 0
+  and a.status = 'A'
+--and     a.ds >= '20100101'
+--and     a.ds <= '20290909'
+  and a.ds = '100031'
+)
+insert
+overwrite table rws_pams_report_uat.dws_Tax_Invoice_Listing_Report_TA partition (ds)
+-- [SAP] ===== PSFT 分支：①② 原 22 列按 DDL 顺序照抄，过滤 has_psft='Y'，末尾追加 'PSFT', NULL =====
+select invoice_date
+     , invoice_number
+     , invoice_amount_exc_gst
+     , invoice_gst_amount
+     , invoice_amount_inc_gst
+     , payment_date
+     , payment_month
+     , payment_type
+     , payment_id
+     , payment_reference_id
+     , main_ta_id
+     , create_time
+     , update_time
+     , type
+     , customer_name
+     , pams_customer_id
+     , item_description
+     , gst_rate                                                         as gst_code -- [SAP] CTE 列名沿用 ① 的原别名 gst_rate，目标列是 gst_code（按位置写入）
+     , incentive_amount_exc_gst
+     , incentive_gst_amount
+     , incentive_amount_inc_gst
+     , account_book_flow_id
+     , 'PSFT'                                                           as source_system        -- [SAP] 新列 1
+     , cast(null as string)                                             as fliptopup_invoice_no -- [SAP] 新列 2：PSFT 行恒为 NULL
+     , '100031'
+from ti_ta
+where has_psft = 'Y'
+-- [SAP] ===== SAP 分支：充值 / 提现 / 手续费，SELECT DISTINCT，has_sap='Y' =====
+-- [SAP]   与 PSFT 分支只差 item_description：格式不变，只把 PSFT id 换成 SAP id（AR 用 sap_ar_account_id，EW 用 sap_ewallet_id）；
+-- [SAP]   invoice_date / invoice_number / 金额 / payment_* / gst_code 照抄 TA 原口径（含 ② 的 BEF_GST_AMOUNT<>0 条件，现有差异不修）。
+union all
+select distinct invoice_date
+     , invoice_number
+     , invoice_amount_exc_gst
+     , invoice_gst_amount
+     , invoice_amount_inc_gst
+     , payment_date
+     , payment_month
+     , payment_type
+     , payment_id
+     , payment_reference_id
+     , main_ta_id
+     , create_time
+     , update_time
+     , type
+     , customer_name
+     , pams_customer_id
+     , case
+           when src_tran_type in ('ONLINE_TOPUP', 'OFFLINE_TOPUP')
+               then
+               case
+                   when src_account_book_type = 'AR_CREDIT'
+                       then sap_ar_account_id
+                   when src_account_book_type = 'E_WALLET'
+                       then sap_ewallet_id
+                   else ''
+                   end || ' - Top up prepayment for ' ||
+               decode(substr(src_create_time, 6, 2), '01', 'Jan', '02', 'Feb', '03', 'Mar', '04', 'Apr', '05', 'May',
+                      '06', 'Jun'
+                   , '07', 'Jul', '08', 'Aug', '09', 'Sep', '10', 'Oct', '11', 'Nov', '12', 'Dec') || ' ' ||
+               substr(src_create_time, 1, 4)
+           when src_tran_type in ('OFFLINE_E_WALLET_WITHDRAWAL', 'ONLINE_E_WALLET_WITHDRAWAL')
+               then sap_ewallet_id ||
+                    case when seg = 'MAIN' then ' - Withdrawal for ' else ' - Withdrawal admin fee for ' end ||
+                    decode(substr(src_create_time, 6, 2), '01', 'Jan', '02', 'Feb', '03', 'Mar', '04', 'Apr', '05', 'May',
+                           '06', 'Jun'
+                        , '07', 'Jul', '08', 'Aug', '09', 'Sep', '10', 'Oct', '11', 'Nov', '12', 'Dec') || ' ' ||
+                    substr(src_create_time, 1, 4)
+           else item_description
+    end                                                                 as item_description -- [SAP] 描述拼 SAP id（PENDING_ 占位原样拼入）
+     , gst_rate                                                         as gst_code
+     , incentive_amount_exc_gst
+     , incentive_gst_amount
+     , incentive_amount_inc_gst
+     , account_book_flow_id
+     , 'SAP'                                                            as source_system
+     , cast(null as string)                                             as fliptopup_invoice_no -- [SAP] 非 flip 的 SAP 行为 NULL
+     , '100031'
+from ti_ta
+where has_sap = 'Y'
+-- [SAP] ===== SAP flip 分支：每条 FLIPTOPUP_KICK_BACK（PTU）/ FLIPTOPUP_RETURN（PTN）流水一行，只出 SAP 侧 =====
+-- [SAP]   归属：a.has_sap='Y'（1.2 带过来的流水桥表结果）；flip 的 has_psft 恒为 'N'，PSFT 分支白名单本来也不含 flip。
+-- [SAP]   金额取流水（GST 一律 9%，跟流水走，不分 GST / 非 GST TA），PTU 取 abs，PTN 三个金额取 -abs；
+-- [SAP]   fliptopup_invoice_no = 1.2 sap_fliptopup_invoice_no（KICK_BACK 取 sale，RETURN 取 cn，单值不拼接，取不到为 NULL 照常出行）；
+-- [SAP]   invoice_number 为 NULL（PTU/PTN 不写进 invoice_number）；invoice_date = nvl(SAP BCI invoice_date, CREATE_TIME)；
+-- [SAP]   payment_date 显式取 CREATE_TIME（MySQL NOT NULL）；payment_reference_id 取流水桥表 fs.reference_no（订单号）。
+union all
+select distinct NULLIF(nvl(bci.invoice_date, a.CREATE_TIME), '')                  as invoice_date
+     , cast(null as string)                                             as invoice_number
+     , if(a.TRAN_TYPE = 'FLIPTOPUP_RETURN', -1, 1) * abs(a.BEF_GST_AMOUNT) as invoice_amount_exc_gst
+     , if(a.TRAN_TYPE = 'FLIPTOPUP_RETURN', -1, 1) * abs(a.GST_AMOUNT)     as invoice_gst_amount
+     , if(a.TRAN_TYPE = 'FLIPTOPUP_RETURN', -1, 1) * abs(a.CHARGE)         as invoice_amount_inc_gst
+     , NULLIF(a.CREATE_TIME, '')                                        as payment_date
+     , to_char(to_date(a.STATUS_TIME, 'yyyy-mm-dd hh:mi:ss'), 'yyyymm') as payment_month
+     , 'Commission'                                                     as payment_type
+     , a.TRANSACTION_ID                                                 as payment_id
+     , fs.reference_no                                                  as payment_reference_id
+     , a.ta_id                                                          as main_ta_id
+     , getdate()                                                        as create_time
+     , getdate()                                                        as update_time
+     , a.tran_type                                                      as type
+     , a.company_name                                                   as customer_name
+     , a.ta_id                                                          as pams_customer_id
+     , a.sap_ewallet_id ||
+       case
+           when a.TRAN_TYPE = 'FLIPTOPUP_KICK_BACK'
+               then ' - Top up prepayment (commission) for '
+           else ' - Top up prepayment reversal (commission refund) for '
+           end ||
+       decode(substr(a.CREATE_TIME, 6, 2), '01', 'Jan', '02', 'Feb', '03', 'Mar', '04', 'Apr', '05', 'May',
+              '06', 'Jun'
+           , '07', 'Jul', '08', 'Aug', '09', 'Sep', '10', 'Oct', '11', 'Nov', '12', 'Dec') || ' ' ||
+       substr(a.CREATE_TIME, 1, 4)                                      as item_description
+     , cast(round(cast(g.gst_rate as double)) as int) || '%'            as gst_code -- [SAP] 订单所属时段的 GST 配置（GST 临时表已排除 FLIPTOPUP_*），现行 9%
+     , null                                                             as incentive_amount_exc_gst
+     , null                                                             as incentive_gst_amount
+     , null                                                             as incentive_amount_inc_gst
+     , a.account_book_flow_id
+     , 'SAP'                                                            as source_system
+     , a.sap_fliptopup_invoice_no                                       as fliptopup_invoice_no
+     , '100031'
+from rws_pams_report_uat.fct_acct_book_flow_di a
+         join rws_pams_report_uat.fct_acct_book_flow_fin_system fs
+              on fs.account_book_flow_id = a.account_book_flow_id
+                  and fs.ds = '100031'
+         left join (select order_No, max(gst_rate) gst_rate
+                    from rws_pams_report_uat.pams_agent_get_account_gst_rate_tmp
+                    where ds = '100031' -- [SAP] 与 ① ② 的 b.ds = '100031' 同口径，只取当日分区
+                    group by order_No) g
+                   on g.order_No = fs.reference_no
+         left join (select fliptopup_invoice_no, min(NULLIF(TRIM(invoice_date), '')) invoice_date -- [SAP] 空串视为无发票日期，退回 CREATE_TIME
+                    from rws_pams_report_uat.dtp_pams_agent_agent_buyer_created_tax_invoice
+                    where ds = '100031'
+                      and source_system = 'SAP'          -- [SAP] BCI 按发票自带 source_system 归属（规则 12，唯一例外），这里只用于取发票日期
+                      and status = 'complete'
+                      and nvl(type, 'normal') = 'normal'
+                      and NULLIF(TRIM(fliptopup_invoice_no), '') is not null
+                    group by fliptopup_invoice_no) bci
+                   on bci.fliptopup_invoice_no = a.sap_fliptopup_invoice_no
+where a.ds = '100031'
+  and a.TRAN_TYPE in ('FLIPTOPUP_KICK_BACK', 'FLIPTOPUP_RETURN')
+  and a.ACCOUNT_BOOK_TYPE = 'E_WALLET' -- [SAP] 防御：AR_CREDIT 上不应有 flip（0.2 完整性检查）
+  and a.has_sap = 'Y'
+  and a.status = 'A'
+  and a.CHARGE <> 0;
+
+
+--add the sepcial order for pams issue data on 22 Feb 2022
+--dws_TA_account_balance_detail_report_for_eWallet_ta
+insert into table rws_pams_report_uat.dws_TA_account_balance_detail_report_for_eWallet_ta partition(ds)
+select '2021-11-19',
+       '2021-11-22',
+       '202111',
+       'Fixed Commission Return',
+       '2021-11-22 16:22:39',
+       'PFCN0000000672',
+       'BME211119001306',
+       '5495662',
+       '0',
+       '0',
+       '0',
+       '211122162201213618006',
+       '33',
+       '2022-02-22 05:19:51',
+       '2022-02-22 05:19:51',
+       '-110.4',
+       '-7.68',
+       '-118.08',
+       '105940.5',
+       '2000',
+       '106058.6',
+       'Globaltix Pte Ltd',
+       '33',
+       '213724',
+       null,
+       null,
+       null,
+       null,
+       null relation_No,
+       '7%' gst_rate,
+       'PSFT' source_system,      -- [SAP] 写死修数行（规则 13 PSFT_STATIC）固定为 PSFT
+       null fliptopup_invoice_no, -- [SAP] 新列 2：PSFT 行恒为 NULL
+       '100031';
+--need to adjust the PFCN to NEW ONE
+insert into table rws_pams_report_uat.dws_TA_account_balance_detail_report_for_eWallet_ta partition(ds)
+select '2021-11-19',
+       '2022-02-22',
+       '202202',
+       'Fixed Commission Payout',
+       '2022-02-22 16:22:39',
+       'PFC0000001447',
+       'BME211119001306',
+       '5495662',
+       '0',
+       '0',
+       '0',
+       '211122162201213618006',
+       '33',
+       '2022-02-22 05:19:51',
+       '2022-02-22 05:19:51',
+       '110.4',
+       '7.68',
+       '118.08',
+       '105940.5',
+       '2000',
+       '106058.6',
+       'Globaltix Pte Ltd',
+       '33',
+       '213724',
+       null,
+       null,
+       null,
+       null,
+       null relation_No,
+       '7%' gst_rate,
+       'PSFT' source_system,      -- [SAP] 写死修数行（规则 13 PSFT_STATIC）固定为 PSFT
+       null fliptopup_invoice_no, -- [SAP] 新列 2：PSFT 行恒为 NULL
+       '100031';
+
+
+--lili
+drop table if EXISTS rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta_spec_fix;
+create table if not EXISTS rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta_spec_fix like rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta;
+
+
+insert into table rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta_spec_fix partition(ds)
+select '2021-12-09',
+       '2022-02-14',
+       '202202',
+       'Fixed Commission Payout',
+       '2022-02-14 14:36:59',
+       'PFC0000000802/PFC0000001363',
+       'BME211209002678',
+       '5571558',
+       '0',
+       '0',
+       '0',
+       null,
+       '1',
+       '2022-02-17 21:19:51',
+       '2022-02-17 21:19:51',
+       '25.23',
+       '1.77',
+       '27',
+       '672936',
+       '0',
+       '672909',
+       '707-Inc Great Excursion Travel Pte Ltd',
+       '1',
+       '300671',
+       null,
+       null,
+       null,
+       null,
+       null relation_No,
+       '7%' gst_rate,
+       'PSFT' source_system,      -- [SAP] 写死修数行（规则 13 PSFT_STATIC）固定为 PSFT
+       null fliptopup_invoice_no, -- [SAP] 新列 2：PSFT 行恒为 NULL
+       '100031';
+
+
+insert into table rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta_spec_fix partition(ds)
+select '2021-12-13',
+       '2022-02-14',
+       '202202',
+       'Fixed Commission Payout',
+       '2022-02-14 14:36:59',
+       'PFC0000001363',
+       'BME211213000261',
+       '5588708',
+       '0',
+       '0',
+       '0',
+       null,
+       '1',
+       '2022-02-17 21:19:51',
+       '2022-02-17 21:19:51',
+       '16.82',
+       '1.18',
+       '18',
+       '658020',
+       '0',
+       '658002',
+       '707-Inc Great Excursion Travel Pte Ltd',
+       '1',
+       '326870',
+       null,
+       null,
+       null,
+       null,
+       null relation_No,
+       '7%' gst_rate,
+       'PSFT' source_system,      -- [SAP] 写死修数行（规则 13 PSFT_STATIC）固定为 PSFT
+       null fliptopup_invoice_no, -- [SAP] 新列 2：PSFT 行恒为 NULL
+       '100031';
+
+insert into table rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta_spec_fix partition(ds)
+select '2021-12-13',
+       '2021-12-14',
+       '202112',
+       'Fixed Commission Return',
+       '2021-12-15 14:39:01',
+       'PFCN0000000830/PFCN0000001364',
+       'BME211213001530',
+       '5571558',
+       '0',
+       '0',
+       '0',
+       null,
+       '1',
+       '2022-02-17 21:19:51',
+       '2022-02-17 21:19:51',
+       '-25.23',
+       '-1.77',
+       '-27',
+       '658191',
+       '0',
+       '658218',
+       '707-Inc Great Excursion Travel Pte Ltd',
+       '1',
+       '326678',
+       null,
+       null,
+       null,
+       null,
+       null relation_No,
+       '7%' gst_rate,
+       'PSFT' source_system,      -- [SAP] 写死修数行（规则 13 PSFT_STATIC）固定为 PSFT
+       null fliptopup_invoice_no, -- [SAP] 新列 2：PSFT 行恒为 NULL
+       '100031';
+
+insert into table rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta_spec_fix partition(ds)
+select '2021-12-13',
+       '2022-02-14',
+       '202202',
+       'Fixed Commission Payout',
+       '2022-02-14 14:36:59',
+       'PFC0000000829',
+       'BME211213000261',
+       '5588708',
+       '0',
+       '0',
+       '0',
+       null,
+       '1',
+       '2022-02-17 21:19:51',
+       '2022-02-17 21:19:51',
+       '16.82',
+       '1.18',
+       '18',
+       '658020',
+       '0',
+       '658002',
+       '707-Inc Great Excursion Travel Pte Ltd',
+       '1',
+       '326870',
+       null,
+       null,
+       null,
+       null,
+       null relation_No,
+       '7%' gst_rate,
+       'PSFT' source_system,      -- [SAP] 写死修数行（规则 13 PSFT_STATIC）固定为 PSFT
+       null fliptopup_invoice_no, -- [SAP] 新列 2：PSFT 行恒为 NULL
+       '100031';
+--need to adjust the PFCN to NEW ONE
+insert into table rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta_spec_fix partition(ds)
+select '2021-12-13',
+       '2022-02-22',
+       '202202',
+       'Fixed Commission Return',
+       '2022-02-22 14:36:59',
+       'PFCN0000001446',
+       'BME211213000261',
+       '5588708',
+       '0',
+       '0',
+       '0',
+       null,
+       '1',
+       '2022-02-17 21:19:51',
+       '2022-02-17 21:19:51',
+       '-16.82',
+       '-1.18',
+       '-18',
+       '658020',
+       '0',
+       '658002',
+       '707-Inc Great Excursion Travel Pte Ltd',
+       '1',
+       '326870',
+       null,
+       null,
+       null,
+       null,
+       null relation_No,
+       '7%' gst_rate,
+       'PSFT' source_system,      -- [SAP] 写死修数行（规则 13 PSFT_STATIC）固定为 PSFT
+       null fliptopup_invoice_no, -- [SAP] 新列 2：PSFT 行恒为 NULL
+       '100031';
+
+
+-- [SAP] 替换语句只替换 PSFT 佣金行：SAP 行（如有）在第一段原样保留，第二段只取 PSFT 行；select * 按位置回写，ALTER 后自动带上新列
+insert
+overwrite table rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta partition(ds)
+select *
+from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta
+where (pams_order_No not in ('BME211209002678', 'BME211213001530', 'BME211213000261')
+    or pams_order_No is null
+    or nvl(source_system, 'PSFT') <> 'PSFT') -- [SAP] 非 PSFT 行不参与替换，原样保留
+  and ds <> -1
+union all
+select *
+from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta
+where pams_order_No in ('BME211209002678', 'BME211213001530', 'BME211213000261')
+  and transaction_type not in ('Fixed Commission Payout', 'Fixed Commission Return')
+  and nvl(source_system, 'PSFT') = 'PSFT' -- [SAP] 与第一段互斥，避免 SAP 行重复
+  and ds <> -1
+union all
+select *
+from rws_pams_report_uat.dws_ta_account_balance_detail_report_for_eWallet_ta_spec_fix
+where ds <> -1;

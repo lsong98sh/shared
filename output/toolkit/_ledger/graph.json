@@ -1,0 +1,1932 @@
+{
+  "generated_at": "2026-11-13T01:53:27+00:00",
+  "node_count": 100,
+  "edge_count": 135,
+  "roots": [],
+  "leaves": [
+    "check_report_table_data_compare",
+    "check_report_table_data_compare_py",
+    "check_report_table_data_compare_smartjoin_py",
+    "check_sync_status_sub_order_spec",
+    "dtp_pams_agent_account_book_f",
+    "dtp_pams_agent_account_withdrawal_admin_fee",
+    "dtp_pams_agent_agent_commission_calculate_attribute_f",
+    "dtp_pams_agent_agent_commission_commodity_binding_f",
+    "dtp_pams_agent_agent_commission_commodity_catalog_f",
+    "dtp_pams_agent_agent_commission_fee_commodity_f",
+    "dtp_pams_agent_agent_commission_order_commodity_catalog_f",
+    "dtp_pams_agent_agent_commission_order_commodity_f",
+    "dtp_pams_agent_agent_commission_template_f",
+    "dtp_pams_agent_agent_dictionary_f",
+    "dtp_pams_agent_agent_sub_ta_profile_f",
+    "dtp_pams_agent_agent_sub_ta_relation_f",
+    "dtp_pams_agent_agent_ta_company_info_f",
+    "dtp_pams_agent_agent_ta_mapping_f",
+    "dtp_pams_trans_trans_sub_order_product_spec_merge",
+    "pams_data_monitor_imput_result",
+    "pams_report_AttendanceIncentiveReport",
+    "pams_report_AttendanceIncentiveReport_TA",
+    "pams_report_AttractionExpiredReport",
+    "pams_report_AttractionTransactionReport",
+    "pams_report_AttractionsSalesReport_rws",
+    "pams_report_AttractionsSalesReport_ta",
+    "pams_report_BalanceDetailReportAR",
+    "pams_report_BalanceDetailReportAR_TA",
+    "pams_report_BalanceDetailReportEW",
+    "pams_report_BalanceDetailReportEW_TA",
+    "pams_report_BalanceSummaryReportAR",
+    "pams_report_BalanceSummaryReportAR_TA",
+    "pams_report_BalanceSummaryReportEW",
+    "pams_report_BalanceSummaryReportEW_TA",
+    "pams_report_BuyerCreatedTaxInvoiceReport",
+    "pams_report_DetailedTransactionReport",
+    "pams_report_FixedCommissionReport_rws",
+    "pams_report_FixedCommissionReport_ta",
+    "pams_report_SalesIncentiveReport",
+    "pams_report_SalesIncentiveReport_TA",
+    "pams_report_TaxInvoiceListingReport",
+    "pams_report_TaxInvoiceListingReport_TA"
+  ],
+  "external_upstreams": [
+    "virtual_root_node_1000002"
+  ],
+  "nodes": {
+    "pams_data_monitor_collect_data": {
+      "job": "pams_data_monitor_collect_data",
+      "node_id": "n_3721677157276188672",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "report_fixed_commission_pams_bkp"
+      ],
+      "file": "resources/pams/ads/pams_data_monitor_collect_data.json",
+      "outputs": [
+        "pams_data_monitor_collect_data"
+      ]
+    },
+    "pams_data_monitor_imput_result": {
+      "job": "pams_data_monitor_imput_result",
+      "node_id": "n_3721681039926689792",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_data_monitor_collect_data"
+      ],
+      "file": "resources/pams/ads/pams_data_monitor_imput_result.json",
+      "outputs": [
+        "pams_data_monitor_imput_result"
+      ]
+    },
+    "pams_generate_acctbookflow_fct_tables_1.2": {
+      "job": "pams_generate_acctbookflow_fct_tables_1.2",
+      "node_id": "n_17460794",
+      "node_type": 1,
+      "cron": "0 21 4 * * ?",
+      "upstreams": [
+        "pams_generate_ticket_fct_tables_1.1.2"
+      ],
+      "file": "resources/pams/ads/pams_generate_acctbookflow_fct_tables_1.2.json",
+      "outputs": [
+        "pams_generate_acctbookflow_fct_tables_1.2_prd"
+      ]
+    },
+    "pams_generate_attractions_pre_tables_2.2.1": {
+      "job": "pams_generate_attractions_pre_tables_2.2.1",
+      "node_id": "n_17754163",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_ticket_pre_tables_2.1.2"
+      ],
+      "file": "resources/pams/ads/pams_generate_attractions_pre_tables_2.2.1.json",
+      "outputs": [
+        "pams_generate_attractions_pre_tables_2.2.1_prd"
+      ]
+    },
+    "pams_generate_attractions_pre_tables_2.2.2": {
+      "job": "pams_generate_attractions_pre_tables_2.2.2",
+      "node_id": "n_3187343815033880576",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_attractions_pre_tables_2.2.1"
+      ],
+      "file": "resources/pams/ads/pams_generate_attractions_pre_tables_2.2.2.json",
+      "outputs": [
+        "pams_generate_attractions_pre_tables_2.2.2_prd"
+      ]
+    },
+    "pams_generate_ticket_fct_tables_1.1.1": {
+      "job": "pams_generate_ticket_fct_tables_1.1.1",
+      "node_id": "n_17460793",
+      "node_type": 1,
+      "cron": "0 20 4 * * ?",
+      "upstreams": [
+        "decode_json",
+        "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+        "dtp_pams_report_report_fixed_commission_support_f_prd",
+        "report_buyer_created_tax_invoice_support",
+        "report_ta_ewallet_account_balance_detail_support",
+        "report_tax_invoice_support"
+      ],
+      "file": "resources/pams/ads/pams_generate_ticket_fct_tables_1.1.1.json",
+      "outputs": [
+        "pams_generate_ticket_fct_tables_1.1_prd"
+      ]
+    },
+    "pams_generate_ticket_fct_tables_1.1.2": {
+      "job": "pams_generate_ticket_fct_tables_1.1.2",
+      "node_id": "n_3187340379060043776",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_ticket_fct_tables_1.1.1"
+      ],
+      "file": "resources/pams/ads/pams_generate_ticket_fct_tables_1.1.2.json",
+      "outputs": [
+        "pams_generate_ticket_fct_tables_1.1.2_prd"
+      ]
+    },
+    "pams_generate_ticket_pre_tables_2.1.1": {
+      "job": "pams_generate_ticket_pre_tables_2.1.1",
+      "node_id": "n_18153472",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_ticket_fct_tables_1.1.2"
+      ],
+      "file": "resources/pams/ads/pams_generate_ticket_pre_tables_2.1.1.json",
+      "outputs": [
+        "pams_generate_ticket_pre_tables_2.1.1_prd"
+      ]
+    },
+    "pams_generate_ticket_pre_tables_2.1.2": {
+      "job": "pams_generate_ticket_pre_tables_2.1.2",
+      "node_id": "n_3187346632532492288",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_ticket_pre_tables_2.1.1"
+      ],
+      "file": "resources/pams/ads/pams_generate_ticket_pre_tables_2.1.2.json",
+      "outputs": [
+        "pams_generate_ticket_pre_tables_2.1.2_prd"
+      ]
+    },
+    "pams_report_incentive_ta_reports_3.6": {
+      "job": "pams_report_incentive_ta_reports_3.6",
+      "node_id": "n_17465084",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_ticket_pre_tables_2.1.2"
+      ],
+      "file": "resources/pams/ads/pams_report_incentive_ta_reports_3.6.json",
+      "outputs": [
+        "pams_report_incentive_ta_reports_3.6_prd"
+      ]
+    },
+    "pams_reports_attactions_report_3.4.1": {
+      "job": "pams_reports_attactions_report_3.4.1",
+      "node_id": "n_18153833",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_ticket_pre_tables_2.1.2"
+      ],
+      "file": "resources/pams/ads/pams_reports_attactions_report_3.4.1.json",
+      "outputs": [
+        "pams_reports_attactions_report_3.4.1_prd"
+      ]
+    },
+    "pams_reports_attactions_report_3.4.2": {
+      "job": "pams_reports_attactions_report_3.4.2",
+      "node_id": "n_3187349656189403136",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_attactions_report_3.4.1"
+      ],
+      "file": "resources/pams/ads/pams_reports_attactions_report_3.4.2.json",
+      "outputs": [
+        "pams_reports_attactions_report_3.4.2_prd"
+      ]
+    },
+    "pams_reports_attracation_transaction_3.5": {
+      "job": "pams_reports_attracation_transaction_3.5",
+      "node_id": "n_17754278",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_attactions_report_3.4.2"
+      ],
+      "file": "resources/pams/ads/pams_reports_attracation_transaction_3.5.json",
+      "outputs": [
+        "pams_reports_attracation_transaction_3.5_prd"
+      ]
+    },
+    "pams_reports_attractions_sales_3.2": {
+      "job": "pams_reports_attractions_sales_3.2",
+      "node_id": "n_18153826",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_attractions_pre_tables_2.2.2"
+      ],
+      "file": "resources/pams/ads/pams_reports_attractions_sales_3.2.json",
+      "outputs": [
+        "pams_reports_attractions_sales_3.2_prd"
+      ]
+    },
+    "pams_reports_balance_report_3.3.1": {
+      "job": "pams_reports_balance_report_3.3.1",
+      "node_id": "n_17754228",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_acctbookflow_fct_tables_1.2"
+      ],
+      "file": "resources/pams/ads/pams_reports_balance_report_3.3.1.json",
+      "outputs": [
+        "pams_reports_balance_report_3.3.1_prd"
+      ]
+    },
+    "pams_reports_balance_report_3.3.2": {
+      "job": "pams_reports_balance_report_3.3.2",
+      "node_id": "n_3187363949840564224",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_report_3.3.1"
+      ],
+      "file": "resources/pams/ads/pams_reports_balance_report_3.3.2.json",
+      "outputs": [
+        "pams_reports_balance_report_3.3.2_prd"
+      ]
+    },
+    "pams_reports_balance_ta_report_3.7": {
+      "job": "pams_reports_balance_ta_report_3.7",
+      "node_id": "n_18437384",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_generate_acctbookflow_fct_tables_1.2"
+      ],
+      "file": "resources/pams/ads/pams_reports_balance_ta_report_3.7.json",
+      "outputs": [
+        "pams_reports_balance_ta_report_3.7_prd"
+      ]
+    },
+    "pams_reports_fixed_commission_3.1": {
+      "job": "pams_reports_fixed_commission_3.1",
+      "node_id": "n_17460795",
+      "node_type": 1,
+      "cron": "0 21 4 * * ?",
+      "upstreams": [
+        "pams_generate_ticket_pre_tables_2.1.2"
+      ],
+      "file": "resources/pams/ads/pams_reports_fixed_commission_3.1.json",
+      "outputs": [
+        "pams_reports_fixed_commission_3.1_prd"
+      ]
+    },
+    "check_report_table_data_compare": {
+      "job": "check_report_table_data_compare",
+      "node_id": "check_report_table_data_compare",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_fixed_commission_3.1"
+      ],
+      "file": "resources/pams/ods/check_report_table_data_compare.json",
+      "outputs": [
+        "check_report_table_data_compare_prd"
+      ]
+    },
+    "check_report_table_data_compare_py": {
+      "job": "check_report_table_data_compare_py",
+      "node_id": "check_report_table_data_compare_py",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_attractions_sales_3.2"
+      ],
+      "file": "resources/pams/ods/check_report_table_data_compare_py.json",
+      "outputs": [
+        "check_report_table_data_compare_py_prd"
+      ]
+    },
+    "check_report_table_data_compare_smartjoin_py": {
+      "job": "check_report_table_data_compare_smartjoin_py",
+      "node_id": "check_report_table_data_compare_smartjoin_py",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_attractions_sales_3.2"
+      ],
+      "file": "resources/pams/ods/check_report_table_data_compare_smartjoin_py.json",
+      "outputs": [
+        "check_report_table_data_compare_smartjoin_py_prd"
+      ]
+    },
+    "check_sync_status_sub_order_spec": {
+      "job": "check_sync_status_sub_order_spec",
+      "node_id": "check_sync_status_sub_order_spec",
+      "node_type": 1,
+      "cron": "00 00 02 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/pams/ods/check_sync_status_sub_order_spec.json",
+      "outputs": [
+        "test_python_task_sit"
+      ]
+    },
+    "decode_json": {
+      "job": "decode_json",
+      "node_id": "decode_json",
+      "node_type": 1,
+      "cron": "00 27 02 * * ?",
+      "upstreams": [
+        "PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+        "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+        "dtp_pams_agent_agent_commission_order_f",
+        "dtp_pams_paymt_pay_trans_order_detail_f",
+        "dtp_pams_paymt_payment_gateway_config_f",
+        "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+        "dtp_pams_paymt_payment_order_f",
+        "dtp_pams_paymt_payment_sub_order_f",
+        "dtp_pams_prod_prod_common_config_f",
+        "dtp_pams_prod_prod_config_booking_category_f",
+        "dtp_pams_prod_prod_content_f",
+        "dtp_pams_prod_prod_galaxy_plu_basic_f",
+        "dtp_pams_prod_prod_galaxy_sub_item_plu_f",
+        "dtp_pams_prod_prod_offer_attribute_f",
+        "dtp_pams_prod_prod_offer_detail_f",
+        "dtp_pams_prod_prod_offer_detail_group_f",
+        "dtp_pams_prod_prod_offer_profile_f",
+        "dtp_pams_trans_trans_order_customer_f",
+        "dtp_pams_trans_trans_order_delivery_f",
+        "dtp_pams_trans_trans_order_fee_f",
+        "dtp_pams_trans_trans_order_offer_f",
+        "dtp_pams_trans_trans_order_offer_spec_f",
+        "dtp_pams_trans_trans_order_spec_f",
+        "dtp_pams_trans_trans_sub_order_product_f",
+        "dtp_pams_trans_trans_sub_order_product_fee_f",
+        "dtp_pams_trans_trans_sub_order_product_spec_f",
+        "dtp_pams_trans_trans_template_instance_f",
+        "dtp_pams_user_user_role_f",
+        "dtp_pams_user_user_user_role_f"
+      ],
+      "file": "resources/pams/ods/decode_json.json",
+      "outputs": [
+        "decode_json_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_merge": {
+      "job": "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+      "node_id": "n_3991863894781067264",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+      ],
+      "file": "resources/pams/ods/dtp_pams_agent_agent_buyer_created_tax_invoice_merge.json",
+      "outputs": [
+        "dtp_pams_agent_agent_buyer_created_tax_invoice_merge_prd"
+      ]
+    },
+    "dtp_pams_paymt_payment_mpgs_trans_record_merge": {
+      "job": "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+      "node_id": "n_4021673132478889984",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "dtp_pams_paymt_payment_mpgs_trans_record_f"
+      ],
+      "file": "resources/pams/ods/dtp_pams_paymt_payment_mpgs_trans_record_merge.json",
+      "outputs": [
+        "dtp_pams_paymt_payment_mpgs_trans_record_merge_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_sub_order_product_spec_merge": {
+      "job": "dtp_pams_trans_trans_sub_order_product_spec_merge",
+      "node_id": "n_17755044",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "dtp_pams_trans_trans_sub_order_product_spec_f"
+      ],
+      "file": "resources/pams/ods/dtp_pams_trans_trans_sub_order_product_spec_merge.json",
+      "outputs": [
+        "dtp_pams_trans_trans_sub_order_product_spec_merge_prd"
+      ]
+    },
+    "PAMS_ACCOUNT_BOOK_FLOW_UPDATE": {
+      "job": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+      "node_id": "n_3618637352792162304",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "dtp_pams_agent_account_book_flow_f",
+        "dtp_pams_agent_agent_commission_fee_f",
+        "dtp_pams_trans_trans_order_f"
+      ],
+      "file": "resources/pams/ods/PAMS_ACCOUNT_BOOK_FLOW_UPDATE.json",
+      "outputs": [
+        "PAMS_ACCOUNT_BOOK_FLOW_UPDATE_PRD"
+      ]
+    },
+    "report_buyer_created_tax_invoice_support": {
+      "job": "report_buyer_created_tax_invoice_support",
+      "node_id": "n_2454237393468325888",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+      ],
+      "file": "resources/pams/ods/report_buyer_created_tax_invoice_support.json",
+      "outputs": [
+        "report_buyer_created_tax_invoice_support_f_prd"
+      ]
+    },
+    "report_ta_ewallet_account_balance_detail_support": {
+      "job": "report_ta_ewallet_account_balance_detail_support",
+      "node_id": "n_2454295564505382912",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+      ],
+      "file": "resources/pams/ods/report_ta_ewallet_account_balance_detail_support.json",
+      "outputs": [
+        "report_ta_ewallet_account_balance_detail_support_f_prd"
+      ]
+    },
+    "report_tax_invoice_support": {
+      "job": "report_tax_invoice_support",
+      "node_id": "n_2454301749258223616",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+      ],
+      "file": "resources/pams/ods/report_tax_invoice_support.json",
+      "outputs": [
+        "report_tax_invoice_support_f_prd"
+      ]
+    },
+    "dtp_pams_agent_account_book_f": {
+      "job": "dtp_pams_agent_account_book_f",
+      "node_id": "n_17460792",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_account_book_f.json",
+      "outputs": [
+        "dtp_pams_agent_account_book_f_prd"
+      ]
+    },
+    "dtp_pams_agent_account_book_flow_f": {
+      "job": "dtp_pams_agent_account_book_flow_f",
+      "node_id": "n_17754162",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_account_book_flow_f.json",
+      "outputs": [
+        "dtp_pams_agent_account_book_flow_f_prd"
+      ]
+    },
+    "dtp_pams_agent_account_withdrawal_admin_fee": {
+      "job": "dtp_pams_agent_account_withdrawal_admin_fee",
+      "node_id": "n_3202266421205794816",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "dtp_pams_agent_account_book_flow_f"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_account_withdrawal_admin_fee.json",
+      "outputs": [
+        "dtp_pams_agent_account_withdrawal_admin_fee_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_buyer_created_tax_invoice_f": {
+      "job": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+      "node_id": "n_18153458",
+      "node_type": 1,
+      "cron": "0 0 0,4 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_buyer_created_tax_invoice_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_buyer_created_tax_invoice_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_calculate_attribute_f": {
+      "job": "dtp_pams_agent_agent_commission_calculate_attribute_f",
+      "node_id": "n_18153518",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_calculate_attribute_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_calculate_attribute_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_commodity_binding_f": {
+      "job": "dtp_pams_agent_agent_commission_commodity_binding_f",
+      "node_id": "n_17460835",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_commodity_binding_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_commodity_binding_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_commodity_catalog_f": {
+      "job": "dtp_pams_agent_agent_commission_commodity_catalog_f",
+      "node_id": "n_17754176",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_commodity_catalog_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_commodity_catalog_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_fee_commodity_f": {
+      "job": "dtp_pams_agent_agent_commission_fee_commodity_f",
+      "node_id": "n_18153575",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_fee_commodity_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_fee_commodity_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_fee_f": {
+      "job": "dtp_pams_agent_agent_commission_fee_f",
+      "node_id": "n_17460869",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_fee_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_fee_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_order_commodity_attribute_f": {
+      "job": "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+      "node_id": "n_17754195",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_order_commodity_attribute_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_order_commodity_attribute_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_order_commodity_catalog_f": {
+      "job": "dtp_pams_agent_agent_commission_order_commodity_catalog_f",
+      "node_id": "n_17460879",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_order_commodity_catalog_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_order_commodity_catalog_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_order_commodity_f": {
+      "job": "dtp_pams_agent_agent_commission_order_commodity_f",
+      "node_id": "n_18153582",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_order_commodity_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_order_commodity_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_order_f": {
+      "job": "dtp_pams_agent_agent_commission_order_f",
+      "node_id": "n_18153583",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_order_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_order_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_commission_template_f": {
+      "job": "dtp_pams_agent_agent_commission_template_f",
+      "node_id": "n_18153590",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_commission_template_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_commission_template_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_dictionary_f": {
+      "job": "dtp_pams_agent_agent_dictionary_f",
+      "node_id": "n_17754199",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_dictionary_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_dictionary_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_sub_ta_profile_f": {
+      "job": "dtp_pams_agent_agent_sub_ta_profile_f",
+      "node_id": "n_17460883",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_sub_ta_profile_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_sub_ta_profile_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_sub_ta_relation_f": {
+      "job": "dtp_pams_agent_agent_sub_ta_relation_f",
+      "node_id": "n_17460887",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_sub_ta_relation_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_sub_ta_relation_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_ta_company_info_f": {
+      "job": "dtp_pams_agent_agent_ta_company_info_f",
+      "node_id": "n_18153605",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_ta_company_info_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_ta_company_info_f_prd"
+      ]
+    },
+    "dtp_pams_agent_agent_ta_mapping_f": {
+      "job": "dtp_pams_agent_agent_ta_mapping_f",
+      "node_id": "n_18153615",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_agent_agent_ta_mapping_f.json",
+      "outputs": [
+        "dtp_pams_agent_agent_ta_mapping_f_prd"
+      ]
+    },
+    "dtp_pams_paymt_pay_trans_order_detail_f": {
+      "job": "dtp_pams_paymt_pay_trans_order_detail_f",
+      "node_id": "n_18153621",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_paymt_pay_trans_order_detail_f.json",
+      "outputs": [
+        "dtp_pams_paymt_pay_trans_order_detail_f_prd"
+      ]
+    },
+    "dtp_pams_paymt_payment_gateway_config_f": {
+      "job": "dtp_pams_paymt_payment_gateway_config_f",
+      "node_id": "n_18153622",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_paymt_payment_gateway_config_f.json",
+      "outputs": [
+        "dtp_pams_paymt_payment_gateway_config_f_prd"
+      ]
+    },
+    "dtp_pams_paymt_payment_mpgs_trans_record_f": {
+      "job": "dtp_pams_paymt_payment_mpgs_trans_record_f",
+      "node_id": "n_18153623",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_paymt_payment_mpgs_trans_record_f.json",
+      "outputs": [
+        "dtp_pams_paymt_payment_mpgs_trans_record_f_prd"
+      ]
+    },
+    "dtp_pams_paymt_payment_order_f": {
+      "job": "dtp_pams_paymt_payment_order_f",
+      "node_id": "n_17754200",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_paymt_payment_order_f.json",
+      "outputs": [
+        "dtp_pams_paymt_payment_order_f_prd"
+      ]
+    },
+    "dtp_pams_paymt_payment_sub_order_f": {
+      "job": "dtp_pams_paymt_payment_sub_order_f",
+      "node_id": "n_18153641",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_paymt_payment_sub_order_f.json",
+      "outputs": [
+        "dtp_pams_paymt_payment_sub_order_f_prd"
+      ]
+    },
+    "dtp_pams_prod_prod_common_config_f": {
+      "job": "dtp_pams_prod_prod_common_config_f",
+      "node_id": "n_17754201",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_prod_prod_common_config_f.json",
+      "outputs": [
+        "dtp_pams_prod_prod_common_config_f_prd"
+      ]
+    },
+    "dtp_pams_prod_prod_config_booking_category_f": {
+      "job": "dtp_pams_prod_prod_config_booking_category_f",
+      "node_id": "n_17460897",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_prod_prod_config_booking_category_f.json",
+      "outputs": [
+        "dtp_pams_prod_prod_config_booking_category_f_prd"
+      ]
+    },
+    "dtp_pams_prod_prod_content_f": {
+      "job": "dtp_pams_prod_prod_content_f",
+      "node_id": "n_18153664",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_prod_prod_content_f.json",
+      "outputs": [
+        "dtp_pams_prod_prod_content_f_prd"
+      ]
+    },
+    "dtp_pams_prod_prod_galaxy_plu_basic_f": {
+      "job": "dtp_pams_prod_prod_galaxy_plu_basic_f",
+      "node_id": "n_17754211",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_prod_prod_galaxy_plu_basic_f.json",
+      "outputs": [
+        "dtp_pams_prod_prod_galaxy_plu_basic_f_prd"
+      ]
+    },
+    "dtp_pams_prod_prod_galaxy_sub_item_plu_f": {
+      "job": "dtp_pams_prod_prod_galaxy_sub_item_plu_f",
+      "node_id": "n_17754221",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_prod_prod_galaxy_sub_item_plu_f.json",
+      "outputs": [
+        "dtp_pams_prod_prod_galaxy_sub_item_plu_f_prd"
+      ]
+    },
+    "dtp_pams_prod_prod_offer_attribute_f": {
+      "job": "dtp_pams_prod_prod_offer_attribute_f",
+      "node_id": "n_18153676",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_prod_prod_offer_attribute_f.json",
+      "outputs": [
+        "dtp_pams_prod_prod_offer_attribute_f_prd"
+      ]
+    },
+    "dtp_pams_prod_prod_offer_detail_f": {
+      "job": "dtp_pams_prod_prod_offer_detail_f",
+      "node_id": "n_17460901",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_prod_prod_offer_detail_f.json",
+      "outputs": [
+        "dtp_pams_prod_prod_offer_detail_f_prd"
+      ]
+    },
+    "dtp_pams_prod_prod_offer_detail_group_f": {
+      "job": "dtp_pams_prod_prod_offer_detail_group_f",
+      "node_id": "n_17460948",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_prod_prod_offer_detail_group_f.json",
+      "outputs": [
+        "dtp_pams_prod_prod_offer_detail_group_f_prd"
+      ]
+    },
+    "dtp_pams_prod_prod_offer_profile_f": {
+      "job": "dtp_pams_prod_prod_offer_profile_f",
+      "node_id": "n_17460902",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_prod_prod_offer_profile_f.json",
+      "outputs": [
+        "dtp_pams_prod_prod_offer_profile_f_prd"
+      ]
+    },
+    "dtp_pams_report_report_fixed_commission_support_f_prd": {
+      "job": "dtp_pams_report_report_fixed_commission_support_f_prd",
+      "node_id": "n_3991897464245518336",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_report_report_fixed_commission_support_f_prd.json",
+      "outputs": [
+        "dtp_pams_report_report_fixed_commission_support_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_order_customer_f": {
+      "job": "dtp_pams_trans_trans_order_customer_f",
+      "node_id": "n_18153704",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_order_customer_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_order_customer_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_order_delivery_f": {
+      "job": "dtp_pams_trans_trans_order_delivery_f",
+      "node_id": "n_17754222",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_order_delivery_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_order_delivery_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_order_f": {
+      "job": "dtp_pams_trans_trans_order_f",
+      "node_id": "n_17460903",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_order_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_order_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_order_fee_f": {
+      "job": "dtp_pams_trans_trans_order_fee_f",
+      "node_id": "n_18153712",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_order_fee_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_order_fee_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_order_offer_f": {
+      "job": "dtp_pams_trans_trans_order_offer_f",
+      "node_id": "n_17754223",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_order_offer_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_order_offer_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_order_offer_spec_f": {
+      "job": "dtp_pams_trans_trans_order_offer_spec_f",
+      "node_id": "n_18153791",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_order_offer_spec_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_order_offer_spec_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_order_spec_f": {
+      "job": "dtp_pams_trans_trans_order_spec_f",
+      "node_id": "n_17754224",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_order_spec_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_order_spec_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_sub_order_product_f": {
+      "job": "dtp_pams_trans_trans_sub_order_product_f",
+      "node_id": "n_17754225",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_sub_order_product_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_sub_order_product_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_sub_order_product_fee_f": {
+      "job": "dtp_pams_trans_trans_sub_order_product_fee_f",
+      "node_id": "n_18153792",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_sub_order_product_fee_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_sub_order_product_fee_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_sub_order_product_spec_f": {
+      "job": "dtp_pams_trans_trans_sub_order_product_spec_f",
+      "node_id": "n_17754226",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_sub_order_product_spec_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_sub_order_product_spec_f_prd"
+      ]
+    },
+    "dtp_pams_trans_trans_template_instance_f": {
+      "job": "dtp_pams_trans_trans_template_instance_f",
+      "node_id": "n_3825768438473883648",
+      "node_type": 1,
+      "cron": "0 10 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_trans_trans_template_instance_f.json",
+      "outputs": [
+        "dtp_pams_trans_trans_template_instance"
+      ]
+    },
+    "dtp_pams_user_user_role_f": {
+      "job": "dtp_pams_user_user_role_f",
+      "node_id": "n_17754227",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_user_user_role_f.json",
+      "outputs": [
+        "dtp_pams_user_user_role_f_prd"
+      ]
+    },
+    "dtp_pams_user_user_user_role_f": {
+      "job": "dtp_pams_user_user_user_role_f",
+      "node_id": "n_17460904",
+      "node_type": 1,
+      "cron": "0 20 0 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/dtp_pams_user_user_user_role_f.json",
+      "outputs": [
+        "dtp_pams_user_user_user_role_f_prd"
+      ]
+    },
+    "pams_report_AttendanceIncentiveReport": {
+      "job": "pams_report_AttendanceIncentiveReport",
+      "node_id": "n_17754229",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_fixed_commission_3.1"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_AttendanceIncentiveReport.json",
+      "outputs": [
+        "pams_report_AttendanceIncentiveReport_prd"
+      ]
+    },
+    "pams_report_AttendanceIncentiveReport_TA": {
+      "job": "pams_report_AttendanceIncentiveReport_TA",
+      "node_id": "n_17758756",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_report_incentive_ta_reports_3.6"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_AttendanceIncentiveReport_TA.json",
+      "outputs": [
+        "pams_report_AttendanceIncentiveReport_TA_prd"
+      ]
+    },
+    "pams_report_AttractionExpiredReport": {
+      "job": "pams_report_AttractionExpiredReport",
+      "node_id": "n_17460905",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_attactions_report_3.4.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_AttractionExpiredReport.json",
+      "outputs": [
+        "pams_report_AttractionExpiredReport_prd"
+      ]
+    },
+    "pams_report_AttractionsSalesReport_rws": {
+      "job": "pams_report_AttractionsSalesReport_rws",
+      "node_id": "n_18153847",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_attractions_sales_3.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_AttractionsSalesReport_rws.json",
+      "outputs": [
+        "pams_report_AttractionsSalesReport_rws_prd"
+      ]
+    },
+    "pams_report_AttractionsSalesReport_ta": {
+      "job": "pams_report_AttractionsSalesReport_ta",
+      "node_id": "n_17460906",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_attractions_sales_3.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_AttractionsSalesReport_ta.json",
+      "outputs": [
+        "pams_report_AttractionsSalesReport_ta_prd"
+      ]
+    },
+    "pams_report_AttractionTransactionReport": {
+      "job": "pams_report_AttractionTransactionReport",
+      "node_id": "n_18159647",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_attracation_transaction_3.5"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_AttractionTransactionReport.json",
+      "outputs": [
+        "pams_report_AttractionTransactionReport_prd"
+      ]
+    },
+    "pams_report_BalanceDetailReportAR": {
+      "job": "pams_report_BalanceDetailReportAR",
+      "node_id": "n_17460907",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_report_3.3.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_BalanceDetailReportAR.json",
+      "outputs": [
+        "pams_report_BalanceDetailReportAR_prd"
+      ]
+    },
+    "pams_report_BalanceDetailReportAR_TA": {
+      "job": "pams_report_BalanceDetailReportAR_TA",
+      "node_id": "n_18437398",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_ta_report_3.7"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_BalanceDetailReportAR_TA.json",
+      "outputs": [
+        "pams_report_BalanceDetailReportAR_TA_prd"
+      ]
+    },
+    "pams_report_BalanceDetailReportEW": {
+      "job": "pams_report_BalanceDetailReportEW",
+      "node_id": "n_17754230",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_report_3.3.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_BalanceDetailReportEW.json",
+      "outputs": [
+        "pams_report_BalanceDetailReportEW_prd"
+      ]
+    },
+    "pams_report_BalanceDetailReportEW_TA": {
+      "job": "pams_report_BalanceDetailReportEW_TA",
+      "node_id": "n_18437399",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_ta_report_3.7"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_BalanceDetailReportEW_TA.json",
+      "outputs": [
+        "pams_report_BalanceDetailReportEW_TA_prd"
+      ]
+    },
+    "pams_report_BalanceSummaryReportAR": {
+      "job": "pams_report_BalanceSummaryReportAR",
+      "node_id": "n_18153899",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_report_3.3.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_BalanceSummaryReportAR.json",
+      "outputs": [
+        "pams_report_BalanceSummaryReportAR_prd"
+      ]
+    },
+    "pams_report_BalanceSummaryReportAR_TA": {
+      "job": "pams_report_BalanceSummaryReportAR_TA",
+      "node_id": "n_18437400",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_ta_report_3.7"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_BalanceSummaryReportAR_TA.json",
+      "outputs": [
+        "pams_report_BalanceSummaryReportAR_TA_prd"
+      ]
+    },
+    "pams_report_BalanceSummaryReportEW": {
+      "job": "pams_report_BalanceSummaryReportEW",
+      "node_id": "n_17460908",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_report_3.3.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_BalanceSummaryReportEW.json",
+      "outputs": [
+        "pams_report_BalanceSummaryReportEW_prd"
+      ]
+    },
+    "pams_report_BalanceSummaryReportEW_TA": {
+      "job": "pams_report_BalanceSummaryReportEW_TA",
+      "node_id": "n_17465109",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_ta_report_3.7"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_BalanceSummaryReportEW_TA.json",
+      "outputs": [
+        "pams_report_BalanceSummaryReportEW_TA_prd"
+      ]
+    },
+    "pams_report_BuyerCreatedTaxInvoiceReport": {
+      "job": "pams_report_BuyerCreatedTaxInvoiceReport",
+      "node_id": "n_18153907",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_report_3.3.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_BuyerCreatedTaxInvoiceReport.json",
+      "outputs": [
+        "pams_report_BuyerCreatedTaxInvoiceReport_prd"
+      ]
+    },
+    "pams_report_DetailedTransactionReport": {
+      "job": "pams_report_DetailedTransactionReport",
+      "node_id": "n_17754231",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_report_3.3.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_DetailedTransactionReport.json",
+      "outputs": [
+        "pams_report_DetailedTransactionReport_prd"
+      ]
+    },
+    "pams_report_FixedCommissionReport_rws": {
+      "job": "pams_report_FixedCommissionReport_rws",
+      "node_id": "n_18153914",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_fixed_commission_3.1"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_FixedCommissionReport_rws.json",
+      "outputs": [
+        "pams_report_FixedCommissionReport_rws_prd"
+      ]
+    },
+    "pams_report_FixedCommissionReport_ta": {
+      "job": "pams_report_FixedCommissionReport_ta",
+      "node_id": "n_17754232",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_fixed_commission_3.1"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_FixedCommissionReport_ta.json",
+      "outputs": [
+        "pams_report_FixedCommissionReport_ta_prd"
+      ]
+    },
+    "pams_report_SalesIncentiveReport": {
+      "job": "pams_report_SalesIncentiveReport",
+      "node_id": "n_17460909",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_fixed_commission_3.1"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_SalesIncentiveReport.json",
+      "outputs": [
+        "pams_report_SalesIncentiveReport_prd"
+      ]
+    },
+    "pams_report_SalesIncentiveReport_TA": {
+      "job": "pams_report_SalesIncentiveReport_TA",
+      "node_id": "n_18437405",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_report_incentive_ta_reports_3.6"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_SalesIncentiveReport_TA.json",
+      "outputs": [
+        "pams_report_SalesIncentiveReport_TA_prd"
+      ]
+    },
+    "pams_report_TaxInvoiceListingReport": {
+      "job": "pams_report_TaxInvoiceListingReport",
+      "node_id": "n_17460910",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_report_3.3.2"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_TaxInvoiceListingReport.json",
+      "outputs": [
+        "pams_report_TaxInvoiceListingReport_prd"
+      ]
+    },
+    "pams_report_TaxInvoiceListingReport_TA": {
+      "job": "pams_report_TaxInvoiceListingReport_TA",
+      "node_id": "n_17758757",
+      "node_type": 1,
+      "cron": "0 0 0 * * ?",
+      "upstreams": [
+        "pams_reports_balance_ta_report_3.7"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/pams_report_TaxInvoiceListingReport_TA.json",
+      "outputs": [
+        "pams_report_TaxInvoiceListingReport_TA_prd"
+      ]
+    },
+    "report_fixed_commission_pams_bkp": {
+      "job": "report_fixed_commission_pams_bkp",
+      "node_id": "n_3706201668554260480",
+      "node_type": 1,
+      "cron": "0 0 14 * * ?",
+      "upstreams": [
+        "virtual_root_node_1000002"
+      ],
+      "file": "resources/PAMS DataX Tasks/ods/report_fixed_commission_pams_bkp.json",
+      "outputs": [
+        "report_fixed_commission_pams_bkp"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "from": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+      "to": "decode_json"
+    },
+    {
+      "from": "decode_json",
+      "to": "pams_generate_ticket_fct_tables_1.1.1"
+    },
+    {
+      "from": "dtp_pams_agent_account_book_flow_f",
+      "to": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE"
+    },
+    {
+      "from": "dtp_pams_agent_account_book_flow_f",
+      "to": "dtp_pams_agent_account_withdrawal_admin_fee"
+    },
+    {
+      "from": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+      "to": "dtp_pams_agent_agent_buyer_created_tax_invoice_merge"
+    },
+    {
+      "from": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+      "to": "dtp_pams_report_report_fixed_commission_support_f_prd"
+    },
+    {
+      "from": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+      "to": "report_buyer_created_tax_invoice_support"
+    },
+    {
+      "from": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+      "to": "report_ta_ewallet_account_balance_detail_support"
+    },
+    {
+      "from": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+      "to": "report_tax_invoice_support"
+    },
+    {
+      "from": "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+      "to": "pams_generate_ticket_fct_tables_1.1.1"
+    },
+    {
+      "from": "dtp_pams_agent_agent_commission_fee_f",
+      "to": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE"
+    },
+    {
+      "from": "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_agent_agent_commission_order_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_paymt_pay_trans_order_detail_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_paymt_payment_gateway_config_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_paymt_payment_mpgs_trans_record_f",
+      "to": "dtp_pams_paymt_payment_mpgs_trans_record_merge"
+    },
+    {
+      "from": "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_paymt_payment_order_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_paymt_payment_sub_order_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_prod_prod_common_config_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_prod_prod_config_booking_category_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_prod_prod_content_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_prod_prod_galaxy_plu_basic_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_prod_prod_galaxy_sub_item_plu_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_prod_prod_offer_attribute_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_prod_prod_offer_detail_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_prod_prod_offer_detail_group_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_prod_prod_offer_profile_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_report_report_fixed_commission_support_f_prd",
+      "to": "pams_generate_ticket_fct_tables_1.1.1"
+    },
+    {
+      "from": "dtp_pams_trans_trans_order_customer_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_trans_trans_order_delivery_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_trans_trans_order_f",
+      "to": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE"
+    },
+    {
+      "from": "dtp_pams_trans_trans_order_fee_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_trans_trans_order_offer_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_trans_trans_order_offer_spec_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_trans_trans_order_spec_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_trans_trans_sub_order_product_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_trans_trans_sub_order_product_fee_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_trans_trans_sub_order_product_spec_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_trans_trans_sub_order_product_spec_f",
+      "to": "dtp_pams_trans_trans_sub_order_product_spec_merge"
+    },
+    {
+      "from": "dtp_pams_trans_trans_template_instance_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_user_user_role_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "dtp_pams_user_user_user_role_f",
+      "to": "decode_json"
+    },
+    {
+      "from": "pams_data_monitor_collect_data",
+      "to": "pams_data_monitor_imput_result"
+    },
+    {
+      "from": "pams_generate_acctbookflow_fct_tables_1.2",
+      "to": "pams_reports_balance_report_3.3.1"
+    },
+    {
+      "from": "pams_generate_acctbookflow_fct_tables_1.2",
+      "to": "pams_reports_balance_ta_report_3.7"
+    },
+    {
+      "from": "pams_generate_attractions_pre_tables_2.2.1",
+      "to": "pams_generate_attractions_pre_tables_2.2.2"
+    },
+    {
+      "from": "pams_generate_attractions_pre_tables_2.2.2",
+      "to": "pams_reports_attractions_sales_3.2"
+    },
+    {
+      "from": "pams_generate_ticket_fct_tables_1.1.1",
+      "to": "pams_generate_ticket_fct_tables_1.1.2"
+    },
+    {
+      "from": "pams_generate_ticket_fct_tables_1.1.2",
+      "to": "pams_generate_acctbookflow_fct_tables_1.2"
+    },
+    {
+      "from": "pams_generate_ticket_fct_tables_1.1.2",
+      "to": "pams_generate_ticket_pre_tables_2.1.1"
+    },
+    {
+      "from": "pams_generate_ticket_pre_tables_2.1.1",
+      "to": "pams_generate_ticket_pre_tables_2.1.2"
+    },
+    {
+      "from": "pams_generate_ticket_pre_tables_2.1.2",
+      "to": "pams_generate_attractions_pre_tables_2.2.1"
+    },
+    {
+      "from": "pams_generate_ticket_pre_tables_2.1.2",
+      "to": "pams_report_incentive_ta_reports_3.6"
+    },
+    {
+      "from": "pams_generate_ticket_pre_tables_2.1.2",
+      "to": "pams_reports_attactions_report_3.4.1"
+    },
+    {
+      "from": "pams_generate_ticket_pre_tables_2.1.2",
+      "to": "pams_reports_fixed_commission_3.1"
+    },
+    {
+      "from": "pams_report_incentive_ta_reports_3.6",
+      "to": "pams_report_AttendanceIncentiveReport_TA"
+    },
+    {
+      "from": "pams_report_incentive_ta_reports_3.6",
+      "to": "pams_report_SalesIncentiveReport_TA"
+    },
+    {
+      "from": "pams_reports_attactions_report_3.4.1",
+      "to": "pams_reports_attactions_report_3.4.2"
+    },
+    {
+      "from": "pams_reports_attactions_report_3.4.2",
+      "to": "pams_report_AttractionExpiredReport"
+    },
+    {
+      "from": "pams_reports_attactions_report_3.4.2",
+      "to": "pams_reports_attracation_transaction_3.5"
+    },
+    {
+      "from": "pams_reports_attracation_transaction_3.5",
+      "to": "pams_report_AttractionTransactionReport"
+    },
+    {
+      "from": "pams_reports_attractions_sales_3.2",
+      "to": "check_report_table_data_compare_py"
+    },
+    {
+      "from": "pams_reports_attractions_sales_3.2",
+      "to": "check_report_table_data_compare_smartjoin_py"
+    },
+    {
+      "from": "pams_reports_attractions_sales_3.2",
+      "to": "pams_report_AttractionsSalesReport_rws"
+    },
+    {
+      "from": "pams_reports_attractions_sales_3.2",
+      "to": "pams_report_AttractionsSalesReport_ta"
+    },
+    {
+      "from": "pams_reports_balance_report_3.3.1",
+      "to": "pams_reports_balance_report_3.3.2"
+    },
+    {
+      "from": "pams_reports_balance_report_3.3.2",
+      "to": "pams_report_BalanceDetailReportAR"
+    },
+    {
+      "from": "pams_reports_balance_report_3.3.2",
+      "to": "pams_report_BalanceDetailReportEW"
+    },
+    {
+      "from": "pams_reports_balance_report_3.3.2",
+      "to": "pams_report_BalanceSummaryReportAR"
+    },
+    {
+      "from": "pams_reports_balance_report_3.3.2",
+      "to": "pams_report_BalanceSummaryReportEW"
+    },
+    {
+      "from": "pams_reports_balance_report_3.3.2",
+      "to": "pams_report_BuyerCreatedTaxInvoiceReport"
+    },
+    {
+      "from": "pams_reports_balance_report_3.3.2",
+      "to": "pams_report_DetailedTransactionReport"
+    },
+    {
+      "from": "pams_reports_balance_report_3.3.2",
+      "to": "pams_report_TaxInvoiceListingReport"
+    },
+    {
+      "from": "pams_reports_balance_ta_report_3.7",
+      "to": "pams_report_BalanceDetailReportAR_TA"
+    },
+    {
+      "from": "pams_reports_balance_ta_report_3.7",
+      "to": "pams_report_BalanceDetailReportEW_TA"
+    },
+    {
+      "from": "pams_reports_balance_ta_report_3.7",
+      "to": "pams_report_BalanceSummaryReportAR_TA"
+    },
+    {
+      "from": "pams_reports_balance_ta_report_3.7",
+      "to": "pams_report_BalanceSummaryReportEW_TA"
+    },
+    {
+      "from": "pams_reports_balance_ta_report_3.7",
+      "to": "pams_report_TaxInvoiceListingReport_TA"
+    },
+    {
+      "from": "pams_reports_fixed_commission_3.1",
+      "to": "check_report_table_data_compare"
+    },
+    {
+      "from": "pams_reports_fixed_commission_3.1",
+      "to": "pams_report_AttendanceIncentiveReport"
+    },
+    {
+      "from": "pams_reports_fixed_commission_3.1",
+      "to": "pams_report_FixedCommissionReport_rws"
+    },
+    {
+      "from": "pams_reports_fixed_commission_3.1",
+      "to": "pams_report_FixedCommissionReport_ta"
+    },
+    {
+      "from": "pams_reports_fixed_commission_3.1",
+      "to": "pams_report_SalesIncentiveReport"
+    },
+    {
+      "from": "report_buyer_created_tax_invoice_support",
+      "to": "pams_generate_ticket_fct_tables_1.1.1"
+    },
+    {
+      "from": "report_fixed_commission_pams_bkp",
+      "to": "pams_data_monitor_collect_data"
+    },
+    {
+      "from": "report_ta_ewallet_account_balance_detail_support",
+      "to": "pams_generate_ticket_fct_tables_1.1.1"
+    },
+    {
+      "from": "report_tax_invoice_support",
+      "to": "pams_generate_ticket_fct_tables_1.1.1"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "check_sync_status_sub_order_spec"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_account_book_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_account_book_flow_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_calculate_attribute_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_commodity_binding_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_commodity_catalog_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_fee_commodity_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_fee_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_order_commodity_attribute_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_order_commodity_catalog_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_order_commodity_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_order_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_commission_template_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_dictionary_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_sub_ta_profile_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_sub_ta_relation_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_ta_company_info_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_agent_agent_ta_mapping_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_paymt_pay_trans_order_detail_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_paymt_payment_gateway_config_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_paymt_payment_mpgs_trans_record_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_paymt_payment_order_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_paymt_payment_sub_order_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_prod_prod_common_config_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_prod_prod_config_booking_category_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_prod_prod_content_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_prod_prod_galaxy_plu_basic_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_prod_prod_galaxy_sub_item_plu_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_prod_prod_offer_attribute_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_prod_prod_offer_detail_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_prod_prod_offer_detail_group_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_prod_prod_offer_profile_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_order_customer_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_order_delivery_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_order_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_order_fee_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_order_offer_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_order_offer_spec_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_order_spec_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_sub_order_product_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_sub_order_product_fee_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_sub_order_product_spec_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_trans_trans_template_instance_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_user_user_role_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "dtp_pams_user_user_user_role_f"
+    },
+    {
+      "from": "virtual_root_node_1000002",
+      "to": "report_fixed_commission_pams_bkp"
+    }
+  ]
+}

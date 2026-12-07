@@ -1,0 +1,35 @@
+{
+  "total_tables": 793,
+  "by_system": {
+    "PAMS": 399,
+    "BME": 394
+  },
+  "by_database": {
+    "PAMS/rwsdb_uat_agent": 64,
+    "PAMS/rwsdb_uat_cmpt": 25,
+    "PAMS/rwsdb_uat_communication": 211,
+    "PAMS/rwsdb_uat_config": 25,
+    "PAMS/rwsdb_uat_user": 74,
+    "BME/bmeportalreact": 54,
+    "BME/bmereportuat": 89,
+    "BME/formdb": 5,
+    "BME/paymentdb": 16,
+    "BME/productdb_new": 148,
+    "BME/rwsdb_uat_payment_link": 4,
+    "BME/schedulerdb": 8,
+    "BME/transactiondb_new": 70
+  },
+  "by_strategy": {
+    "WATERMARK_MERGE_VERIFY": 515,
+    "WATERMARK_MERGE": 72,
+    "WATERMARK_INSERT_ONLY": 49,
+    "WATERMARK_CANDIDATE": 58,
+    "FULL_ONLY_NO_TS": 72,
+    "FULL_ONLY_NO_PK": 27
+  },
+  "with_pk": 766,
+  "without_pk": 27,
+  "with_update_time": 591,
+  "update_time_auto": 73,
+  "total_columns": 9381
+}

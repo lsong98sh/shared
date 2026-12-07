@@ -1,0 +1,120 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "ID",
+                    "ta_id",
+                    "company_name",
+                    "registration_no",
+                    "organization_role",
+                    "incorporation_date",
+                    "country",
+                    "city",
+                    "address",
+                    "postal_code",
+                    "travel_agent_no",
+                    "gst_reg_no",
+                    "gst_effective_date",
+                    "category",
+                    "customer_group",
+                    "market",
+                    "sales_person",
+                    "effective_date",
+                    "end_date",
+                    "settlement_cycle",
+                    "settlement_value",
+                    "apply_ar_account",
+                    "create_time",
+                    "update_time",
+                    "galaxy_customer_id",
+                    "remark",
+                    "SALES_PRODUCT"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_AGENT",
+                        "table": [
+                            "agent_ta_company_info"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "id",
+                    "ta_id",
+                    "company_name",
+                    "registration_no",
+                    "organization_role",
+                    "incorporation_date",
+                    "country",
+                    "city",
+                    "address",
+                    "postal_code",
+                    "travel_agent_no",
+                    "gst_reg_no",
+                    "gst_effective_date",
+                    "category",
+                    "customer_group",
+                    "market",
+                    "sales_person",
+                    "effective_date",
+                    "end_date",
+                    "settlement_cycle",
+                    "settlement_value",
+                    "apply_ar_account",
+                    "create_time",
+                    "update_time",
+                    "galaxy_customer_id",
+                    "remark",
+                    "sales_product"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_agent_agent_ta_company_info",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

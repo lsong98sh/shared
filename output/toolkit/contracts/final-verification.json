@@ -1,0 +1,94 @@
+[
+ {
+  "project": "legacy",
+  "rows": 82,
+  "layers": {
+   "bronze": 37,
+   "export": 16,
+   "gold": 16,
+   "silver": 13
+  },
+  "jobs": 71,
+  "files": {
+   ".csv": 4,
+   ".ipynb": 146,
+   ".json": 37,
+   ".md": 11,
+   ".py": 70,
+   ".sql": 187
+  },
+  "py_ok": 70,
+  "py_bad": [],
+  "nb_bad": [],
+  "env_leak": [
+   "silver_job_sit_PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+   "silver_job_sit_decode_json",
+   "silver_job_sit_dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+   "silver_job_sit_pams_generate_acctbookflow_fct_tables_1.2",
+   "silver_job_sit_pams_generate_attractions_pre_tables_2.2.1",
+   "silver_job_sit_pams_generate_attractions_pre_tables_2.2.2",
+   "silver_job_sit_pams_generate_ticket_fct_tables_1.1.1",
+   "silver_job_sit_pams_generate_ticket_fct_tables_1.1.2",
+   "silver_job_sit_pams_generate_ticket_pre_tables_2.1.1",
+   "silver_job_sit_pams_generate_ticket_pre_tables_2.1.2",
+   "silver_job_sit_report_buyer_created_tax_invoice_support",
+   "silver_job_sit_report_ta_ewallet_account_balance_detail_support",
+   "silver_job_sit_report_tax_invoice_support"
+  ],
+  "dangling": [],
+  "pipelines": {
+   "P1": 6,
+   "P2": 9,
+   "P3": 1,
+   "master": 1,
+   "total": 17
+  },
+  "triggers": 1
+ },
+ {
+  "project": "sap",
+  "rows": 82,
+  "layers": {
+   "bronze": 37,
+   "export": 16,
+   "gold": 16,
+   "silver": 13
+  },
+  "jobs": 71,
+  "files": {
+   ".csv": 4,
+   ".ipynb": 146,
+   ".json": 37,
+   ".md": 11,
+   ".py": 70,
+   ".sql": 187
+  },
+  "py_ok": 70,
+  "py_bad": [],
+  "nb_bad": [],
+  "env_leak": [
+   "silver_job_sit_PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+   "silver_job_sit_decode_json",
+   "silver_job_sit_dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+   "silver_job_sit_pams_generate_acctbookflow_fct_tables_1.2",
+   "silver_job_sit_pams_generate_attractions_pre_tables_2.2.1",
+   "silver_job_sit_pams_generate_attractions_pre_tables_2.2.2",
+   "silver_job_sit_pams_generate_ticket_fct_tables_1.1.1",
+   "silver_job_sit_pams_generate_ticket_fct_tables_1.1.2",
+   "silver_job_sit_pams_generate_ticket_pre_tables_2.1.1",
+   "silver_job_sit_pams_generate_ticket_pre_tables_2.1.2",
+   "silver_job_sit_report_buyer_created_tax_invoice_support",
+   "silver_job_sit_report_ta_ewallet_account_balance_detail_support",
+   "silver_job_sit_report_tax_invoice_support"
+  ],
+  "dangling": [],
+  "pipelines": {
+   "P1": 6,
+   "P2": 9,
+   "P3": 1,
+   "master": 1,
+   "total": 17
+  },
+  "triggers": 1
+ }
+]

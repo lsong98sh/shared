@@ -1,0 +1,130 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "envType": 1,
+                "useSpecialSecret": false,
+                "column": [
+                    "ACCOUNT_BOOK_FLOW_ID",
+                    "ACCOUNT_BOOK_ID",
+                    "ACCOUNT_BOOK_TYPE",
+                    "ACCOUNT_ID",
+                    "TRANSACTION_ID",
+                    "TRAN_TYPE",
+                    "REFERENCE_NO",
+                    "GALAXY_ORDER_NO",
+                    "TA_REFERENCE_NO",
+                    "PRE_BALANCE",
+                    "CUR_BALANCE",
+                    "CHARGE",
+                    "FLOW",
+                    "GST_AMOUNT",
+                    "BEF_GST_AMOUNT",
+                    "TAX_RATIO",
+                    "INVOICE_NO",
+                    "SOURCE_TRANSACTION_ID",
+                    "SOURCE_TRANSACTION_TIME",
+                    "SOURCE_TRANSACTION_DESC",
+                    "SOURCE_SYSTEM",
+                    "REMARK",
+                    "STATUS",
+                    "STATUS_TIME",
+                    "CREATE_TIME",
+                    "UPDATE_TIME",
+                    "CREATOR",
+                    "UPDATER",
+                    "SOURCE_INVOICE_NO",
+                    "SOURCE_ACCOUNT_BOOK_ID",
+                    "SAP_SOURCE_ACCOUNT_BOOK_ID",
+                    "FINANCE_SYSTEM"
+                ],
+                "tableComment": "",
+                "connection": [
+                    {
+                        "datasource": "PAMS_AGENT",
+                        "table": [
+                            "account_book_flow"
+                        ]
+                    }
+                ],
+                "where": "",
+                "splitPk": "",
+                "encoding": "UTF-8"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "truncate": true,
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "account_book_flow_id",
+                    "account_book_id",
+                    "account_book_type",
+                    "account_id",
+                    "transaction_id",
+                    "tran_type",
+                    "reference_no",
+                    "galaxy_order_no",
+                    "ta_reference_no",
+                    "pre_balance",
+                    "cur_balance",
+                    "charge",
+                    "flow",
+                    "gst_amount",
+                    "bef_gst_amount",
+                    "tax_ratio",
+                    "invoice_no",
+                    "source_transaction_id",
+                    "source_transaction_time",
+                    "source_transaction_desc",
+                    "source_system",
+                    "remark",
+                    "status",
+                    "status_time",
+                    "create_time",
+                    "update_time",
+                    "creator",
+                    "updater",
+                    "source_invoice_no",
+                    "source_account_book_id",
+                    "sap_source_account_book_id",
+                    "finance_system"
+                ],
+                "emptyAsNull": false,
+                "tableComment": "",
+                "table": "dtp_pams_agent_account_book_flow",
+                "consistencyCommit": false
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

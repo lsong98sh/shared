@@ -1,0 +1,26 @@
+{
+  "system": "PAMS",
+  "execute_on": "PAMS Azure UAT MySQL Flexible Server 8.4 empty target schemas only",
+  "mysql_version": "8.4",
+  "phase": "before-full-load",
+  "risk": "Non-idempotent CREATE DATABASE/CREATE TABLE; fails when the database or table already exists",
+  "approval": "User authorized offline splitting and delivery; no database execution performed",
+  "rollback": "No automatic rollback or DROP; target recovery requires separately reviewed scope",
+  "source_file": "BME-PAM-UAT-MySQL84-pre-full-load-schema-20261103.sql",
+  "source_sha256": "dda06d4834712776125e824b5be2b474535840f5ccaeeef7a00cd1b42462e4fe",
+  "sql_file": "PAMS-UAT-MySQL84-pre-full-load-schema-20261113.sql",
+  "sql_sha256": "443301c97bac12c3559a5d2da78c3f598c15ae83a718023c0459f4d760796cc4",
+  "database_count": 5,
+  "table_count": 399,
+  "tables_by_database": {
+    "rwsdb_uat_agent": 64,
+    "rwsdb_uat_cmpt": 25,
+    "rwsdb_uat_communication": 211,
+    "rwsdb_uat_config": 25,
+    "rwsdb_uat_user": 74
+  },
+  "includes": "CREATE DATABASE, CREATE TABLE, original session-setting guards, inline keys present in the original table definitions",
+  "excludes": "Deferred index/foreign-key ALTER scripts, data, functions, procedures, views, triggers, grants, account creation and status/verification queries",
+  "validation": "Database blocks preserved byte-for-byte; ownership checked against original BME/PAM packages; table counts checked against consolidated manifest; complete disjoint coverage verified",
+  "mysql84_execution": "not_run"
+}

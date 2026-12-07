@@ -1,0 +1,27 @@
+{
+  "ingest_tables": 43,
+  "ingest_jobs": 43,
+  "by_system": {
+    "BME": 23,
+    "PAMS": 20
+  },
+  "by_database": {
+    "paymentdb": 4,
+    "productdb_new": 8,
+    "transactiondb_new": 11,
+    "rwsdb_uat_agent": 18,
+    "rwsdb_uat_user": 2
+  },
+  "by_strategy": {
+    "WATERMARK_MERGE_VERIFY": 17,
+    "WATERMARK_INSERT_ONLY": 9,
+    "WATERMARK_MERGE": 5,
+    "WATERMARK_CANDIDATE": 7,
+    "FULL_ONLY_NO_TS": 4,
+    "FULL_ONLY_NO_PK": 1
+  },
+  "total_columns": 720,
+  "unresolved": [],
+  "ambiguous": [],
+  "catalog_total": 781
+}

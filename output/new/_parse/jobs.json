@@ -1,0 +1,4396 @@
+[
+ {
+  "name": "dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216887_out",
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge"
+  ],
+  "code_len": 5786
+ },
+ {
+  "name": "pams_report_SalesIncentiveReport",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_fixed_commission_3.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_SalesIncentiveReport",
+   "rws_pams_uat.500216879_out"
+  ],
+  "code_len": 2345,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_sales_incentive_report",
+  "dst_table": "report_sales_incentive",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": [
+   "ds=100031"
+  ],
+  "columns": [
+   "source",
+   "country_of_residence",
+   "ta_market",
+   "ta_market_name",
+   "customer_name",
+   "customer_id",
+   "galaxy_customer_id",
+   "plu",
+   "plu_description",
+   "offer_code",
+   "item_description",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "theme_park",
+   "visit_year",
+   "visit_month",
+   "visit_start_date",
+   "show_time",
+   "order_open_year",
+   "order_open_month",
+   "order_int_month",
+   "order_open_date",
+   "order_status",
+   "age_group",
+   "quantity_ordered",
+   "ticket_price",
+   "total_amount",
+   "account_manager",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "sub_customer_name",
+   "sub_customer_id",
+   "offer_name",
+   "incentive_scheme_name",
+   "order_type",
+   "offer_quantity_ordered",
+   "theme_park_name"
+  ],
+  "pre_sql": [
+   "truncate table report_sales_incentive;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '50','SalesIncentiveReport', '${bizdate}', 'Sales Incentive Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "report_fixed_commission_pams_bkp",
+  "type": "DI",
+  "cron": "00 00 02 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.report_fixed_commission_pams_bkp",
+   "rws_pams_uat.500216883_out"
+  ],
+  "code_len": 3792,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "report_fixed_commission",
+  "dst_table": "report_fixed_commission_pams_bkp",
+  "src_ds": "PAMS_REPORT",
+  "dst_ds": "odps_first",
+  "partition": "ds=${bizdate}",
+  "columns": [
+   "source",
+   "transaction_date",
+   "transaction_month",
+   "country_of_residence",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "people_soft_customer_id",
+   "pams_customer_id",
+   "galaxy_customer_id",
+   "sub_customer_name",
+   "sub_customer_id",
+   "gst_indicator",
+   "commissionable_ta",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "order_type",
+   "order_status",
+   "attraction",
+   "confirmation_commission_no",
+   "bci_no",
+   "pcc_no",
+   "plu",
+   "plu_description",
+   "offer_code",
+   "offer_name",
+   "item_description",
+   "age_group",
+   "total_amount_excl_gst",
+   "total_gst_amount",
+   "total_amount_incl_gst",
+   "invoice_amount_excl_gst",
+   "gst_amount",
+   "invoice_amount_incl_gst",
+   "ticket_validity_start_date",
+   "ticket_quantity",
+   "offer_quantity",
+   "commission_amount_excl_gst",
+   "commission_gst_amount",
+   "commission_amount_inc_gst",
+   "offer_commission_amount_excl_gst",
+   "offer_commission_gst_amount",
+   "offer_commission_amount_inc_gst",
+   "commission_payment_date",
+   "commission_payment_id",
+   "commission_payment_type",
+   "payment_amount_by_plu",
+   "payment_mode",
+   "payment_amount",
+   "payment_amount_per_ticket",
+   "offer_price",
+   "commission_rate_per_ticket_inc_gst",
+   "commission_rate_per_offer_inc_gst",
+   "commission_type",
+   "commission_speed_type_key",
+   "gst_speed_type_key",
+   "theme_park",
+   "account_book_id",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "theme_park_name",
+   "order_date",
+   "source_system",
+   "sap_customer_id",
+   "sap_commission_invoice_no",
+   "fliptopup_invoice_no",
+   "sap_gl_account",
+   "sap_profit_center",
+   "sap_cost_center"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_reports_balance_ta_report_3.7",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_generate_acctbookflow_fct_tables_1.2",
+   "pams_generate_finance_system_set"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_reports_balance_ta_report_3.7",
+   "rws_pams_uat.500216900_out"
+  ],
+  "code_len": 77323
+ },
+ {
+  "name": "check_report_table_data_compare_smartjoin_py",
+  "type": "PYODPS3",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "true",
+  "inputs": [
+   "rws_pams_uat.pams_reports_attractions_sales_3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.check_report_table_data_compare_smartjoin_py",
+   "rws_pams_uat.500216912_out"
+  ],
+  "code_len": 96815
+ },
+ {
+  "name": "PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_account_book_flow_f",
+   "rws_pams_uat.dtp_pams_trans_trans_order_f",
+   "rws_pams_uat.dtp_pams_agent_agent_commission_fee_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216891_out",
+   "rws_pams_uat.PAMS_ACCOUNT_BOOK_FLOW_UPDATE"
+  ],
+  "code_len": 6567
+ },
+ {
+  "name": "pams_check_psft_sap_reconcile",
+  "type": "ODPS_SQL",
+  "cron": "00 00 00 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_fliptopup_fee_commodity_f",
+   "dtp_pams_agent_agent_reconcile_f",
+   "rws_pams_uat.pams_reports_attractions_sales_3.2",
+   "rws_pams_report_uat.fct_order_fin_system",
+   "rws_pams_report_uat.fct_acct_book_flow_fin_system",
+   "rws_pams_uat.pams_reports_fixed_commission_3.1",
+   "rws_pams_report_uat.fct_acct_book_day_fin_system",
+   "rws_pams_uat.pams_check_finance_system_set",
+   "rws_pams_uat.pams_reports_balance_report_3.3.2",
+   "rws_pams_uat.pams_reports_balance_ta_report_3.7",
+   "rws_pams_uat.dtp_pams_agent_agent_fliptopup_fee_f"
+  ],
+  "outputs": [
+   "pams_check_psft_sap_reconcile",
+   "rws_pams_uat.500731347_out",
+   "rws_pams_uat.pams_check_psft_sap_reconcile"
+  ],
+  "code_len": 82102
+ },
+ {
+  "name": "pams_generate_ticket_fct_tables_1.1.2",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_generate_ticket_fct_tables_1.1.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_generate_ticket_fct_tables_1.1.2",
+   "rws_pams_uat.500216896_out"
+  ],
+  "code_len": 14919
+ },
+ {
+  "name": "pams_data_monitor_collect_data",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "pams_generate_finance_system_set",
+   "rws_pams_uat.report_fixed_commission_pams_bkp"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_data_monitor_collect_data",
+   "rws_pams_uat.500216885_out"
+  ],
+  "code_len": 12127
+ },
+ {
+  "name": "report_buyer_created_tax_invoice_support",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216890_out",
+   "rws_pams_uat.report_buyer_created_tax_invoice_support"
+  ],
+  "code_len": 5105
+ },
+ {
+  "name": "dtp_pams_agent_agent_order_invoice_mapping_f",
+  "type": "DI",
+  "cron": "00 20 00 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_order_invoice_mapping_f",
+   "dtp_pams_agent_agent_order_invoice_mapping_f",
+   "rws_pams_uat.500731332_out"
+  ],
+  "code_len": 1054,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_order_invoice_mapping",
+  "dst_table": "dtp_pams_agent_agent_order_invoice_mapping",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "id",
+   "order_no",
+   "invoice_type",
+   "invoice_no",
+   "create_time",
+   "update_time"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_generate_acctbookflow_fct_tables_1.2",
+  "type": "ODPS_SQL",
+  "cron": "0 21 4 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "pams_generate_finance_system_set",
+   "rws_pams_uat.pams_generate_ticket_fct_tables_1.1.2",
+   "rws_pams_uat.dtp_pams_agent_agent_order_invoice_mapping_f",
+   "dtp_pams_agent_agent_reconcile_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_generate_acctbookflow_fct_tables_1.2",
+   "rws_pams_uat.500216897_out"
+  ],
+  "code_len": 60175
+ },
+ {
+  "name": "dtp_pams_trans_trans_template_instance_f",
+  "type": "DI",
+  "cron": "0 10 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216858_out",
+   "rws_pams_uat.dtp_pams_trans_trans_template_instance_f"
+  ],
+  "code_len": 1063,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_template_instance",
+  "dst_table": "dtp_pams_trans_trans_template_instance",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds = 100031",
+  "columns": [
+   "instance_id",
+   "order_no",
+   "tpl_id",
+   "node_step",
+   "exec_result",
+   "exec_message",
+   "trans_month",
+   "create_time"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "check_report_table_data_compare",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_fixed_commission_3.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.check_report_table_data_compare",
+   "rws_pams_uat.500216911_out"
+  ],
+  "code_len": 332
+ },
+ {
+  "name": "report_ta_ewallet_account_balance_detail_support",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216888_out",
+   "rws_pams_uat.report_ta_ewallet_account_balance_detail_support"
+  ],
+  "code_len": 3661
+ },
+ {
+  "name": "pams_report_FixedCommissionReport_rws",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_fixed_commission_3.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216877_out",
+   "rws_pams_uat.pams_report_FixedCommissionReport_rws"
+  ],
+  "code_len": 4274,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_fixed_commission_report_rws",
+  "dst_table": "report_fixed_commission",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "source",
+   "transaction_date",
+   "transaction_month",
+   "country_of_residence",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "people_soft_customer_id",
+   "pams_customer_id",
+   "galaxy_customer_id",
+   "gst_indicator",
+   "commissionable_ta",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "attraction",
+   "confirmation_commission_no",
+   "bci_no",
+   "pcc_no",
+   "plu",
+   "plu_description",
+   "offer_code",
+   "item_description",
+   "age_group",
+   "invoice_amount_excl_gst",
+   "gst_amount",
+   "invoice_amount_incl_gst",
+   "ticket_validity_start_date",
+   "ticket_quantity",
+   "commission_amount_excl_gst",
+   "commission_gst_amount",
+   "commission_amount_inc_gst",
+   "commission_payment_date",
+   "commission_payment_id",
+   "commission_payment_type",
+   "payment_mode",
+   "payment_amount",
+   "payment_amount_per_ticket",
+   "commission_rate_per_ticket_inc_gst",
+   "commission_type",
+   "commission_speed_type_key",
+   "gst_speed_type_key",
+   "theme_park",
+   "account_book_id",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "sub_customer_name",
+   "sub_customer_id",
+   "offer_name",
+   "total_amount_excl_gst",
+   "total_gst_amount",
+   "total_amount_incl_gst",
+   "order_type",
+   "order_status",
+   "offer_quantity",
+   "offer_commission_amount_excl_gst",
+   "offer_commission_gst_amount",
+   "offer_commission_amount_inc_gst",
+   "payment_amount_by_plu",
+   "offer_price",
+   "commission_rate_per_offer_inc_gst",
+   "theme_park_name",
+   "order_date_special_define",
+   "invoice_no",
+   "raltion_no",
+   "gst_rate",
+   "source_system",
+   "sap_customer_id",
+   "sap_commission_invoice_no",
+   "fliptopup_invoice_no",
+   "sap_gl_account",
+   "sap_profit_center",
+   "sap_cost_center"
+  ],
+  "pre_sql": [
+   "truncate table report_fixed_commission;"
+  ],
+  "post_sql": [
+   "delete from report_common_config where sub_type = 52 and sub_type_name ='FixedCommissionReport' and item = '${bizdate}';",
+   "\r\n\r\nINSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '52','FixedCommissionReport', '${bizdate}', 'Fixed Commission Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "dtp_pams_agent_agent_fliptopup_fee_commodity_f",
+  "type": "DI",
+  "cron": "00 20 00 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500731325_out",
+   "rws_pams_uat.dtp_pams_agent_agent_fliptopup_fee_commodity_f",
+   "dtp_pams_agent_agent_fliptopup_fee_commodity_f"
+  ],
+  "code_len": 1400,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_fliptopup_fee_commodity",
+  "dst_table": "dtp_pams_agent_agent_fliptopup_fee_commodity",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "fee_id",
+   "tpl_id",
+   "fliptopup_type",
+   "fliptopup_fee_amount",
+   "fliptopup_tax_amount",
+   "order_no",
+   "commodity_type",
+   "commodity_spec_id",
+   "commodity_inst_id",
+   "commodity_fee_amount",
+   "attendance_number",
+   "commodity_catalog_id",
+   "FLIPTOPUP_GST_AMOUNT"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "decode_json",
+  "type": "PYODPS3",
+  "cron": "00 27 02 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_prod_prod_offer_detail_group_f",
+   "rws_pams_uat.dtp_pams_trans_trans_order_customer_f",
+   "rws_pams_uat.dtp_pams_prod_prod_offer_profile_f",
+   "rws_pams_uat.dtp_pams_prod_prod_common_config_f",
+   "rws_pams_uat.PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+   "rws_pams_uat.dtp_pams_paymt_payment_gateway_config_f",
+   "rws_pams_uat.dtp_pams_trans_trans_order_delivery_f",
+   "rws_pams_uat.dtp_pams_trans_trans_sub_order_product_fee_f",
+   "rws_pams_uat.dtp_pams_trans_trans_sub_order_product_spec_f",
+   "rws_pams_uat.dtp_pams_prod_prod_offer_detail_f",
+   "rws_pams_uat.dtp_pams_prod_prod_config_booking_category_f",
+   "rws_pams_uat.dtp_pams_paymt_pay_trans_order_detail_f",
+   "rws_pams_uat.dtp_pams_trans_trans_order_spec_f",
+   "rws_pams_uat.dtp_pams_prod_prod_offer_attribute_f",
+   "rws_pams_uat.dtp_pams_trans_trans_template_instance_f",
+   "rws_pams_uat.dtp_pams_paymt_payment_mpgs_trans_record_merge",
+   "rws_pams_uat.dtp_pams_user_user_user_role_f",
+   "rws_pams_uat.dtp_pams_prod_prod_galaxy_plu_basic_f",
+   "rws_pams_uat.dtp_pams_user_user_role_f",
+   "rws_pams_uat.dtp_pams_paymt_payment_order_f",
+   "rws_pams_uat.dtp_pams_trans_trans_order_fee_f",
+   "rws_pams_uat.dtp_pams_prod_ticket_product_detail_f",
+   "rws_pams_uat.dtp_pams_paymt_payment_sub_order_f",
+   "rws_pams_uat.dtp_pams_trans_trans_order_offer_spec_f",
+   "rws_pams_uat.dtp_pams_trans_trans_order_offer_f",
+   "rws_pams_uat.dtp_pams_trans_trans_sub_order_product_f",
+   "rws_pams_uat.dtp_pams_agent_agent_commission_order_f",
+   "rws_pams_uat.dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+   "rws_pams_uat.dtp_pams_prod_prod_galaxy_sub_item_plu_f",
+   "rws_pams_uat.dtp_pams_prod_prod_content_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216892_out",
+   "rws_pams_uat.decode_json"
+  ],
+  "code_len": 5583
+ },
+ {
+  "name": "dtp_pams_trans_trans_order_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216850_out",
+   "rws_pams_uat.dtp_pams_trans_trans_order_f"
+  ],
+  "code_len": 1859,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_order",
+  "dst_table": "dtp_pams_trans_trans_order",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "order_no",
+   "trans_type",
+   "trans_tpl_id",
+   "trans_channel",
+   "trans_status",
+   "status_desc",
+   "trans_time",
+   "trans_fee",
+   "revise_time",
+   "cancel_time",
+   "payment_no",
+   "payment_time",
+   "trans_month",
+   "create_time",
+   "comments",
+   "TRANS_VOUCHER_FEE",
+   "TRANS_NET_FEE",
+   "TRANS_VOUCHER_CODE",
+   "voucher_denomination",
+   "order_language",
+   "sub_trans_status",
+   "payment_mode",
+   "relation_order_no",
+   "update_time",
+   "relation",
+   "activity_id",
+   "CANCEL_CODE",
+   "MODIFY_TIME",
+   "CREATE_BY",
+   "UPDATE_BY",
+   "external_order_no",
+   "payment_link",
+   "payment_card_type",
+   "approve_by"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_reports_attractions_sales_3.2",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "pams_generate_finance_system_set",
+   "rws_pams_uat.pams_generate_attractions_pre_tables_2.2.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_reports_attractions_sales_3.2",
+   "rws_pams_uat.500216909_out"
+  ],
+  "code_len": 71842
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_order_commodity_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_order_commodity_catalog_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216825_out",
+   "rws_pams_uat.dtp_pams_agent_agent_commission_order_commodity_f"
+  ],
+  "code_len": 1421,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_order_commodity",
+  "dst_table": "dtp_pams_agent_agent_commission_order_commodity",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "order_commodity_id",
+   "order_no",
+   "commodity_type",
+   "commodity_spec_id",
+   "commodity_inst_id",
+   "commodity_start_date",
+   "commodity_fee_amount",
+   "commodity_status",
+   "commodity_status_time",
+   "attendance_number",
+   "order_commodity_catalog_id",
+   "commission_status",
+   "commission_status_time"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_generate_attractions_pre_tables_2.2.1",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_generate_ticket_pre_tables_2.1.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_generate_attractions_pre_tables_2.2.1",
+   "rws_pams_uat.500216903_out"
+  ],
+  "code_len": 40470
+ },
+ {
+  "name": "pams_report_BalanceDetailReportAR",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_BalanceDetailReportAR",
+   "rws_pams_uat.500216867_out"
+  ],
+  "code_len": 2476,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_ta_account_balance_detail_report_for_ar_account",
+  "dst_table": "report_ta_ar_account_balance_detail",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "transaction_date",
+   "transaction_month",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "people_soft_customer_id",
+   "pams_customer_id",
+   "transaction_type",
+   "invoice_date",
+   "invoice_number",
+   "pams_order_no",
+   "invoice_amount_exc_gst",
+   "invoice_gst_amount",
+   "invoice_amount_inc_gst",
+   "ta_reference_no",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "commission_amount_exc_gst",
+   "commission_gst_amount",
+   "commission_amount_inc_gst",
+   "opening_balance",
+   "payment",
+   "closing_balance",
+   "threshold",
+   "credit_limit",
+   "sales_update",
+   "account_book_flow_id",
+   "raltion_no",
+   "gst_rate",
+   "source_system",
+   "sap_customer_id"
+  ],
+  "pre_sql": [
+   "truncate table report_ta_ar_account_balance_detail;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '56','ARAccountBalanceDetailReport', '${bizdate}', 'AR Account Balance Detail Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "pams_report_FixedCommissionReport_ta",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_fixed_commission_3.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_FixedCommissionReport_ta",
+   "rws_pams_uat.500216878_out"
+  ],
+  "code_len": 2956,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_fixed_commission_report_ta",
+  "dst_table": "report_fixed_commission_ta",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "source",
+   "transaction_date",
+   "transaction_month",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "attraction",
+   "confirmation_commission_no",
+   "bci_no",
+   "pcc_no",
+   "offer_code",
+   "age_group",
+   "invoice_amount_excl_gst",
+   "gst_amount",
+   "invoice_amount_incl_gst",
+   "ticket_validity_start_date",
+   "commission_payment_date",
+   "commission_payment_id",
+   "commission_payment_type",
+   "payment_mode",
+   "payment_amount",
+   "commission_type",
+   "commission_speed_type_key",
+   "gst_speed_type_key",
+   "theme_park",
+   "account_book_id",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "offer_name",
+   "order_type",
+   "order_status",
+   "offer_quantity",
+   "offer_commission_amount_excl_gst",
+   "offer_commission_gst_amount",
+   "offer_commission_amount_inc_gst",
+   "offer_price",
+   "commission_rate_per_offer_inc_gst",
+   "theme_park_name",
+   "customer_name",
+   "pams_customer_id",
+   "order_date_special_define",
+   "raltion_no",
+   "gst_rate",
+   "source_system",
+   "sap_commission_invoice_no",
+   "fliptopup_invoice_no"
+  ],
+  "pre_sql": [
+   "truncate table report_fixed_commission_ta;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '521','FixedCommissionReportTa', '${bizdate}', 'Fixed Commission Ta Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "dtp_pams_prod_prod_common_config_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216838_out",
+   "rws_pams_uat.dtp_pams_prod_prod_common_config_f"
+  ],
+  "code_len": 1260,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "prod_common_config",
+  "dst_table": "dtp_pams_prod_prod_common_config",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "TYPE",
+   "TYPE_NAME",
+   "SUB_TYPE",
+   "SUB_TYPE_NAME",
+   "FUNC",
+   "FUNC_NAME",
+   "SUB_FUNC",
+   "SUB_FUN_NAME",
+   "ITEM",
+   "ITEM_NAME",
+   "ITEM_VALUE",
+   "REMARKS",
+   "STUFF_ID",
+   "START_TIME",
+   "END_TIME",
+   "STATUS",
+   "CREATE_TIME",
+   "MODIFY_TIME"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_reports_attactions_report_3.4.2",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_attactions_report_3.4.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216908_out",
+   "rws_pams_uat.pams_reports_attactions_report_3.4.2"
+  ],
+  "code_len": 17152
+ },
+ {
+  "name": "pams_generate_ticket_pre_tables_2.1.2",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_generate_ticket_pre_tables_2.1.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216901_out",
+   "rws_pams_uat.pams_generate_ticket_pre_tables_2.1.2"
+  ],
+  "code_len": 35197
+ },
+ {
+  "name": "pams_data_monitor_imput_result",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_data_monitor_collect_data"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216894_out",
+   "rws_pams_uat.pams_data_monitor_imput_result"
+  ],
+  "code_len": 15662
+ },
+ {
+  "name": "dtp_pams_prod_ticket_product_detail_f",
+  "type": "DI",
+  "cron": "00 27 00 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500360558_out",
+   "rws_pams_uat.dtp_pams_prod_ticket_product_detail_f"
+  ],
+  "code_len": 1861,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "ticket_product_detail",
+  "dst_table": "dtp_pams_prod_ticket_product_detail",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": null,
+  "columns": [
+   "ID",
+   "PLU_CODE",
+   "PLU_NAME",
+   "PLU_DESC",
+   "TICKET_TYPE",
+   "TICKET_SUB_TYPE",
+   "THEME_PARK",
+   "AGE_GROUP",
+   "AGE_SUB_GROUP_ID",
+   "VALIDITY",
+   "VALIDITY_TO_DATE",
+   "VALIDITY_DESC",
+   "SALE_START_DATE",
+   "SALE_END_DATE",
+   "STATUS",
+   "PACKAGE_PLU_CODE",
+   "BME_PRODUCT_NO",
+   "ORIGIN_ID",
+   "CREATED_TIME",
+   "MODIFY_TIME",
+   "ORIGIN_PLU_KIND",
+   "UPDATE_FLAG",
+   "ADMISSION",
+   "EVENT_CODE",
+   "group_ticket",
+   "max_group_admits"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_BuyerCreatedTaxInvoiceReport",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216875_out",
+   "rws_pams_uat.pams_report_BuyerCreatedTaxInvoiceReport"
+  ],
+  "code_len": 2084,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_buyer_created_tax_invoice_listing_report",
+  "dst_table": "report_buyer_created_tax_invoice",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "type",
+   "customer_name",
+   "pams_customer_id",
+   "people_soft_customer_id",
+   "galaxy_customer_id",
+   "bci_tax_invoice_date",
+   "bci_tax_invoice_month",
+   "bci_tax_invoice_number",
+   "pcc_date",
+   "pcc_number",
+   "gst_indicator",
+   "gst_code",
+   "total_amount_exc_gst",
+   "total_gst_amount",
+   "total_amount_inc_amount",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "relation_no",
+   "gst_rate",
+   "source_system",
+   "sap_customer_id",
+   "fliptopup_invoice_no",
+   "fliptopup_invoice_date"
+  ],
+  "pre_sql": [
+   "truncate table report_buyer_created_tax_invoice;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '63','BuyerCreatedTaxInvoiceReport', '${bizdate}', 'Buyer Created Tax Invoice Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "pams_reports_balance_report_3.3.2",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.2",
+   "rws_pams_uat.500216902_out"
+  ],
+  "code_len": 86257
+ },
+ {
+  "name": "pams_generate_attractions_pre_tables_2.2.2",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_generate_attractions_pre_tables_2.2.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216907_out",
+   "rws_pams_uat.pams_generate_attractions_pre_tables_2.2.2"
+  ],
+  "code_len": 26108
+ },
+ {
+  "name": "dtp_pams_agent_agent_reconcile_f",
+  "type": "DI",
+  "cron": "00 10 00 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root",
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge"
+  ],
+  "outputs": [
+   "dtp_pams_agent_agent_reconcile_f",
+   "rws_pams_uat.500735207_out",
+   "rws_pams_uat.dtp_pams_agent_agent_reconcile_f"
+  ],
+  "code_len": 1060,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_reconcile",
+  "dst_table": "dtp_pams_agent_agent_reconcile",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "id",
+   "invoice_no",
+   "sub_invoice_no",
+   "customer_id",
+   "DATE_FORMAT(invoice_date, '%Y-%m-%d')",
+   "theme_park",
+   "CAST(commission_amt AS CHAR)",
+   "CAST(commission_gst_amt AS CHAR)",
+   "gst_rate",
+   "source_system"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_BalanceSummaryReportEW",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_BalanceSummaryReportEW",
+   "rws_pams_uat.500216873_out"
+  ],
+  "code_len": 1894,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_ta_account_balance_summary_report_for_ewallet",
+  "dst_table": "report_ta_ewallet_account_balance_summary",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "transaction_date",
+   "transaction_month",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "people_soft_customer_id",
+   "pams_customer_id",
+   "opening_balance",
+   "payment",
+   "utilized_amount",
+   "closing_balance",
+   "threshold",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "source_system",
+   "sap_customer_id"
+  ],
+  "pre_sql": [
+   "truncate table report_ta_ewallet_account_balance_summary;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '55','E-WalletBalanceSummaryReport', '${bizdate}', 'E-Wallet Balance Summary Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "pams_report_SalesIncentiveReport_TA",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_report_incentive_ta_reports_3.6"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216880_out",
+   "rws_pams_uat.pams_report_SalesIncentiveReport_TA"
+  ],
+  "code_len": 1653,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_sales_incentive_report_ta",
+  "dst_table": "report_sales_incentive_ta",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": [
+   "ds=100031"
+  ],
+  "columns": [
+   "source",
+   "country_of_residence",
+   "offer_code",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "theme_park",
+   "visit_year",
+   "visit_month",
+   "visit_start_date",
+   "show_time",
+   "order_open_year",
+   "order_open_month",
+   "order_int_month",
+   "order_open_date",
+   "order_status",
+   "age_group",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "offer_name",
+   "incentive_scheme_name",
+   "order_type",
+   "offer_quantity_ordered",
+   "theme_park_name",
+   "customer_name",
+   "customer_id"
+  ],
+  "pre_sql": [
+   "truncate table report_sales_incentive_ta;"
+  ],
+  "post_sql": []
+ },
+ {
+  "name": "check_sync_status_sub_order_spec",
+  "type": "PYODPS3",
+  "cron": "00 00 02 * * ?",
+  "folder": "ods",
+  "pause": "true",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216884_out",
+   "rws_pams_uat.check_sync_status_sub_order_spec"
+  ],
+  "code_len": 645
+ },
+ {
+  "name": "dtp_pams_trans_trans_order_spec_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_trans_trans_order_spec_f",
+   "rws_pams_uat.500216854_out"
+  ],
+  "code_len": 1037,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_order_spec",
+  "dst_table": "dtp_pams_trans_trans_order_spec",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "id",
+   "order_no",
+   "sub_order_no",
+   "spec_name",
+   "spec_value",
+   "trans_month",
+   "create_time",
+   "update_time"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_sub_ta_profile_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_fee_commodity_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_sub_ta_profile_f",
+   "rws_pams_uat.500216829_out"
+  ],
+  "code_len": 1037,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_sub_ta_profile",
+  "dst_table": "dtp_pams_agent_agent_sub_ta_profile",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "full_name",
+   "email",
+   "company_name",
+   "country",
+   "address",
+   "create_time",
+   "update_time",
+   "status"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_sub_ta_relation_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_ta_company_info_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_sub_ta_relation_f",
+   "rws_pams_uat.500216915_out"
+  ],
+  "code_len": 969,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_sub_ta_relation",
+  "dst_table": "dtp_pams_agent_agent_sub_ta_relation",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "ta_id",
+   "sub_ta_id",
+   "status",
+   "create_time",
+   "update_time"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "check_report_table_data_compare_py",
+  "type": "PYODPS3",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "true",
+  "inputs": [
+   "rws_pams_uat.pams_reports_attractions_sales_3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216913_out",
+   "rws_pams_uat.check_report_table_data_compare_py"
+  ],
+  "code_len": 551488
+ },
+ {
+  "name": "pams_generate_ticket_pre_tables_2.1.1",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_generate_ticket_fct_tables_1.1.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216898_out",
+   "rws_pams_uat.pams_generate_ticket_pre_tables_2.1.1"
+  ],
+  "code_len": 39632
+ },
+ {
+  "name": "pams_generate_ticket_fct_tables_1.1.1",
+  "type": "ODPS_SQL",
+  "cron": "0 20 4 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.report_ta_ewallet_account_balance_detail_support",
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+   "pams_generate_finance_system_set",
+   "rws_pams_uat.report_buyer_created_tax_invoice_support",
+   "rws_pams_uat.decode_json",
+   "rws_pams_uat.dtp_pams_report_report_fixed_commission_support_f_prd",
+   "rws_pams_uat.report_tax_invoice_support"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216895_out",
+   "rws_pams_uat.pams_generate_ticket_fct_tables_1.1.1"
+  ],
+  "code_len": 63845
+ },
+ {
+  "name": "pams_report_BalanceSummaryReportEW_TA",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_ta_report_3.7"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_BalanceSummaryReportEW_TA",
+   "rws_pams_uat.500216874_out"
+  ],
+  "code_len": 1351,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_ta_account_balance_summary_report_for_ewallet_ta",
+  "dst_table": "report_ta_ewallet_account_balance_summary_ta",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "transaction_date",
+   "transaction_month",
+   "opening_balance",
+   "payment",
+   "utilized_amount",
+   "closing_balance",
+   "threshold",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "customer_name",
+   "pams_customer_id",
+   "source_system"
+  ],
+  "pre_sql": [
+   "truncate table report_ta_ewallet_account_balance_summary_ta;"
+  ],
+  "post_sql": []
+ },
+ {
+  "name": "pams_reports_fixed_commission_3.1",
+  "type": "ODPS_SQL",
+  "cron": "0 21 4 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_generate_ticket_pre_tables_2.1.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_reports_fixed_commission_3.1",
+   "rws_pams_uat.500216906_out"
+  ],
+  "code_len": 69242
+ },
+ {
+  "name": "pams_check_finance_system_set",
+  "type": "ODPS_SQL",
+  "cron": "00 00 00 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_report_uat.dws_finance_system_order_hist",
+   "rws_pams_uat.dtp_pams_agent_agent_ta_mapping_f",
+   "rws_pams_report_uat.fct_acct_book_day_fin_system",
+   "rws_pams_uat.pams_data_monitor_imput_result",
+   "rws_pams_uat.pams_generate_acctbookflow_fct_tables_1.2",
+   "rws_pams_report_uat.dws_finance_system_day_hist",
+   "rws_pams_report_uat.fct_order_fin_system",
+   "rws_pams_uat.dtp_pams_agent_agent_fliptopup_fee_f",
+   "rws_pams_uat.pams_generate_finance_system_set",
+   "rws_pams_uat.dtp_pams_agent_agent_fliptopup_fee_commodity_f",
+   "rws_pams_report_uat.fct_order_sap_invoice_no",
+   "rws_pams_report_uat.dim_report_finance_system_override",
+   "rws_pams_uat.pams_generate_ticket_pre_tables_2.1.1",
+   "rws_pams_uat.dtp_pams_agent_agent_order_invoice_mapping_f",
+   "rws_pams_report_uat.fct_acct_book_flow_fin_system"
+  ],
+  "outputs": [
+   "rws_pams_uat.500731346_out",
+   "pams_check_finance_system_set",
+   "rws_pams_uat.pams_check_finance_system_set"
+  ],
+  "code_len": 39160
+ },
+ {
+  "name": "pams_report_DetailedTransactionReport",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_DetailedTransactionReport",
+   "rws_pams_uat.500216876_out"
+  ],
+  "code_len": 2702,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_detailed_transaction_report",
+  "dst_table": "report_detail_transaction",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "transaction_date",
+   "transaction_month",
+   "invoice_date",
+   "transaction_type",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "people_soft_customer_id",
+   "pams_customer_id",
+   "galaxy_customer_id",
+   "invoice_no",
+   "pams_order_no",
+   "invoice_amount_exc_gst",
+   "gst_amount",
+   "invoice_amount_inc_gst",
+   "currency",
+   "ta_reference_no",
+   "fixed_comm_exc_gst",
+   "fixed_comm_inc_gst",
+   "fixed_comm_gst_amount",
+   "payment_reference_id",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "commission_discounted_name",
+   "cc_type",
+   "bci_pcc_no",
+   "payment_mode",
+   "account_book_flow_id",
+   "admin_fee_before_gst",
+   "admin_fee_gst_amount",
+   "admin_fee",
+   "order_date_special_define",
+   "relation_no",
+   "gst_rate",
+   "source_system",
+   "sap_customer_id",
+   "sap_commission_invoice_no",
+   "fliptopup_invoice_no"
+  ],
+  "pre_sql": [
+   "truncate table report_detail_transaction;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '59','DetailedTransactionReport', '${bizdate}', 'Detailed Transaction Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "dtp_pams_trans_trans_sub_order_product_spec_merge",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "true",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_trans_trans_sub_order_product_spec_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216893_out",
+   "rws_pams_uat.dtp_pams_trans_trans_sub_order_product_spec_merge"
+  ],
+  "code_len": 346
+ },
+ {
+  "name": "pams_report_incentive_ta_reports_3.6",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_generate_ticket_pre_tables_2.1.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_incentive_ta_reports_3.6",
+   "rws_pams_uat.500216905_out"
+  ],
+  "code_len": 5438
+ },
+ {
+  "name": "pams_reports_attactions_report_3.4.1",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_generate_ticket_pre_tables_2.1.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_reports_attactions_report_3.4.1",
+   "rws_pams_uat.500216904_out"
+  ],
+  "code_len": 21199
+ },
+ {
+  "name": "pams_generate_finance_system_set",
+  "type": "ODPS_SQL",
+  "cron": "00 05 04 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_order_invoice_mapping_f",
+   "rws_pams_uat.PAMS_ACCOUNT_BOOK_FLOW_UPDATE",
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_merge",
+   "rws_pams_uat.dtp_pams_agent_account_book_f",
+   "rws_pams_uat.dtp_pams_trans_trans_order_f"
+  ],
+  "outputs": [
+   "rws_pams_report_uat.tmp_fin_system_flow_s3",
+   "rws_pams_report_uat.dws_finance_system_day_hist",
+   "rws_pams_report_uat.dws_finance_system_order_hist",
+   "pams_generate_finance_system_set",
+   "rws_pams_report_uat.fct_acct_book_day_fin_system",
+   "rws_pams_report_uat.fct_order_fin_system",
+   "rws_pams_report_uat.dim_report_finance_system_override",
+   "rws_pams_report_uat.tmp_fin_system_flow_s1",
+   "rws_pams_report_uat.fct_acct_book_flow_fin_system",
+   "rws_pams_uat.500731348_out",
+   "rws_pams_report_uat.fct_order_sap_invoice_no",
+   "rws_pams_report_uat.tmp_fin_system_flow_s2",
+   "rws_pams_uat.pams_generate_finance_system_set"
+  ],
+  "code_len": 30879
+ },
+ {
+  "name": "pams_report_AttendanceIncentiveReport_TA",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_report_incentive_ta_reports_3.6"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_AttendanceIncentiveReport_TA",
+   "rws_pams_uat.500216862_out"
+  ],
+  "code_len": 1790,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_attendance_incentive_report_p_ta",
+  "dst_table": "report_attendance_incentive_ta",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": [
+   "ds=100031"
+  ],
+  "columns": [
+   "source",
+   "country_of_residence",
+   "offer_code",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "theme_park",
+   "visit_year",
+   "visit_month",
+   "visit_start_date",
+   "show_time",
+   "order_open_year",
+   "order_open_month",
+   "order_int_month",
+   "order_open_date",
+   "order_status",
+   "attendance_year",
+   "attendance_month",
+   "attendance_date",
+   "age_group",
+   "no_of_attendance",
+   "eligible",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "offer_name",
+   "incentive_scheme_name",
+   "order_type",
+   "theme_park_name",
+   "customer_name",
+   "customer_id"
+  ],
+  "pre_sql": [
+   "truncate table report_attendance_incentive_ta;"
+  ],
+  "post_sql": []
+ },
+ {
+  "name": "pams_report_TaxInvoiceListingReport",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_TaxInvoiceListingReport",
+   "rws_pams_uat.500216881_out"
+  ],
+  "code_len": 2290,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_tax_invoice_listing_report",
+  "dst_table": "report_tax_invoice",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "type",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "people_soft_customer_id",
+   "pams_customer_id",
+   "galaxy_customer_id",
+   "invoice_date",
+   "invoice_number",
+   "item_description",
+   "invoice_amount_exc_gst",
+   "gst_amount",
+   "invoice_amount_inc_gst",
+   "payment_date",
+   "payment_month",
+   "payment_type",
+   "payment_id",
+   "payment_reference_id",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "incentive_amount_exc_gst",
+   "incentive_gst_amount",
+   "incentive_amount_inc_gst",
+   "account_book_flow_id",
+   "gst_code",
+   "source_system",
+   "sap_customer_id",
+   "fliptopup_invoice_no"
+  ],
+  "pre_sql": [
+   "truncate table report_tax_invoice;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '58','TaxInvoiceReport', '${bizdate}', 'Tax Invoice Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "report_tax_invoice_support",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.report_tax_invoice_support",
+   "rws_pams_uat.500216889_out"
+  ],
+  "code_len": 3402
+ },
+ {
+  "name": "pams_report_TaxInvoiceListingReport_TA",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_ta_report_3.7"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_TaxInvoiceListingReport_TA",
+   "rws_pams_uat.500216882_out"
+  ],
+  "code_len": 1730,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_tax_invoice_listing_report_ta",
+  "dst_table": "report_tax_invoice_ta",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "invoice_date",
+   "invoice_number",
+   "invoice_amount_exc_gst",
+   "gst_amount",
+   "invoice_amount_inc_gst",
+   "payment_date",
+   "payment_month",
+   "payment_type",
+   "payment_id",
+   "payment_reference_id",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "customer_name",
+   "pams_customer_id",
+   "type",
+   "item_description",
+   "incentive_amount_exc_gst",
+   "incentive_gst_amount",
+   "incentive_amount_inc_gst",
+   "account_book_flow_id",
+   "gst_code",
+   "source_system",
+   "fliptopup_invoice_no"
+  ],
+  "pre_sql": [
+   "truncate table report_tax_invoice_ta;"
+  ],
+  "post_sql": []
+ },
+ {
+  "name": "dtp_pams_paymt_payment_mpgs_trans_record_merge",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_paymt_payment_mpgs_trans_record_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_paymt_payment_mpgs_trans_record_merge",
+   "rws_pams_uat.500216886_out"
+  ],
+  "code_len": 773
+ },
+ {
+  "name": "pams_reports_attracation_transaction_3.5",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_attactions_report_3.4.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_reports_attracation_transaction_3.5",
+   "rws_pams_uat.500216910_out"
+  ],
+  "code_len": 55007
+ },
+ {
+  "name": "dtp_pams_agent_agent_fliptopup_fee_f",
+  "type": "DI",
+  "cron": "00 20 00 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "dtp_pams_agent_agent_fliptopup_fee_f",
+   "rws_pams_uat.500731329_out",
+   "rws_pams_uat.dtp_pams_agent_agent_fliptopup_fee_f"
+  ],
+  "code_len": 1580,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_fliptopup_fee",
+  "dst_table": "dtp_pams_agent_agent_fliptopup_fee",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "fee_id",
+   "agent_id",
+   "order_no",
+   "fliptopup_type",
+   "fliptopup_fee_amount",
+   "fliptopup_tax_amount",
+   "fliptopup_status",
+   "fliptopup_status_time",
+   "description",
+   "create_time",
+   "tpl_id",
+   "fee_start_date",
+   "fee_end_date",
+   "status",
+   "status_time",
+   "report_file",
+   "report_file_path",
+   "calculation_cycle",
+   "FLIPTOPUP_GST_AMOUNT",
+   "file_status",
+   "file_source_name"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_reports_balance_report_3.3.1",
+  "type": "ODPS_SQL",
+  "cron": "0 0 0 * * ?",
+  "folder": "ads",
+  "pause": "false",
+  "inputs": [
+   "pams_generate_finance_system_set",
+   "rws_pams_uat.pams_generate_acctbookflow_fct_tables_1.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.1",
+   "rws_pams_uat.500216899_out"
+  ],
+  "code_len": 67592
+ },
+ {
+  "name": "pams_report_BalanceSummaryReportAR_TA",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_ta_report_3.7"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216872_out",
+   "rws_pams_uat.pams_report_BalanceSummaryReportAR_TA"
+  ],
+  "code_len": 1379,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_ta_account_balance_summary_report_for_araccount_ta",
+  "dst_table": "report_ta_ar_account_balance_summary_ta",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "transaction_date",
+   "transaction_month",
+   "opening_balance",
+   "payment",
+   "utilized_amount",
+   "closing_balance",
+   "credit_limit",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "customer_name",
+   "pams_customer_id",
+   "sales_update",
+   "source_system"
+  ],
+  "pre_sql": [
+   "truncate table report_ta_ar_account_balance_summary_ta;"
+  ],
+  "post_sql": []
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_calculate_attribute_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_commodity_catalog_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_calculate_attribute_f",
+   "rws_pams_uat.500216818_out"
+  ],
+  "code_len": 1051,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_calculate_attribute",
+  "dst_table": "dtp_pams_agent_agent_commission_calculate_attribute",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "attr_id",
+   "agent_id",
+   "attr_name",
+   "attr_value",
+   "status",
+   "status_time",
+   "create_time"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_prod_prod_offer_detail_group_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_prod_prod_offer_detail_group_f",
+   "rws_pams_uat.500216845_out"
+  ],
+  "code_len": 1050,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "prod_offer_detail_group",
+  "dst_table": "dtp_pams_prod_prod_offer_detail_group",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "OFFER_NO",
+   "GROUP_NAME",
+   "GROUP_TYPE",
+   "MIN_QUANTITY",
+   "MAX_QUANTITY",
+   "CREATE_TIME",
+   "UPDATE_TIME"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_commodity_binding_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_account_withdrawal_admin_fee"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216819_out",
+   "rws_pams_uat.dtp_pams_agent_agent_commission_commodity_binding_f"
+  ],
+  "code_len": 1297,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_commodity_binding",
+  "dst_table": "dtp_pams_agent_agent_commission_commodity_binding",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "binding_id",
+   "tpl_id",
+   "commodity_type",
+   "commodity_spec_id",
+   "commodity_order",
+   "status",
+   "status_time",
+   "create_staff",
+   "create_time",
+   "theme_park_code",
+   "commodity_description",
+   "commodity_catalog_id",
+   "usage_scope"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_trans_trans_order_offer_spec_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216853_out",
+   "rws_pams_uat.dtp_pams_trans_trans_order_offer_spec_f"
+  ],
+  "code_len": 1077,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_order_offer_spec",
+  "dst_table": "dtp_pams_trans_trans_order_offer_spec",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "order_offer_spec_id",
+   "offer_id",
+   "order_no",
+   "sub_order_no",
+   "spec_name",
+   "spec_value",
+   "trans_month",
+   "create_time"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_order_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_template_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216826_out",
+   "rws_pams_uat.dtp_pams_agent_agent_commission_order_f"
+  ],
+  "code_len": 1219,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_order",
+  "dst_table": "dtp_pams_agent_agent_commission_order",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "order_no",
+   "order_payment_type",
+   "usage_scope",
+   "order_time",
+   "order_status",
+   "order_status_time",
+   "commission_status",
+   "commission_status_time",
+   "create_time",
+   "agent_id",
+   "transaction_no"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_buyer_created_tax_invoice_f",
+  "type": "DI",
+  "cron": "0 0 0,4 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216817_out",
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+  ],
+  "code_len": 1622,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_buyer_created_tax_invoice",
+  "dst_table": "dtp_pams_agent_agent_buyer_created_tax_invoice",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "id",
+   "filename",
+   "invoice_date",
+   "ta_id",
+   "ta_name",
+   "account_id",
+   "account_book_id",
+   "creator_id",
+   "creator_name",
+   "created_time",
+   "updater_id",
+   "updater_name",
+   "updated_time",
+   "transaction_date_from",
+   "transaction_date_to",
+   "status",
+   "type",
+   "relation_no",
+   "gst_rate",
+   "agent_code",
+   "invoice_fee_amount",
+   "source_system",
+   "commission_invoice_no",
+   "fliptopup_invoice_no"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_report_report_fixed_commission_support_f_prd",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_buyer_created_tax_invoice_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216847_out",
+   "rws_pams_uat.dtp_pams_report_report_fixed_commission_support_f_prd"
+  ],
+  "code_len": 3501,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "report_fixed_commission_support",
+  "dst_table": "report_fixed_commission_support",
+  "src_ds": "PAMS_REPORT",
+  "dst_ds": "odps_first",
+  "partition": "ds = 100031",
+  "columns": [
+   "source",
+   "transaction_date",
+   "transaction_month",
+   "country_of_residence",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "people_soft_customer_id",
+   "pams_customer_id",
+   "galaxy_customer_id",
+   "sub_customer_name",
+   "sub_customer_id",
+   "gst_indicator",
+   "commissionable_ta",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "order_type",
+   "order_status",
+   "attraction",
+   "confirmation_commission_no",
+   "bci_no",
+   "pcc_no",
+   "plu",
+   "plu_description",
+   "offer_code",
+   "offer_name",
+   "item_description",
+   "age_group",
+   "total_amount_excl_gst",
+   "total_gst_amount",
+   "total_amount_incl_gst",
+   "invoice_amount_excl_gst",
+   "gst_amount",
+   "invoice_amount_incl_gst",
+   "ticket_validity_start_date",
+   "ticket_quantity",
+   "offer_quantity",
+   "commission_amount_excl_gst",
+   "commission_gst_amount",
+   "commission_amount_inc_gst",
+   "offer_commission_amount_excl_gst",
+   "offer_commission_gst_amount",
+   "offer_commission_amount_inc_gst",
+   "commission_payment_date",
+   "commission_payment_id",
+   "commission_payment_type",
+   "payment_amount_by_plu",
+   "payment_mode",
+   "payment_amount",
+   "payment_amount_per_ticket",
+   "offer_price",
+   "commission_rate_per_ticket_inc_gst",
+   "commission_rate_per_offer_inc_gst",
+   "commission_type",
+   "commission_speed_type_key",
+   "gst_speed_type_key",
+   "theme_park",
+   "account_book_id",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "theme_park_name",
+   "invoice_no",
+   "old_bci_pcc_no",
+   "gst_rate"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_prod_prod_offer_detail_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_prod_prod_offer_detail_f",
+   "rws_pams_uat.500216844_out"
+  ],
+  "code_len": 990,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "prod_offer_detail",
+  "dst_table": "dtp_pams_prod_prod_offer_detail",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "OFFER_NO",
+   "PROD_NO",
+   "CREATE_TIME",
+   "GROUP_ID",
+   "UPDATE_TIME",
+   "SEQUENCE"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_dictionary_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_calculate_attribute_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216828_out",
+   "rws_pams_uat.dtp_pams_agent_agent_dictionary_f"
+  ],
+  "code_len": 1067,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_dictionary",
+  "dst_table": "dtp_pams_agent_agent_dictionary",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "DICT_TYPE",
+   "DICT_TYPE_NAME",
+   "DICT_SUB_TYPE",
+   "DICT_SUB_TYPE_NAME",
+   "DICT_ID",
+   "DICT_NAME",
+   "STATUS",
+   "CREATE_TIME"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_commodity_catalog_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_commodity_binding_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_commodity_catalog_f",
+   "rws_pams_uat.500216820_out"
+  ],
+  "code_len": 1363,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_commodity_catalog",
+  "dst_table": "dtp_pams_agent_agent_commission_commodity_catalog",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "commodity_type",
+   "commodity_spec_id",
+   "parent_commodity_spec_type",
+   "parent_commodity_spec_id",
+   "create_time",
+   "theme_park_code",
+   "commodity_description",
+   "commodity_catalog_id",
+   "commodity_path",
+   "root_commodity_spec_type",
+   "root_commodity_spec_id"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_prod_prod_content_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216840_out",
+   "rws_pams_uat.dtp_pams_prod_prod_content_f"
+  ],
+  "code_len": 1098,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "prod_content",
+  "dst_table": "dtp_pams_prod_prod_content",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "RESOURCE_TYPE",
+   "RESOURCE_NO",
+   "CONTENT_TYPE",
+   "CONTENT_LANGUAGE",
+   "CONTENT_VALUE",
+   "CONTENT_DESCRIPTION",
+   "CREATE_TIME",
+   "UPDATE_TIME"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_prod_prod_galaxy_sub_item_plu_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216842_out",
+   "rws_pams_uat.dtp_pams_prod_prod_galaxy_sub_item_plu_f"
+  ],
+  "code_len": 1618,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "prod_galaxy_sub_item_plu",
+  "dst_table": "dtp_pams_prod_prod_galaxy_sub_item_plu",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "PACKAGE_PLU_CODE",
+   "PLU_CODE",
+   "PROGRAM_ID",
+   "CREATED_TIME",
+   "MODIFY_TIME",
+   "PLU_NAME",
+   "PLU_DESC",
+   "TICKET_SUB_TYPE",
+   "TICKET_TYPE",
+   "AGE_GROUP",
+   "UNIT_PRICE",
+   "VALIDITY",
+   "SALE_START_DATE",
+   "SALE_END_DATE",
+   "STATUS",
+   "PLU_VERSION",
+   "ALTERNATIVE_PLU_CODE",
+   "UPDATE_FLAG",
+   "VALIDITY_DESC",
+   "FUTURE_FLAG",
+   "GST",
+   "EFFECTIVE_DAY",
+   "ADMISSION",
+   "THEME_PARK",
+   "EVENT_TYPE_ID",
+   "ORIGIN_PLU_KIND",
+   "ITEM_QTY"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_paymt_payment_gateway_config_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_paymt_payment_gateway_config_f",
+   "rws_pams_uat.500216834_out"
+  ],
+  "code_len": 1121,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "payment_gateway_config",
+  "dst_table": "dtp_pams_paymt_payment_gateway_config",
+  "src_ds": "PAMS_PAYMENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "CARD_TYPE",
+   "MERCHANT_ID",
+   "PAYMENT_GATEWAY",
+   "STATUS",
+   "CREATE_TIME",
+   "UPDATE_TIME",
+   "SOURCE",
+   "ENABLE_3DS",
+   "ACTION",
+   "SUPPRESS_TICKETS"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_prod_prod_offer_attribute_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_prod_prod_offer_attribute_f",
+   "rws_pams_uat.500216843_out"
+  ],
+  "code_len": 1010,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "prod_offer_attribute",
+  "dst_table": "dtp_pams_prod_prod_offer_attribute",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ATTR_ID",
+   "OFFER_NO",
+   "ATTR_NAME",
+   "ATTR_GROUP",
+   "ATTR_VALUE",
+   "CREATE_TIME",
+   "PROD_NO"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_trans_trans_order_customer_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216848_out",
+   "rws_pams_uat.dtp_pams_trans_trans_order_customer_f"
+  ],
+  "code_len": 1685,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_order_customer",
+  "dst_table": "dtp_pams_trans_trans_order_customer",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "order_cust_id",
+   "order_no",
+   "sub_order_product_id",
+   "customer_order",
+   "customer_type",
+   "customer_id",
+   "first_name",
+   "last_name",
+   "phone_no",
+   "email",
+   "address",
+   "birth",
+   "gender",
+   "nationality",
+   "state",
+   "city",
+   "zip",
+   "identification_no",
+   "identification_type",
+   "trans_month",
+   "create_time",
+   "MEMBER_NO",
+   "MEMBER_TYPE",
+   "IS_ENCRYPTION",
+   "country_code",
+   "ta_id",
+   "ta_name",
+   "company_name",
+   "account_id",
+   "main_ta_id",
+   "WHEEL_CHAIR",
+   "main_ta_name"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_BalanceSummaryReportAR",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_BalanceSummaryReportAR",
+   "rws_pams_uat.500216871_out"
+  ],
+  "code_len": 1949,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_ta_account_balance_summary_report_for_araccount",
+  "dst_table": "report_ta_ar_account_balance_summary",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "transaction_date",
+   "transaction_month",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "people_soft_customer_id",
+   "pams_customer_id",
+   "opening_balance",
+   "payment",
+   "utilized_amount",
+   "closing_balance",
+   "threshold",
+   "credit_limit",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "sales_update",
+   "source_system",
+   "sap_customer_id"
+  ],
+  "pre_sql": [
+   "truncate table report_ta_ar_account_balance_summary;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '54','ARAccountBalanceSummaryReport', '${bizdate}', 'AR Account Balance Summary Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "dtp_pams_trans_trans_sub_order_product_fee_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_trans_trans_sub_order_product_fee_f",
+   "rws_pams_uat.500216856_out"
+  ],
+  "code_len": 1425,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_sub_order_product_fee",
+  "dst_table": "dtp_pams_trans_trans_sub_order_product_fee",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "subs_order_prod_fee_id",
+   "sub_order_prod_id",
+   "order_no",
+   "sub_order_no",
+   "offer_id",
+   "product_no",
+   "fee_type",
+   "fee_amount",
+   "fee_currency",
+   "fee_discount_rate",
+   "fee_discount_amount",
+   "tax_rate",
+   "tax_amount",
+   "trans_month",
+   "create_time",
+   "fee_voucher_amount",
+   "fee_net_amount",
+   "voucher_code"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_order_commodity_catalog_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_sub_ta_profile_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216824_out",
+   "rws_pams_uat.dtp_pams_agent_agent_commission_order_commodity_catalog_f"
+  ],
+  "code_len": 1193,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_order_commodity_catalog",
+  "dst_table": "dtp_pams_agent_agent_commission_order_commodity_catalog",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "order_commodity_catalog_id",
+   "order_no",
+   "commodity_spec_id",
+   "commodity_type",
+   "parent_commodity_spec_type",
+   "parent_commodity_spec_id",
+   "ID",
+   "commodity_path"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_BalanceDetailReportAR_TA",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_ta_report_3.7"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216868_out",
+   "rws_pams_uat.pams_report_BalanceDetailReportAR_TA"
+  ],
+  "code_len": 1933,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_ta_account_balance_detail_report_for_ar_account_ta",
+  "dst_table": "report_ta_ar_account_balance_detail_ta",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "transaction_date",
+   "transaction_month",
+   "transaction_type",
+   "invoice_date",
+   "invoice_number",
+   "pams_order_no",
+   "invoice_amount_exc_gst",
+   "invoice_gst_amount",
+   "invoice_amount_inc_gst",
+   "ta_reference_no",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "commission_amount_exc_gst",
+   "commission_gst_amount",
+   "commission_amount_inc_gst",
+   "opening_balance",
+   "payment",
+   "closing_balance",
+   "threshold",
+   "credit_limit",
+   "customer_name",
+   "pams_customer_id",
+   "sales_update",
+   "account_book_flow_id",
+   "relation_no",
+   "gst_rate",
+   "source_system"
+  ],
+  "pre_sql": [
+   "truncate table report_ta_ar_account_balance_detail_ta;"
+  ],
+  "post_sql": []
+ },
+ {
+  "name": "dtp_pams_user_user_role_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216859_out",
+   "rws_pams_uat.dtp_pams_user_user_role_f"
+  ],
+  "code_len": 1147,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "user_role",
+  "dst_table": "dtp_pams_user_user_role",
+  "src_ds": "PAMS_USER",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "id",
+   "role_code",
+   "role_name",
+   "role_type",
+   "access_token_valid_second",
+   "refresh_token_valid_second",
+   "remarks",
+   "status",
+   "created_date",
+   "update_date",
+   "two_factor_auth"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_prod_prod_config_booking_category_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216839_out",
+   "rws_pams_uat.dtp_pams_prod_prod_config_booking_category_f"
+  ],
+  "code_len": 1160,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "prod_config_booking_category",
+  "dst_table": "dtp_pams_prod_prod_config_booking_category",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "BOOKING_CATEGORY_CODE",
+   "BOOKING_CATEGORY_NAME",
+   "BOOKING_CATEGORY_DESC",
+   "STATUS",
+   "DIS_ORDER",
+   "CREATE_TIME",
+   "UPDATE_TIME",
+   "BOOKING_CATEGORY_TYPE"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_fee_f",
+  "type": "DI",
+  "cron": "0 35 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_fee_f",
+   "rws_pams_uat.500216822_out"
+  ],
+  "code_len": 1475,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_fee",
+  "dst_table": "dtp_pams_agent_agent_commission_fee",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "fee_id",
+   "agent_id",
+   "order_no",
+   "commission_type",
+   "commission_fee_amount",
+   "commission_tax_amount",
+   "commission_status",
+   "commission_status_time",
+   "description",
+   "create_time",
+   "tpl_id",
+   "fee_start_date",
+   "fee_end_date",
+   "status",
+   "status_time",
+   "report_file",
+   "report_file_path",
+   "calculation_cycle",
+   "COMMISSION_GST_AMOUNT"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_trans_trans_sub_order_product_spec_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216857_out",
+   "rws_pams_uat.dtp_pams_trans_trans_sub_order_product_spec_f"
+  ],
+  "code_len": 1287,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_sub_order_product_spec",
+  "dst_table": "dtp_pams_trans_trans_sub_order_product_spec",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "sub_order_prod_spec_id",
+   "sub_order_prod_id",
+   "order_no",
+   "sub_order_no",
+   "product_no",
+   "spec_name",
+   "spec_value",
+   "trans_month",
+   "create_time"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_trans_trans_order_fee_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_trans_trans_order_fee_f",
+   "rws_pams_uat.500216851_out"
+  ],
+  "code_len": 1165,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_order_fee",
+  "dst_table": "dtp_pams_trans_trans_order_fee",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "order_fee_id",
+   "order_no",
+   "sub_order_no",
+   "fee_type",
+   "fee_amount",
+   "create_time",
+   "trans_month",
+   "fee_voucher_amount",
+   "fee_net_amount",
+   "voucher_code",
+   "sub_order_type"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_trans_trans_order_offer_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_trans_trans_order_offer_f",
+   "rws_pams_uat.500216852_out"
+  ],
+  "code_len": 1167,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_order_offer",
+  "dst_table": "dtp_pams_trans_trans_order_offer",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "offer_id",
+   "order_no",
+   "offer_type",
+   "offer_no",
+   "offer_name",
+   "offer_qty",
+   "offer_basic_price",
+   "trans_month",
+   "create_time",
+   "price_rule_id",
+   "offer_mark",
+   "offer_group"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_AttractionTransactionReport",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_attracation_transaction_3.5"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216866_out",
+   "rws_pams_uat.pams_report_AttractionTransactionReport"
+  ],
+  "code_len": 2684,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_attraction_transaction_report",
+  "dst_table": "report_attraction_transaction",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": [
+   "ds=100031"
+  ],
+  "columns": [
+   "source",
+   "sales_channel",
+   "transaction_date",
+   "transaction_month",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "pams_customer_id",
+   "people_soft_customer_id",
+   "theme_park",
+   "plu_code",
+   "plu_description",
+   "offer_code",
+   "offer_description",
+   "ticket_type",
+   "age_group",
+   "pams_order_no",
+   "galaxy_order_no",
+   "ta_reference_no",
+   "payment_type",
+   "ticket_price_inc_gst",
+   "ticket_price_exc_gst",
+   "gst_amount",
+   "gst_rate",
+   "fixed_comm_inc_gst",
+   "fixed_comm_exc_gst",
+   "ticket_vid",
+   "quantity",
+   "ticket_end_date",
+   "show_time",
+   "ticket_usage",
+   "transaction_type",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "package_plu_code",
+   "package_plu_description",
+   "settlement_type",
+   "transaction_status",
+   "order_status",
+   "ticket_start_date",
+   "offer_price",
+   "theme_park_name",
+   "pkg_vid"
+  ],
+  "pre_sql": [
+   "truncate table report_attraction_transaction;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '60','AttractionTransactionReport', '${bizdate}', 'Attraction Transaction Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "dtp_pams_user_user_user_role_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216860_out",
+   "rws_pams_uat.dtp_pams_user_user_user_role_f"
+  ],
+  "code_len": 877,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "user_user_role",
+  "dst_table": "dtp_pams_user_user_user_role",
+  "src_ds": "PAMS_USER",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "USER_CODE",
+   "ROLE_CODE"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_paymt_payment_order_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_paymt_payment_order_f",
+   "rws_pams_uat.500216836_out"
+  ],
+  "code_len": 1159,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "payment_order",
+  "dst_table": "dtp_pams_paymt_payment_order",
+  "src_ds": "PAMS_PAYMENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "EXTERNAL_ORDER_NO",
+   "SOURCE",
+   "MONTH",
+   "MEMBER_NO",
+   "MEMBER_TYPE",
+   "PAYMENT_STATUS",
+   "PAYMENT_DESC",
+   "CREATE_TIME",
+   "UPDATE_TIME",
+   "TRANSACTION_TYPE",
+   "ALIAS_ORDER_ID"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_prod_prod_galaxy_plu_basic_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_prod_prod_galaxy_plu_basic_f",
+   "rws_pams_uat.500216841_out"
+  ],
+  "code_len": 1608,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "prod_galaxy_plu_basic",
+  "dst_table": "dtp_pams_prod_prod_galaxy_plu_basic",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "PLU_CODE",
+   "PLU_NAME",
+   "PLU_DESC",
+   "TICKET_SUB_TYPE",
+   "THEME_PARK",
+   "TICKET_TYPE",
+   "AGE_GROUP",
+   "UNIT_PRICE",
+   "VALIDITY",
+   "SALE_START_DATE",
+   "SALE_END_DATE",
+   "CREATED_TIME",
+   "MODIFY_TIME",
+   "STATUS",
+   "PLU_VERSION",
+   "PACKAGE_PLU_CODE",
+   "PROGRAM_ID",
+   "ALTERNATIVE_PLU_CODE",
+   "UPDATE_FLAG",
+   "VALIDITY_DESC",
+   "FUTURE_FLAG",
+   "GST",
+   "NATURE",
+   "EFFECTIVE_DAY",
+   "ADMISSION",
+   "EVENT_TYPE_ID",
+   "ORIGIN_PLU_KIND"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_account_book_f",
+  "type": "DI",
+  "cron": "00 20 00 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_account_book_f",
+   "rws_pams_uat.500216814_out"
+  ],
+  "code_len": 1334,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "account_book",
+  "dst_table": "dtp_pams_agent_account_book",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ACCOUNT_BOOK_ID",
+   "ACCOUNT_ID",
+   "ACCOUNT_BOOK_TYPE",
+   "EXPIRE_DATE",
+   "SOURCE_ACCOUNT_BOOK_ID",
+   "SOURCE_SYSTEM",
+   "BALANCE",
+   "STATUS",
+   "STATUS_TIME",
+   "CREATE_TIME",
+   "UPDATE_TIME",
+   "CREATOR",
+   "UPDATER",
+   "REMARK",
+   "SAP_SOURCE_ACCOUNT_BOOK_ID"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_order_commodity_attribute_f",
+   "rws_pams_uat.500216823_out"
+  ],
+  "code_len": 989,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_order_commodity_attribute",
+  "dst_table": "dtp_pams_agent_agent_commission_order_commodity_attribute",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "order_commodity_id",
+   "attr_name",
+   "attr_value"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_BalanceDetailReportEW",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_report_3.3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216869_out",
+   "rws_pams_uat.pams_report_BalanceDetailReportEW"
+  ],
+  "code_len": 2759,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_ta_account_balance_detail_report_for_ewallet",
+  "dst_table": "report_ta_ewallet_account_balance_detail",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "transaction_date",
+   "transaction_month",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "people_soft_customer_id",
+   "pams_customer_id",
+   "galaxy_customer_id",
+   "transaction_type",
+   "invoice_date",
+   "invoice_number",
+   "pams_order_no",
+   "galaxy_order_no",
+   "invoice_amount_exc_gst",
+   "invoice_gst_amount",
+   "invoice_amount_inc_gst",
+   "ta_reference_no",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "commission_amount_exc_gst",
+   "commission_gst_amount",
+   "commission_amount_inc_gst",
+   "closing_balance",
+   "threshold",
+   "opening_balance",
+   "account_book_flow_id",
+   "admin_fee_before_gst",
+   "admin_fee_gst_amount",
+   "admin_fee",
+   "order_date_special_define",
+   "relation_no",
+   "gst_rate",
+   "source_system",
+   "sap_customer_id",
+   "fliptopup_invoice_no",
+   "tax_invoice_or_credit_note_no"
+  ],
+  "pre_sql": [
+   "truncate table report_ta_ewallet_account_balance_detail;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '57','E-WalletAccountBalanceDetailReport', '${bizdate}', 'E-Wallet Account Balance Detail Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "pams_report_AttendanceIncentiveReport",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_fixed_commission_3.1"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216861_out",
+   "rws_pams_uat.pams_report_AttendanceIncentiveReport"
+  ],
+  "code_len": 2840,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_attendance_incentive_report_p",
+  "dst_table": "report_attendance_incentive",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": [
+   "ds=100031"
+  ],
+  "columns": [
+   "source",
+   "country_of_residence",
+   "ta_market",
+   "ta_market_name",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "customer_name",
+   "customer_id",
+   "galaxy_customer_id",
+   "plu",
+   "plu_description",
+   "offer_code",
+   "item_description",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "theme_park",
+   "visit_year",
+   "visit_month",
+   "visit_start_date",
+   "show_time",
+   "order_open_year",
+   "order_open_month",
+   "order_int_month",
+   "order_open_date",
+   "order_status",
+   "attendance_year",
+   "attendance_month",
+   "attendance_date",
+   "age_group",
+   "no_of_attendance",
+   "ticket_price",
+   "admission_revenue_exc_gst",
+   "fixed_commission_amount_excl_gst",
+   "fixed_commission_gst",
+   "fixed_commission_inc_gst",
+   "net_admission_revenue",
+   "account_manager",
+   "eligible",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "sub_customer_name",
+   "sub_customer_id",
+   "offer_name",
+   "incentive_scheme_name",
+   "order_type",
+   "theme_park_name"
+  ],
+  "pre_sql": [
+   "truncate table report_attendance_incentive;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '51','AttendanceIncentiveReport', '${bizdate}', 'Attendance Incentive Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "dtp_pams_paymt_pay_trans_order_detail_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_paymt_pay_trans_order_detail_f",
+   "rws_pams_uat.500216833_out"
+  ],
+  "code_len": 1235,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "pay_trans_order_detail",
+  "dst_table": "dtp_pams_paymt_pay_trans_order_detail",
+  "src_ds": "PAMS_PAYMENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "PAYMENT_NO",
+   "ORDER_NO",
+   "TRANS_MONTH",
+   "PAYMENT_AMOUNT",
+   "PAYMENT_CURRENCY",
+   "PAYMENT_CHANNEL",
+   "PAYMENT_TIME",
+   "CHANNEL_TXN_ID",
+   "CHANNEL_TXN_TIME",
+   "CHANNEL_STATUS",
+   "CREATE_TIME",
+   "UPDATE_TIME"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_fee_commodity_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_dictionary_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_fee_commodity_f",
+   "rws_pams_uat.500216821_out"
+  ],
+  "code_len": 1357,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_fee_commodity",
+  "dst_table": "dtp_pams_agent_agent_commission_fee_commodity",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "fee_id",
+   "tpl_id",
+   "commission_type",
+   "commission_fee_amount",
+   "commission_tax_amount",
+   "order_no",
+   "commodity_type",
+   "commodity_spec_id",
+   "commodity_inst_id",
+   "commodity_fee_amount",
+   "attendance_number",
+   "commodity_catalog_id",
+   "COMMISSION_GST_AMOUNT"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_AttractionsSalesReport_rws",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_attractions_sales_3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_AttractionsSalesReport_rws",
+   "rws_pams_uat.500216864_out"
+  ],
+  "code_len": 4283,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_attractions_sales_report_rws",
+  "dst_table": "report_attractions_sales",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "source",
+   "country_of_residence",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "order_status",
+   "order_date",
+   "order_year",
+   "order_month",
+   "order_week",
+   "order_day",
+   "validity_start_date",
+   "validity_start_year",
+   "validity_start_quarter",
+   "validity_start_month",
+   "validity_start_week",
+   "validity_start_day",
+   "show_time",
+   "pams_customer_id",
+   "galaxy_customer_id",
+   "customer_name",
+   "category_type",
+   "category_name",
+   "customer_group",
+   "customer_group_name",
+   "account_manager",
+   "ta_market",
+   "ta_market_name",
+   "plu",
+   "plu_description",
+   "offer_code",
+   "item_description",
+   "age_group",
+   "quantity_ordered",
+   "quantity_issued",
+   "quantity_used",
+   "ticket_balance",
+   "no_of_tickets_expired",
+   "unit_price",
+   "total_amount_inc_gst",
+   "total_amount_exc_gst",
+   "fixed_commission_amount_excl_gst",
+   "fixed_commission_gst",
+   "fixed_commission_inc_gst",
+   "net_sales_revenue",
+   "commission_model",
+   "theme_park",
+   "day_admission",
+   "ticket_type",
+   "order_lead_time",
+   "payment_mode",
+   "delivery_method",
+   "payment_date",
+   "trans_month",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "order_type",
+   "sub_customer_name",
+   "sub_customer_id",
+   "offer_name",
+   "offer_quantity_ordered",
+   "offer_quantity_issued",
+   "offer_unit_price",
+   "total_amount_gst",
+   "total_offer_amount_excl_gst",
+   "total_offer_gst_amount",
+   "total_offer_amount_incl_gst",
+   "offer_commission_amount_excl_gst",
+   "offer_commission_gst_amount",
+   "offer_commission_amount_inc_gst",
+   "payment_amount_by_plu",
+   "settlement_type",
+   "payment_reference_id",
+   "invoice_no",
+   "created_by",
+   "user_role_for_created",
+   "process_by",
+   "user_role_for_process",
+   "ta_reference_no",
+   "theme_park_name",
+   "order_date_special_define",
+   "gst_rate",
+   "source_system"
+  ],
+  "pre_sql": [
+   "truncate table report_attractions_sales;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '53','AttractionsSalesReport', '${bizdate}', 'Attractions Sales Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "dtp_pams_agent_account_withdrawal_admin_fee",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_account_book_flow_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_account_withdrawal_admin_fee",
+   "rws_pams_uat.500216816_out"
+  ],
+  "code_len": 1205,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "account_withdrawal_admin_fee",
+  "dst_table": "dtp_pams_agent_account_withdrawal_admin_fee",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "id",
+   "account_book_flow_id",
+   "account_book_id",
+   "invoice_no",
+   "percent_value",
+   "pay_method",
+   "amount",
+   "bef_gst_amount",
+   "gst_amount",
+   "accounting_date",
+   "create_time",
+   "update_time"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_trans_trans_order_delivery_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216849_out",
+   "rws_pams_uat.dtp_pams_trans_trans_order_delivery_f"
+  ],
+  "code_len": 1387,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_order_delivery",
+  "dst_table": "dtp_pams_trans_trans_order_delivery",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "id",
+   "order_no",
+   "offer_id",
+   "trans_month",
+   "delivery_mode",
+   "collection_date",
+   "country",
+   "reference_no",
+   "first_name",
+   "last_name",
+   "contact_no",
+   "coba_plu",
+   "delivery_unit_amount",
+   "delivery_count",
+   "delivery_total_amount",
+   "delivery_order_no",
+   "create_time",
+   "update_time",
+   "email"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_BalanceDetailReportEW_TA",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_balance_ta_report_3.7"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_BalanceDetailReportEW_TA",
+   "rws_pams_uat.500216870_out"
+  ],
+  "code_len": 2161,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_ta_account_balance_detail_report_for_ewallet_ta",
+  "dst_table": "report_ta_ewallet_account_balance_detail_ta",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "transaction_date",
+   "transaction_month",
+   "transaction_type",
+   "invoice_date",
+   "invoice_number",
+   "pams_order_no",
+   "galaxy_order_no",
+   "invoice_amount_exc_gst",
+   "invoice_gst_amount",
+   "invoice_amount_inc_gst",
+   "ta_reference_no",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "commission_amount_exc_gst",
+   "commission_gst_amount",
+   "commission_amount_inc_gst",
+   "closing_balance",
+   "threshold",
+   "opening_balance",
+   "customer_name",
+   "pams_customer_id",
+   "account_book_flow_id",
+   "admin_fee_before_gst",
+   "admin_fee_gst_amount",
+   "admin_fee",
+   "order_date_special_define",
+   "relation_no",
+   "gst_rate",
+   "source_system",
+   "fliptopup_invoice_no",
+   "tax_invoice_or_credit_note_no"
+  ],
+  "pre_sql": [
+   "truncate table report_ta_ewallet_account_balance_detail_ta;"
+  ],
+  "post_sql": []
+ },
+ {
+  "name": "dtp_pams_agent_agent_commission_template_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_ta_mapping_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_template_f",
+   "rws_pams_uat.500216827_out"
+  ],
+  "code_len": 1347,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_commission_template",
+  "dst_table": "dtp_pams_agent_agent_commission_template",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "tpl_id",
+   "commission_name",
+   "commission_type",
+   "commission_scheme",
+   "commission_value",
+   "usage_scope",
+   "status",
+   "status_time",
+   "create_staff",
+   "create_time",
+   "effective_date",
+   "expiry_date",
+   "caluculate_cycle",
+   "use_status",
+   "modify_staff",
+   "tpl_version"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_AttractionExpiredReport",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_attactions_report_3.4.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_AttractionExpiredReport",
+   "rws_pams_uat.500216863_out"
+  ],
+  "code_len": 2034,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_attraction_expired_report",
+  "dst_table": "report_attraction_expired",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": [
+   "ds=100031"
+  ],
+  "columns": [
+   "source",
+   "sales_channel",
+   "expired_date",
+   "expired_month",
+   "theme_park",
+   "plu_code",
+   "plu_description",
+   "offer_code",
+   "offer_description",
+   "ticket_type",
+   "age_group",
+   "category_type",
+   "category_name",
+   "pams_order_no",
+   "galaxy_order_no",
+   "quantity_sold",
+   "quantity_expired",
+   "ticket_price_exc_gst",
+   "unit_gst",
+   "amount_exc_gst",
+   "unit_fixed_comm_exc_gst",
+   "total_fixed_comm_exc_gst",
+   "transaction_type",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "theme_park_name",
+   "gst_rate"
+  ],
+  "pre_sql": [
+   "truncate table report_attraction_expired;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '61','AttractionExpiredReport', '${bizdate}', 'Attraction Expired Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "dtp_pams_agent_agent_ta_company_info_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_order_commodity_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216831_out",
+   "rws_pams_uat.dtp_pams_agent_agent_ta_company_info_f"
+  ],
+  "code_len": 1627,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_ta_company_info",
+  "dst_table": "dtp_pams_agent_agent_ta_company_info",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "ta_id",
+   "company_name",
+   "registration_no",
+   "organization_role",
+   "incorporation_date",
+   "country",
+   "city",
+   "address",
+   "postal_code",
+   "travel_agent_no",
+   "gst_reg_no",
+   "gst_effective_date",
+   "category",
+   "customer_group",
+   "market",
+   "sales_person",
+   "effective_date",
+   "end_date",
+   "settlement_cycle",
+   "settlement_value",
+   "apply_ar_account",
+   "create_time",
+   "update_time",
+   "galaxy_customer_id",
+   "remark",
+   "SALES_PRODUCT"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_paymt_payment_mpgs_trans_record_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216835_out",
+   "rws_pams_uat.dtp_pams_paymt_payment_mpgs_trans_record_f"
+  ],
+  "code_len": 1197,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "payment_mpgs_trans_record",
+  "dst_table": "dtp_pams_paymt_payment_mpgs_trans_record",
+  "src_ds": "PAMS_PAYMENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "PAYMENT_ORDER_ID",
+   "PAYMENT_SUB_ORDER_ID",
+   "MPGS_ORDER_ID",
+   "TRANSACTION_ID",
+   "TRANSACTION_TYPE",
+   "PAYMENT_GATEWAY_ID",
+   "MONTH",
+   "CREATE_TIME",
+   "RESULT",
+   "AMOUNT",
+   "CURRENCY"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_paymt_payment_sub_order_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_paymt_payment_sub_order_f",
+   "rws_pams_uat.500216837_out"
+  ],
+  "code_len": 1411,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "payment_sub_order",
+  "dst_table": "dtp_pams_paymt_payment_sub_order",
+  "src_ds": "PAMS_PAYMENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "PAYMENT_ORDER_ID",
+   "EXTERNAL_SUB_ORDER_NO",
+   "MONTH",
+   "PAYMENT_TYPE",
+   "PAYMENT_SUB_TYPE",
+   "PAYMENT_GATEWAY_ID",
+   "PAYMENT_AMOUNT",
+   "PAYMENT_CURRENCY",
+   "PAYMENT_TIME",
+   "PAYMENT_STATUS",
+   "CHANNEL_TXN_ID",
+   "CHANNEL_TXN_TIME",
+   "ERROR_CODE",
+   "ERROR_MSG",
+   "CREATE_TIME",
+   "UPDATE_TIME",
+   "PAYMENT_CHANNEL"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_account_book_flow_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_commission_fee_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_agent_account_book_flow_f",
+   "rws_pams_uat.500216815_out"
+  ],
+  "code_len": 1926,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "account_book_flow",
+  "dst_table": "dtp_pams_agent_account_book_flow",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ACCOUNT_BOOK_FLOW_ID",
+   "ACCOUNT_BOOK_ID",
+   "ACCOUNT_BOOK_TYPE",
+   "ACCOUNT_ID",
+   "TRANSACTION_ID",
+   "TRAN_TYPE",
+   "REFERENCE_NO",
+   "GALAXY_ORDER_NO",
+   "TA_REFERENCE_NO",
+   "PRE_BALANCE",
+   "CUR_BALANCE",
+   "CHARGE",
+   "FLOW",
+   "GST_AMOUNT",
+   "BEF_GST_AMOUNT",
+   "TAX_RATIO",
+   "INVOICE_NO",
+   "SOURCE_TRANSACTION_ID",
+   "SOURCE_TRANSACTION_TIME",
+   "SOURCE_TRANSACTION_DESC",
+   "SOURCE_SYSTEM",
+   "REMARK",
+   "STATUS",
+   "STATUS_TIME",
+   "CREATE_TIME",
+   "UPDATE_TIME",
+   "CREATOR",
+   "UPDATER",
+   "SOURCE_INVOICE_NO",
+   "SOURCE_ACCOUNT_BOOK_ID",
+   "SAP_SOURCE_ACCOUNT_BOOK_ID",
+   "FINANCE_SYSTEM"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_agent_agent_ta_mapping_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.dtp_pams_agent_agent_sub_ta_relation_f"
+  ],
+  "outputs": [
+   "rws_pams_uat.500216832_out",
+   "rws_pams_uat.dtp_pams_agent_agent_ta_mapping_f"
+  ],
+  "code_len": 1962,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "agent_ta_mapping",
+  "dst_table": "dtp_pams_agent_agent_ta_mapping",
+  "src_ds": "PAMS_AGENT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "ta_id",
+   "account_id",
+   "opera_ewallet",
+   "opera_ar_credit",
+   "galaxy_ewallet",
+   "galaxy_ar_credit",
+   "peoplesoft_ewallet_id",
+   "peoplesoft_ar_account_id",
+   "ar_account_commencement_date",
+   "ar_account_end_date",
+   "ar_fixed_threshold",
+   "security_deposit_amount",
+   "ewallet_fixed_threshold",
+   "guarantee_amount",
+   "guarantee_expiry_date",
+   "currency",
+   "credit_term",
+   "credit_limit",
+   "sales_model",
+   "product",
+   "create_time",
+   "update_time",
+   "status",
+   "control_flag",
+   "ewallet_type",
+   "ar_credit_type",
+   "snapp_ewallet",
+   "snapp_ar_credit",
+   "sap_ewallet_id",
+   "sap_ar_account_id"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "pams_report_AttractionsSalesReport_ta",
+  "type": "DI",
+  "cron": "0 0 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat.pams_reports_attractions_sales_3.2"
+  ],
+  "outputs": [
+   "rws_pams_uat.pams_report_AttractionsSalesReport_ta",
+   "rws_pams_uat.500216865_out"
+  ],
+  "code_len": 3254,
+  "kind": "export",
+  "reader": "odps",
+  "writer": "mysql",
+  "src_table": "dws_attractions_sales_report_ta",
+  "dst_table": "report_attractions_sales_ta",
+  "src_ds": "odps_first",
+  "dst_ds": "PAMS_REPORT",
+  "partition": "ds=100031",
+  "columns": [
+   "source",
+   "country_of_residence",
+   "pams_booking_id",
+   "galaxy_order_id",
+   "order_status",
+   "order_date",
+   "order_year",
+   "order_month",
+   "order_week",
+   "order_day",
+   "validity_start_date",
+   "validity_start_year",
+   "validity_start_quarter",
+   "validity_start_month",
+   "validity_start_week",
+   "validity_start_day",
+   "show_time",
+   "offer_code",
+   "age_group",
+   "theme_park",
+   "day_admission",
+   "ticket_type",
+   "payment_mode",
+   "delivery_method",
+   "payment_date",
+   "trans_month",
+   "main_ta_id",
+   "create_time",
+   "update_time",
+   "order_type",
+   "sub_customer_name",
+   "sub_customer_id",
+   "offer_name",
+   "offer_quantity_ordered",
+   "offer_quantity_issued",
+   "offer_unit_price",
+   "total_offer_amount_excl_gst",
+   "total_offer_gst_amount",
+   "total_offer_amount_incl_gst",
+   "offer_commission_amount_excl_gst",
+   "offer_commission_gst_amount",
+   "offer_commission_amount_inc_gst",
+   "settlement_type",
+   "payment_reference_id",
+   "invoice_no",
+   "created_by",
+   "user_role_for_created",
+   "process_by",
+   "user_role_for_process",
+   "ta_reference_no",
+   "theme_park_name",
+   "customer_name",
+   "pams_customer_id",
+   "order_date_special_define",
+   "gst_rate",
+   "source_system"
+  ],
+  "pre_sql": [
+   "truncate table report_attractions_sales_ta;"
+  ],
+  "post_sql": [
+   "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '531','AttractionsSalesReportTa', '${bizdate}', 'Attractions Sales Ta Report is complete', '1', '999', 'CXM', 0, now());"
+  ]
+ },
+ {
+  "name": "dtp_pams_trans_trans_sub_order_product_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_trans_trans_sub_order_product_f",
+   "rws_pams_uat.500216855_out"
+  ],
+  "code_len": 1433,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "trans_sub_order_product",
+  "dst_table": "dtp_pams_trans_trans_sub_order_product",
+  "src_ds": "PAMS_TRANSACTION",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "sub_order_prod_id",
+   "parent_sub_order_prod_id",
+   "offer_id",
+   "order_no",
+   "sub_order_no",
+   "offer_type",
+   "offer_no",
+   "product_no",
+   "product_type",
+   "product_name",
+   "product_qty",
+   "product_chanel",
+   "product_basic_price",
+   "origin_price",
+   "trans_month",
+   "inure_time",
+   "expire_time",
+   "create_time",
+   "product_mark"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ },
+ {
+  "name": "dtp_pams_prod_prod_offer_profile_f",
+  "type": "DI",
+  "cron": "0 20 0 * * ?",
+  "folder": "ods",
+  "pause": "false",
+  "inputs": [
+   "rws_pams_uat_root"
+  ],
+  "outputs": [
+   "rws_pams_uat.dtp_pams_prod_prod_offer_profile_f",
+   "rws_pams_uat.500216846_out"
+  ],
+  "code_len": 1528,
+  "kind": "ingest",
+  "reader": "mysql",
+  "writer": "odps",
+  "src_table": "prod_offer_profile",
+  "dst_table": "dtp_pams_prod_prod_offer_profile",
+  "src_ds": "PAMS_PRODUCT",
+  "dst_ds": "odps_first",
+  "partition": "ds=100031",
+  "columns": [
+   "ID",
+   "OFFER_NO",
+   "OFFER_TYPE",
+   "OFFER_NAME",
+   "STATUS",
+   "CONTENT_ID",
+   "CREATE_TIME",
+   "VALID_DATE_FROM",
+   "VALID_DATE_TO",
+   "PUBLISH_TIME",
+   "UNPUBLISH_TIME",
+   "CREATE_BY",
+   "PRE_PRICE",
+   "OFFER_IDENTIFIER",
+   "PUBLISH_FLAG",
+   "ADVANCE_VALID_DATE_FROM",
+   "ADVANCE_VALID_DATE_TO",
+   "UPDATE_TIME",
+   "OFFER_MASK",
+   "FINISHED",
+   "OFFER_DESCRIPTION",
+   "SALE_START_DATE",
+   "SALE_END_DATE"
+  ],
+  "pre_sql": null,
+  "post_sql": null
+ }
+]

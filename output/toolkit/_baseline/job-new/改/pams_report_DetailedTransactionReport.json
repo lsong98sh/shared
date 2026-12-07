@@ -1,0 +1,144 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "transaction_date",
+                    "transaction_month",
+                    "invoice_date",
+                    "transaction_type",
+                    "category_type",
+                    "category_name",
+                    "customer_group",
+                    "customer_group_name",
+                    "customer_name",
+                    "people_soft_customer_id",
+                    "pams_customer_id",
+                    "galaxy_customer_id",
+                    "invoice_no",
+                    "pams_order_no",
+                    "invoice_amount_exc_gst",
+                    "gst_amount",
+                    "invoice_amount_inc_gst",
+                    "currency",
+                    "ta_reference_no",
+                    "fixed_comm_exc_gst",
+                    "fixed_comm_inc_gst",
+                    "fixed_comm_gst_amount",
+                    "payment_reference_id",
+                    "main_ta_id",
+                    "create_time",
+                    "update_time",
+                    "commission_discounted_name",
+                    "cc_type",
+                    "bci_pcc_no",
+                    "payment_mode",
+                    "account_book_flow_id",
+                    "admin_fee_before_gst",
+                    "admin_fee_gst_amount",
+                    "admin_fee",
+                    "order_date_special_define",
+                    "relation_no",
+                    "gst_rate",
+                    "source_system",
+                    "sap_customer_id",
+                    "sap_commission_invoice_no",
+                    "fliptopup_invoice_no"
+                ],
+                "tableComment": "",
+                "table": "dws_detailed_transaction_report"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "postSql": [
+                    "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '59','DetailedTransactionReport', '${bizdate}', 'Detailed Transaction Report is complete', '1', '999', 'CXM', 0, now());"
+                ],
+                "datasource": "PAMS_REPORT",
+                "envType": 1,
+                "column": [
+                    "transaction_date",
+                    "transaction_month",
+                    "invoice_date",
+                    "transaction_type",
+                    "category_type",
+                    "category_name",
+                    "customer_group",
+                    "customer_group_name",
+                    "customer_name",
+                    "people_soft_customer_id",
+                    "pams_customer_id",
+                    "galaxy_customer_id",
+                    "invoice_no",
+                    "pams_order_no",
+                    "invoice_amount_exc_gst",
+                    "gst_amount",
+                    "invoice_amount_inc_gst",
+                    "currency",
+                    "ta_reference_no",
+                    "fixed_comm_exc_gst",
+                    "fixed_comm_inc_gst",
+                    "fixed_comm_gst_amount",
+                    "payment_reference_id",
+                    "main_ta_id",
+                    "create_time",
+                    "update_time",
+                    "commission_discounted_name",
+                    "cc_type",
+                    "bci_pcc_no",
+                    "payment_mode",
+                    "account_book_flow_id",
+                    "admin_fee_exc_gst",
+                    "admin_fee_gst",
+                    "admin_fee_inc_gst",
+                    "trans_time",
+                    "relation_no",
+                    "gst_rate",
+                    "source_system",
+                    "sap_customer_id",
+                    "sap_commission_invoice_no",
+                    "fliptopup_invoice_no"
+                ],
+                "tableComment": "",
+                "writeMode": "replace",
+                "batchSize": 256,
+                "encoding": "UTF-8",
+                "table": "report_detail_transaction",
+                "preSql": [
+                    "truncate table report_detail_transaction;"
+                ]
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}

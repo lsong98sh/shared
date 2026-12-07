@@ -1,0 +1,26 @@
+﻿key,variant,layer,job,logical_db,mysql_db,mysql_table,lakehouse_schema,lakehouse_table,primary_keys,watermark_column,incremental_strategy,target_mysql_db,target_mysql_table,source_baseline,source_modified,is_enabled,exclude_reason
+B045,legacy,bronze,dtp_pams_trans_trans_template_instance_f,transaction,transactiondb_new,trans_template_instance,bme,bronze_raw_transaction_trans_template_instance,instance_id,update_time,WATERMARK_MERGE_VERIFY,,,,,true,入湖表无任何在范围作业读取
+B052,legacy,bronze,dtp_pams_prod_ticket_product_detail_f,product,productdb_new,ticket_product_detail,bme,bronze_raw_product_ticket_product_detail,ID,MODIFY_TIME,WATERMARK_MERGE,,,,,true,入湖表无任何在范围作业读取
+G001,legacy,export,pams_report_AttendanceIncentiveReport,,,,parms,gold_report_bmereport_report_attendance_incentive,,,,bmereport,report_attendance_incentive_mf,,,true,弃用报表（业务确认删除）
+G002,legacy,export,pams_report_AttendanceIncentiveReport_TA,,,,parms,gold_report_bmereport_report_attendance_incentive_ta,,,,bmereport,report_attendance_incentive_ta_mf,,,true,弃用报表（业务确认删除）
+G003,legacy,export,pams_report_AttractionExpiredReport,,,,parms,gold_report_bmereport_report_attraction_expired,,,,bmereport,report_attraction_expired_mf,,,true,弃用报表（业务确认删除）
+G004,legacy,export,pams_report_AttractionTransactionReport,,,,parms,gold_report_bmereport_report_attraction_transaction,,,,bmereport,report_attraction_transaction_mf,,,true,弃用报表（业务确认删除）
+G019,legacy,export,pams_report_SalesIncentiveReport,,,,parms,gold_report_bmereport_report_sales_incentive,,,,bmereport,report_sales_incentive_mf,,,true,弃用报表（业务确认删除）
+G020,legacy,export,pams_report_SalesIncentiveReport_TA,,,,parms,gold_report_bmereport_report_sales_incentive_ta,,,,bmereport,report_sales_incentive_ta_mf,,,true,弃用报表（业务确认删除）
+S019,legacy,gold,pams_report_incentive_ta_reports_3.6,,,,parms,gold_report_bmereport_report_attendance_incentive_ta,,,,bmereport,report_attendance_incentive_ta,,,true,弃用报表的 gold 表
+S019,legacy,gold,pams_report_incentive_ta_reports_3.6,,,,parms,gold_report_bmereport_report_sales_incentive_ta,,,,bmereport,report_sales_incentive_ta,,,true,弃用报表的 gold 表
+S021,legacy,gold,pams_reports_attactions_report_3.4.2,,,,parms,gold_report_bmereport_report_attraction_expired,,,,bmereport,report_attraction_expired,,,true,弃用报表的 gold 表
+S022,legacy,gold,pams_reports_attracation_transaction_3.5,,,,parms,gold_report_bmereport_report_attraction_transaction,,,,bmereport,report_attraction_transaction,,,true,弃用报表的 gold 表
+S027,legacy,gold,pams_reports_fixed_commission_3.1,,,,parms,gold_report_bmereport_report_attendance_incentive,,,,bmereport,report_attendance_incentive,,,true,弃用报表的 gold 表
+S027,legacy,gold,pams_reports_fixed_commission_3.1,,,,parms,gold_report_bmereport_report_sales_incentive,,,,bmereport,report_sales_incentive,,,true,弃用报表的 gold 表
+S002,legacy,silver,check_report_table_data_compare,,,,parms,silver_job_check_report_table_data_compare,,,,,,prd_dataworks/check_report_table_data_compare.sql,task/design-new/job/改/check_report_table_data_compare（改）.sql,true,对数校验作业，00-前置信息 标为未迁
+S003,legacy,silver,check_report_table_data_compare_py,,,,parms,silver_job_check_report_table_data_compare_py,,,,,,prd_dataworks/check_report_table_data_compare_py.py,task/design-new/job/改/check_report_table_data_compare_py（改）.py,true,对数校验作业，00-前置信息 标为未迁
+S004,legacy,silver,check_report_table_data_compare_smartjoin_py,,,,parms,silver_job_check_report_table_data_compare_smartjoin_py,,,,,,prd_dataworks/check_report_table_data_compare_smartjoin_py.py,task/design-new/job/改/check_report_table_data_compare_smartjoin_py（改）.py,true,对数校验作业，00-前置信息 标为未迁
+S005,legacy,silver,check_sync_status_sub_order_spec,,,,parms,silver_job_check_sync_status_sub_order_spec,,,,,,prd_dataworks/check_sync_status_sub_order_spec.py,task/job-new/python/不改/check_sync_status_sub_order_spec.py,true,对数校验作业，00-前置信息 标为未迁
+S010,legacy,silver,pams_data_monitor_collect_data,,,,parms,silver_job_pams_data_monitor_collect_data,,,,,,prd_dataworks/pams_data_monitor_collect_data.sql,task/design-new/job/改/pams_data_monitor_collect_data（改）.sql,true,监控作业，不在报表链路
+S011,legacy,silver,pams_data_monitor_imput_result,,,,parms,silver_job_pams_data_monitor_imput_result,,,,,,prd_dataworks/pams_data_monitor_imput_result.sql,task/design-new/job/改/pams_data_monitor_imput_result（改）.sql,true,监控作业，不在报表链路
+S020,legacy,silver,pams_reports_attactions_report_3.4.1,,,,parms,silver_job_pams_reports_attactions_report_3.4.1,,,,,,prd_dataworks/pams_reports_attactions_report_3.4.1.sql,,true,只喂 3.4.2（弃用报表 Attraction Expired）
+B032,legacy,bronze,,,,,,bronze_raw_product_prod_offer_detail_group,,,,,,,,,入湖后无任何在范围作业读取（弃用报表链路专用）
+B029,legacy,bronze,,,,,,bronze_raw_product_prod_galaxy_sub_item_plu,,,,,,,,,入湖后无任何在范围作业读取（弃用报表链路专用）
+S008,legacy,silver,,,,,,,,,,,,,,,过滤移到 B022 入湖，本作业删除
+S009,legacy,silver,,,,,,,,,,,,,,,纯列裁剪无加工，删层后下游直接读 bronze

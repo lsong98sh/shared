@@ -1,0 +1,110 @@
+{
+    "type": "job",
+    "version": "2.0",
+    "steps": [
+        {
+            "stepType": "odps",
+            "parameter": {
+                "partition": "ds=100031",
+                "datasource": "odps_first",
+                "envType": 1,
+                "tunnelQuota": "default",
+                "isSupportThreeModel": false,
+                "column": [
+                    "type",
+                    "customer_name",
+                    "pams_customer_id",
+                    "people_soft_customer_id",
+                    "galaxy_customer_id",
+                    "bci_tax_invoice_date",
+                    "bci_tax_invoice_month",
+                    "bci_tax_invoice_number",
+                    "pcc_date",
+                    "pcc_number",
+                    "gst_indicator",
+                    "gst_code",
+                    "total_amount_exc_gst",
+                    "total_gst_amount",
+                    "total_amount_inc_amount",
+                    "main_ta_id",
+                    "create_time",
+                    "update_time",
+                    "relation_no",
+                    "gst_rate",
+                    "source_system",
+                    "sap_customer_id",
+                    "fliptopup_invoice_no",
+                    "fliptopup_invoice_date"
+                ],
+                "tableComment": "",
+                "table": "dws_buyer_created_tax_invoice_listing_report"
+            },
+            "name": "Reader",
+            "category": "reader"
+        },
+        {
+            "stepType": "mysql",
+            "parameter": {
+                "postSql": [
+                    "INSERT INTO report_common_config (TYPE, TYPE_NAME, sub_type,sub_type_name, ITEM, ITEM_NAME, ITEM_VALUE, STAFF_ID, STAFF_NAME, STATUS, CREATE_TIME) \r\nVALUES ('12', 'DME synchronization flag', '63','BuyerCreatedTaxInvoiceReport', '${bizdate}', 'Buyer Created Tax Invoice Report is complete', '1', '999', 'CXM', 0, now());"
+                ],
+                "datasource": "PAMS_REPORT",
+                "envType": 1,
+                "column": [
+                    "type",
+                    "customer_name",
+                    "pams_customer_id",
+                    "people_soft_customer_id",
+                    "galaxy_customer_id",
+                    "bci_tax_invoice_date",
+                    "bci_tax_invoice_month",
+                    "bci_tax_invoice_number",
+                    "pcc_date",
+                    "pcc_number",
+                    "gst_indicator",
+                    "gst_code",
+                    "total_amount_exc_gst",
+                    "total_gst_amount",
+                    "total_amount_inc_amount",
+                    "main_ta_id",
+                    "create_time",
+                    "update_time",
+                    "relation_no",
+                    "gst_rate",
+                    "source_system",
+                    "sap_customer_id",
+                    "fliptopup_invoice_no",
+                    "fliptopup_invoice_date"
+                ],
+                "tableComment": "",
+                "writeMode": "replace",
+                "batchSize": 256,
+                "encoding": "UTF-8",
+                "table": "report_buyer_created_tax_invoice",
+                "preSql": [
+                    "truncate table report_buyer_created_tax_invoice;"
+                ]
+            },
+            "name": "Writer",
+            "category": "writer"
+        }
+    ],
+    "setting": {
+        "errorLimit": {
+            "record": "0"
+        },
+        "speed": {
+            "throttle": true,
+            "concurrent": 3,
+            "mbps": 1
+        }
+    },
+    "order": {
+        "hops": [
+            {
+                "from": "Reader",
+                "to": "Writer"
+            }
+        ]
+    }
+}
