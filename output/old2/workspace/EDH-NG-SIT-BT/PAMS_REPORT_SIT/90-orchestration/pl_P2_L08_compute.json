@@ -1,0 +1,46 @@
+{
+ "name": "pl_P2_L08_compute",
+ "properties": {
+  "description": "【阶段2 计算】L08：1 个作业（{'gold': 2}），层内并行",
+  "parameters": {
+   "env": {
+    "type": "string",
+    "defaultValue": "sit"
+   }
+  },
+  "activities": [
+   {
+    "name": "S023_pams_reports_attractions_sales_3.2",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_S023@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   }
+  ],
+  "annotations": [
+   "legacy",
+   "generated"
+  ],
+  "concurrency": 1,
+  "policy": {
+   "timeout": "1.00:00:00",
+   "cancelAfterDuration": "1.00:00:00"
+  }
+ }
+}

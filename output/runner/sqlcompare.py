@@ -121,7 +121,7 @@ def collect(project: Path, side: str) -> dict[str, list[str]]:
     """{job_name: [规范化后的语句]}"""
     out: dict[str, list[str]] = {}
     if side == "base":
-        src = BASE_OLD if project.name == "old" else project / "_parse/code"
+        src = BASE_OLD if project.name in ("old", "old2") else project / "_parse/code"
         for f in sorted(src.glob("*")):
             if f.suffix not in (".sql", ".txt"):
                 continue

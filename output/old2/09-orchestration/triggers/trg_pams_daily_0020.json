@@ -1,0 +1,27 @@
+{
+ "name": "trg_pams_daily_0020",
+ "properties": {
+  "type": "ScheduleTrigger",
+  "typeProperties": {
+   "recurrence": {
+    "frequency": "Day",
+    "interval": 1,
+    "startTime": "2026-12-01T00:20:00+08:00",
+    "timeZone": "Asia/Singapore"
+   }
+  },
+  "pipelines": [
+   {
+    "pipelineName": "pl_pams_daily_master",
+    "pipelineId": "@@PL_pl_pams_daily_master@@",
+    "parameters": {
+     "env": {
+      "value": "sit",
+      "type": "string"
+     }
+    }
+   }
+  ]
+ },
+ "description": "全链路唯一 cron（规范 R-6.6）：00:20 触发 master，入口为更正层（入湖由 EDH_RAW 链路前置完成）"
+}

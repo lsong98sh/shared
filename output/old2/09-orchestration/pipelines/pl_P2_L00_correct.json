@@ -1,0 +1,106 @@
+{
+ "name": "pl_P2_L00_correct",
+ "properties": {
+  "description": "【阶段1 更正】把原先下沉到入湖的过滤/订正，改为 silver 更正表（3 个串行）",
+  "parameters": {
+   "env": {
+    "type": "string",
+    "defaultValue": "sit"
+   }
+  },
+  "activities": [
+   {
+    "name": "S031_correct_trans_order",
+    "type": "TridentNotebook",
+    "dependsOn": [],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_S031@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "S032_correct_agent_buyer_created_tax_invoice",
+    "type": "TridentNotebook",
+    "dependsOn": [
+     {
+      "activity": "S031_correct_trans_order",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_S032@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   },
+   {
+    "name": "S033_correct_paymt_payment_mpgs_trans_record",
+    "type": "TridentNotebook",
+    "dependsOn": [
+     {
+      "activity": "S032_correct_agent_buyer_created_tax_invoice",
+      "dependencyConditions": [
+       "Succeeded"
+      ]
+     }
+    ],
+    "policy": {
+     "timeout": "0.12:00:00",
+     "retry": 2,
+     "retryIntervalInSeconds": 60,
+     "secureOutput": false,
+     "secureInput": false
+    },
+    "userProperties": [],
+    "typeProperties": {
+     "notebookId": "@@NB_S033@@",
+     "workspaceId": "@@WORKSPACE_ID@@",
+     "parameters": {
+      "ENV": {
+       "value": "@pipeline().parameters.env",
+       "type": "Expression"
+      }
+     }
+    }
+   }
+  ],
+  "annotations": [
+   "legacy",
+   "generated"
+  ],
+  "concurrency": 1,
+  "policy": {
+   "timeout": "1.00:00:00",
+   "cancelAfterDuration": "1.00:00:00"
+  }
+ }
+}

@@ -94,10 +94,9 @@ def _decode_pkg(row):
             check_empty_list(get_target_value("ticketType", val, [])),
             check_empty_list(get_target_value("visualId", val, [])),
             spec_id,
-            # 差值 a：目标表无以下 3 列，保留表达式备查
-            # check_empty_list(get_target_value("barcode", val, [])),
-            # safe_decimal(check_empty_list(get_target_value("unitTaxAmount", val, []))),
-            # safe_decimal(check_empty_list(get_target_value("taxAmount", val, []))),
+            check_empty_list(get_target_value("barcode", val, [])),
+            safe_decimal(check_empty_list(get_target_value("unitTaxAmount", val, []))),
+            safe_decimal(check_empty_list(get_target_value("taxAmount", val, []))),
         ))
     return out
 
@@ -146,8 +145,7 @@ def _decode_valid(row):
             check_empty_list(if_empty_get(get_target_value("visualId", val, []),
                                           get_target_value("visualID", val, []))),
             spec_id,
-            # 差值 a：目标表无 barcode 列
-            # check_empty_list(get_target_value("barCode", val, [])),
+            check_empty_list(get_target_value("barCode", val, [])),
         ))
     return out
 

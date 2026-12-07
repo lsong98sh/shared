@@ -1,0 +1,364 @@
+[
+ {
+  "id": "correct/S031",
+  "layer": "correct",
+  "name": "S031",
+  "files": [
+   "old2/04-silver-jobs/S031__correct_trans_order.ipynb",
+   "old2/04-silver-jobs/S031__correct_trans_order.sql",
+   "old2/03-silver-ddl/silver_job_sit_correct_trans_order.sql"
+  ],
+  "note": "更正表 silver_job_sit_correct_trans_order"
+ },
+ {
+  "id": "correct/S032",
+  "layer": "correct",
+  "name": "S032",
+  "files": [
+   "old2/04-silver-jobs/S032__correct_agent_buyer_created_tax_invoice.ipynb",
+   "old2/04-silver-jobs/S032__correct_agent_buyer_created_tax_invoice.sql",
+   "old2/03-silver-ddl/silver_job_sit_correct_agent_buyer_created_tax_invoice.sql"
+  ],
+  "note": "更正表 silver_job_sit_correct_agent_buyer_created_tax_invoice"
+ },
+ {
+  "id": "correct/S033",
+  "layer": "correct",
+  "name": "S033",
+  "files": [
+   "old2/04-silver-jobs/S033__correct_paymt_payment_mpgs_trans_record.ipynb",
+   "old2/04-silver-jobs/S033__correct_paymt_payment_mpgs_trans_record.sql",
+   "old2/03-silver-ddl/silver_job_sit_correct_paymt_payment_mpgs_trans_record.sql"
+  ],
+  "note": "更正表 silver_job_sit_correct_paymt_payment_mpgs_trans_record"
+ },
+ {
+  "id": "silver/S001",
+  "layer": "silver",
+  "name": "S001",
+  "files": [
+   "old2/04-silver-jobs/S001__PAMS_ACCOUNT_BOOK_FLOW_UPDATE.sql"
+  ],
+  "note": "silver PAMS_ACCOUNT_BOOK_FLOW_UPDATE"
+ },
+ {
+  "id": "silver/S006",
+  "layer": "silver",
+  "name": "S006",
+  "files": [
+   "old2/04-silver-jobs/S006__decode_json.py",
+   "old2/04-silver-jobs/S006__decode_json.source.py"
+  ],
+  "note": "silver decode_json"
+ },
+ {
+  "id": "silver/S007",
+  "layer": "silver",
+  "name": "S007",
+  "files": [
+   "old2/04-silver-jobs/S007__dtp_pams_agent_agent_buyer_created_tax_invoice_merge.sql"
+  ],
+  "note": "silver dtp_pams_agent_agent_buyer_created_tax_invoice_merge"
+ },
+ {
+  "id": "silver/S012",
+  "layer": "silver",
+  "name": "S012",
+  "files": [
+   "old2/04-silver-jobs/S012__pams_generate_acctbookflow_fct_tables_1.2.sql"
+  ],
+  "note": "silver pams_generate_acctbookflow_fct_tables_1.2"
+ },
+ {
+  "id": "silver/S013",
+  "layer": "silver",
+  "name": "S013",
+  "files": [
+   "old2/04-silver-jobs/S013__pams_generate_attractions_pre_tables_2.2.1.sql"
+  ],
+  "note": "silver pams_generate_attractions_pre_tables_2.2.1"
+ },
+ {
+  "id": "silver/S014",
+  "layer": "silver",
+  "name": "S014",
+  "files": [
+   "old2/04-silver-jobs/S014__pams_generate_attractions_pre_tables_2.2.2.sql"
+  ],
+  "note": "silver pams_generate_attractions_pre_tables_2.2.2"
+ },
+ {
+  "id": "silver/S015",
+  "layer": "silver",
+  "name": "S015",
+  "files": [
+   "old2/04-silver-jobs/S015__pams_generate_ticket_fct_tables_1.1.1.sql"
+  ],
+  "note": "silver pams_generate_ticket_fct_tables_1.1.1"
+ },
+ {
+  "id": "silver/S016",
+  "layer": "silver",
+  "name": "S016",
+  "files": [
+   "old2/04-silver-jobs/S016__pams_generate_ticket_fct_tables_1.1.2.sql"
+  ],
+  "note": "silver pams_generate_ticket_fct_tables_1.1.2"
+ },
+ {
+  "id": "silver/S017",
+  "layer": "silver",
+  "name": "S017",
+  "files": [
+   "old2/04-silver-jobs/S017__pams_generate_ticket_pre_tables_2.1.1.sql"
+  ],
+  "note": "silver pams_generate_ticket_pre_tables_2.1.1"
+ },
+ {
+  "id": "silver/S018",
+  "layer": "silver",
+  "name": "S018",
+  "files": [
+   "old2/04-silver-jobs/S018__pams_generate_ticket_pre_tables_2.1.2.sql"
+  ],
+  "note": "silver pams_generate_ticket_pre_tables_2.1.2"
+ },
+ {
+  "id": "silver/S028",
+  "layer": "silver",
+  "name": "S028",
+  "files": [
+   "old2/04-silver-jobs/S028__report_buyer_created_tax_invoice_support.sql"
+  ],
+  "note": "silver report_buyer_created_tax_invoice_support"
+ },
+ {
+  "id": "silver/S029",
+  "layer": "silver",
+  "name": "S029",
+  "files": [
+   "old2/04-silver-jobs/S029__report_ta_ewallet_account_balance_detail_support.sql"
+  ],
+  "note": "silver report_ta_ewallet_account_balance_detail_support"
+ },
+ {
+  "id": "silver/S030",
+  "layer": "silver",
+  "name": "S030",
+  "files": [
+   "old2/04-silver-jobs/S030__report_tax_invoice_support.sql"
+  ],
+  "note": "silver report_tax_invoice_support"
+ },
+ {
+  "id": "gold/S023",
+  "layer": "gold",
+  "name": "S023",
+  "files": [
+   "old2/06-gold-jobs/S023__pams_reports_attractions_sales_3.2.sql",
+   "old2/05-gold-ddl/S023__pams_report_AttractionsSalesReport_rws.sql",
+   "old2/05-gold-ddl/S023__pams_report_AttractionsSalesReport_ta.sql"
+  ],
+  "note": "gold pams_reports_attractions_sales_3.2"
+ },
+ {
+  "id": "gold/S024",
+  "layer": "gold",
+  "name": "S024",
+  "files": [
+   "old2/06-gold-jobs/S024__pams_reports_balance_report_3.3.1.sql",
+   "old2/05-gold-ddl/S024__pams_report_BalanceDetailReportAR.sql",
+   "old2/05-gold-ddl/S024__pams_report_BalanceDetailReportEW.sql",
+   "old2/05-gold-ddl/S024__pams_report_BalanceSummaryReportAR.sql",
+   "old2/05-gold-ddl/S024__pams_report_BalanceSummaryReportEW.sql"
+  ],
+  "note": "gold pams_reports_balance_report_3.3.1"
+ },
+ {
+  "id": "gold/S025",
+  "layer": "gold",
+  "name": "S025",
+  "files": [
+   "old2/06-gold-jobs/S025__pams_reports_balance_report_3.3.2.sql",
+   "old2/05-gold-ddl/S025__pams_report_BuyerCreatedTaxInvoiceReport.sql",
+   "old2/05-gold-ddl/S025__pams_report_DetailedTransactionReport.sql",
+   "old2/05-gold-ddl/S025__pams_report_TaxInvoiceListingReport.sql"
+  ],
+  "note": "gold pams_reports_balance_report_3.3.2"
+ },
+ {
+  "id": "gold/S026",
+  "layer": "gold",
+  "name": "S026",
+  "files": [
+   "old2/06-gold-jobs/S026__pams_reports_balance_ta_report_3.7.sql",
+   "old2/05-gold-ddl/S026__pams_report_BalanceDetailReportAR_TA.sql",
+   "old2/05-gold-ddl/S026__pams_report_BalanceDetailReportEW_TA.sql",
+   "old2/05-gold-ddl/S026__pams_report_BalanceSummaryReportAR_TA.sql",
+   "old2/05-gold-ddl/S026__pams_report_BalanceSummaryReportEW_TA.sql",
+   "old2/05-gold-ddl/S026__pams_report_TaxInvoiceListingReport_TA.sql"
+  ],
+  "note": "gold pams_reports_balance_ta_report_3.7"
+ },
+ {
+  "id": "gold/S027",
+  "layer": "gold",
+  "name": "S027",
+  "files": [
+   "old2/06-gold-jobs/S027__pams_reports_fixed_commission_3.1.sql",
+   "old2/05-gold-ddl/S027__pams_report_FixedCommissionReport_rws.sql",
+   "old2/05-gold-ddl/S027__pams_report_FixedCommissionReport_ta.sql"
+  ],
+  "note": "gold pams_reports_fixed_commission_3.1"
+ },
+ {
+  "id": "export/G01",
+  "layer": "export",
+  "name": "G01",
+  "files": [
+   "old2/08-export-jobs/G005__pams_report_AttractionsSalesReport_rws.py",
+   "old2/07-export-ddl/G005__pams_report_AttractionsSalesReport_rws.sql",
+   "old2/08-export-jobs/G006__pams_report_AttractionsSalesReport_ta.py",
+   "old2/07-export-ddl/G006__pams_report_AttractionsSalesReport_ta.sql",
+   "old2/08-export-jobs/G007__pams_report_BalanceDetailReportAR.py",
+   "old2/07-export-ddl/G007__pams_report_BalanceDetailReportAR.sql",
+   "old2/08-export-jobs/G008__pams_report_BalanceDetailReportAR_TA.py",
+   "old2/07-export-ddl/G008__pams_report_BalanceDetailReportAR_TA.sql",
+   "old2/07-export-ddl/00-CREATE-ALL-MF.sql"
+  ],
+  "note": "出湖 report_attractions_sales_mf, report_attractions_sales_ta_mf, report_ta_ar_account_balance_detail_mf, report_ta_ar_account_balance_detail_ta_mf"
+ },
+ {
+  "id": "export/G02",
+  "layer": "export",
+  "name": "G02",
+  "files": [
+   "old2/08-export-jobs/G009__pams_report_BalanceDetailReportEW.py",
+   "old2/07-export-ddl/G009__pams_report_BalanceDetailReportEW.sql",
+   "old2/08-export-jobs/G010__pams_report_BalanceDetailReportEW_TA.py",
+   "old2/07-export-ddl/G010__pams_report_BalanceDetailReportEW_TA.sql",
+   "old2/08-export-jobs/G011__pams_report_BalanceSummaryReportAR.py",
+   "old2/07-export-ddl/G011__pams_report_BalanceSummaryReportAR.sql",
+   "old2/08-export-jobs/G012__pams_report_BalanceSummaryReportAR_TA.py",
+   "old2/07-export-ddl/G012__pams_report_BalanceSummaryReportAR_TA.sql",
+   "old2/07-export-ddl/00-CREATE-ALL-MF.sql"
+  ],
+  "note": "出湖 report_ta_ewallet_account_balance_detail_mf, report_ta_ewallet_account_balance_detail_ta_mf, report_ta_ar_account_balance_summary_mf, report_ta_ar_account_balance_summary_ta_mf"
+ },
+ {
+  "id": "export/G03",
+  "layer": "export",
+  "name": "G03",
+  "files": [
+   "old2/08-export-jobs/G013__pams_report_BalanceSummaryReportEW.py",
+   "old2/07-export-ddl/G013__pams_report_BalanceSummaryReportEW.sql",
+   "old2/08-export-jobs/G014__pams_report_BalanceSummaryReportEW_TA.py",
+   "old2/07-export-ddl/G014__pams_report_BalanceSummaryReportEW_TA.sql",
+   "old2/08-export-jobs/G015__pams_report_BuyerCreatedTaxInvoiceReport.py",
+   "old2/07-export-ddl/G015__pams_report_BuyerCreatedTaxInvoiceReport.sql",
+   "old2/08-export-jobs/G016__pams_report_DetailedTransactionReport.py",
+   "old2/07-export-ddl/G016__pams_report_DetailedTransactionReport.sql",
+   "old2/07-export-ddl/00-CREATE-ALL-MF.sql"
+  ],
+  "note": "出湖 report_ta_ewallet_account_balance_summary_mf, report_ta_ewallet_account_balance_summary_ta_mf, report_buyer_created_tax_invoice_mf, report_detail_transaction_mf"
+ },
+ {
+  "id": "export/G04",
+  "layer": "export",
+  "name": "G04",
+  "files": [
+   "old2/08-export-jobs/G017__pams_report_FixedCommissionReport_rws.py",
+   "old2/07-export-ddl/G017__pams_report_FixedCommissionReport_rws.sql",
+   "old2/08-export-jobs/G018__pams_report_FixedCommissionReport_ta.py",
+   "old2/07-export-ddl/G018__pams_report_FixedCommissionReport_ta.sql",
+   "old2/08-export-jobs/G021__pams_report_TaxInvoiceListingReport.py",
+   "old2/07-export-ddl/G021__pams_report_TaxInvoiceListingReport.sql",
+   "old2/08-export-jobs/G022__pams_report_TaxInvoiceListingReport_TA.py",
+   "old2/07-export-ddl/G022__pams_report_TaxInvoiceListingReport_TA.sql",
+   "old2/07-export-ddl/00-CREATE-ALL-MF.sql"
+  ],
+  "note": "出湖 report_fixed_commission_mf, report_fixed_commission_ta_mf, report_tax_invoice_mf, report_tax_invoice_ta_mf"
+ },
+ {
+  "id": "orchestration/master",
+  "layer": "orchestration",
+  "name": "master",
+  "files": [
+   "old2/09-orchestration/pipelines/pl_pams_daily_master.json",
+   "old2/09-orchestration/pipelines/pl_P2_L00_correct.json",
+   "old2/09-orchestration/triggers/trg_pams_daily_0020.json",
+   "old2/09-orchestration/00-dag.md",
+   "old2/09-orchestration/manifests/item-map.csv"
+  ],
+  "note": "总控 + 更正层 + trigger"
+ },
+ {
+  "id": "orchestration/compute",
+  "layer": "orchestration",
+  "name": "compute",
+  "files": [
+   "old2/09-orchestration/pipelines/pl_P2_L00_compute.json",
+   "old2/09-orchestration/pipelines/pl_P2_L00_correct.json",
+   "old2/09-orchestration/pipelines/pl_P2_L01_compute.json",
+   "old2/09-orchestration/pipelines/pl_P2_L02_compute.json",
+   "old2/09-orchestration/pipelines/pl_P2_L03_compute.json",
+   "old2/09-orchestration/pipelines/pl_P2_L04_compute.json",
+   "old2/09-orchestration/pipelines/pl_P2_L05_compute.json",
+   "old2/09-orchestration/pipelines/pl_P2_L06_compute.json",
+   "old2/09-orchestration/pipelines/pl_P2_L07_compute.json",
+   "old2/09-orchestration/pipelines/pl_P2_L08_compute.json"
+  ],
+  "note": "计算层 pipeline"
+ },
+ {
+  "id": "orchestration/export",
+  "layer": "orchestration",
+  "name": "export",
+  "files": [
+   "old2/09-orchestration/pipelines/pl_P3_export.json"
+  ],
+  "note": "出湖 pipeline"
+ },
+ {
+  "id": "doc/framework",
+  "layer": "doc",
+  "name": "framework",
+  "files": [
+   "old2/01-framework-ddl/00-create-schema.sql",
+   "old2/01-framework-ddl/01-seed-connection.sql"
+  ],
+  "note": "framework 建表 + 连接种子"
+ },
+ {
+  "id": "doc/mapping",
+  "layer": "doc",
+  "name": "mapping",
+  "files": [
+   "old2/10-mapping/mapping.csv",
+   "old2/10-mapping/excluded.csv"
+  ],
+  "note": "映射与不迁清单"
+ },
+ {
+  "id": "doc/bronze-map",
+  "layer": "doc",
+  "name": "bronze-map",
+  "files": [
+   "old2/contracts/bronze-replace.json"
+  ],
+  "note": "bronze 名映射"
+ },
+ {
+  "id": "doc/readme",
+  "layer": "doc",
+  "name": "readme",
+  "files": [
+   "old2/00-交付说明.md",
+   "old2/00-复核报告.md",
+   "old2/00-完整示例.md",
+   "old2/README.md",
+   "old2/导入说明.md"
+  ],
+  "note": "文档"
+ }
+]
